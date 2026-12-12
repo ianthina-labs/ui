@@ -1,0 +1,731 @@
+import { ClassValue } from 'clsx';
+import * as React from 'react';
+import * as class_variance_authority_types from 'class-variance-authority/types';
+import { VariantProps } from 'class-variance-authority';
+import * as Switch from '@radix-ui/react-switch';
+import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
+import * as SliderPrimitive from '@radix-ui/react-slider';
+import * as ProgressPrimitive from '@radix-ui/react-progress';
+import * as PopoverPrimitive from '@radix-ui/react-popover';
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
+import * as ContextMenuPrimitive from '@radix-ui/react-context-menu';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import * as ToastPrimitive from '@radix-ui/react-toast';
+import * as TabsPrimitive from '@radix-ui/react-tabs';
+export { IanthinaRainbowKitTheme, ianthinaRainbowKitTheme, ianthinaRainbowKitThemeDark } from './theme/rainbowkit.js';
+export { default as ianthinaTailwindPreset, ianthinaTailwindTheme } from './tailwind.js';
+
+declare const colors: {
+    readonly primary: "#7B4EFF";
+    readonly monad: "#836EF9";
+    readonly deep: "#5B3CE2";
+    readonly mid: "#6C4CF1";
+    readonly lilac: "#A892FF";
+    readonly facet: "#B7A4FF";
+    readonly core: "#3A27A8";
+    readonly gradientStart: "#9A7BFF";
+    readonly gradientMid: "#7B4EFF";
+    readonly gradientEnd: "#4B2FC4";
+    readonly offWhite: "#F7F5FC";
+    readonly nearBlack: "#110E1C";
+    readonly ink: "#16122A";
+};
+declare const lightTheme: {
+    readonly bg: "#F7F5FC";
+    readonly bgElevated: "#FFFFFF";
+    readonly bgSunken: "#EFECF6";
+    readonly fg: "#16122A";
+    readonly fgSecondary: "#5C556B";
+    readonly fgTertiary: "#7A738C";
+    readonly border: "rgba(22, 18, 42, 0.12)";
+    readonly accent: "#7B4EFF";
+    readonly success: "#1B7F4E";
+    readonly warning: "#9A6B12";
+    readonly danger: "#C23B3B";
+    readonly info: "#2F5FBF";
+};
+declare const darkTheme: {
+    readonly bg: "#110E1C";
+    readonly bgElevated: "#16122A";
+    readonly bgSunken: "#0A0812";
+    readonly fg: "#F7F5FC";
+    readonly fgSecondary: "rgba(247, 245, 252, 0.7)";
+    readonly fgTertiary: "rgba(247, 245, 252, 0.45)";
+    readonly border: "rgba(247, 245, 252, 0.1)";
+    readonly accent: "#8B6FFF";
+    readonly success: "#3DCF8E";
+    readonly warning: "#E0B34A";
+    readonly danger: "#F07171";
+    readonly info: "#6B9BFF";
+};
+declare const typography: {
+    readonly fontDisplay: "\"Outfit\", \"Inter\", system-ui, sans-serif";
+    readonly fontUi: "\"Inter\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif";
+    readonly fontMono: "\"JetBrains Mono\", \"Geist Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, monospace";
+    readonly scale: {
+        readonly 11: "0.6875rem";
+        readonly 12: "0.75rem";
+        readonly 13: "0.8125rem";
+        readonly 15: "0.9375rem";
+        readonly 17: "1.0625rem";
+        readonly 20: "1.25rem";
+        readonly 24: "1.5rem";
+        readonly 32: "2rem";
+        readonly 44: "2.75rem";
+    };
+};
+declare const radius: {
+    readonly none: "0px";
+    readonly control: "2px";
+    readonly panel: "2px";
+    readonly pill: "999px";
+};
+declare const spacing: {
+    readonly 1: "0.25rem";
+    readonly 2: "0.5rem";
+    readonly 3: "0.75rem";
+    readonly 4: "1rem";
+    readonly 5: "1.25rem";
+    readonly 6: "1.5rem";
+    readonly 8: "2rem";
+    readonly 10: "2.5rem";
+    readonly 12: "3rem";
+};
+declare const shadows: {
+    readonly float: "var(--ia-shadow-float)";
+};
+declare const blur: {
+    readonly none: "0px";
+};
+declare const motion: {
+    readonly easeOut: "cubic-bezier(0.16, 1, 0.3, 1)";
+    readonly linear: "linear";
+    readonly duration: "120ms";
+    readonly durationFast: "100ms";
+    readonly durationSlow: "150ms";
+};
+declare const zIndex: {
+    readonly base: 0;
+    readonly sticky: 100;
+    readonly nav: 140;
+    readonly dropdown: 200;
+    readonly popover: 300;
+    readonly sheet: 400;
+    readonly modal: 500;
+    readonly toast: 600;
+    readonly tooltip: 700;
+    readonly command: 800;
+};
+/** Logo / app-icon only — never UI fills. */
+declare const gradients: {
+    readonly appIcon: "linear-gradient(135deg, #9A7BFF 0%, #7B4EFF 48%, #4B2FC4 100%)";
+};
+declare const tokens: {
+    readonly colors: {
+        readonly primary: "#7B4EFF";
+        readonly monad: "#836EF9";
+        readonly deep: "#5B3CE2";
+        readonly mid: "#6C4CF1";
+        readonly lilac: "#A892FF";
+        readonly facet: "#B7A4FF";
+        readonly core: "#3A27A8";
+        readonly gradientStart: "#9A7BFF";
+        readonly gradientMid: "#7B4EFF";
+        readonly gradientEnd: "#4B2FC4";
+        readonly offWhite: "#F7F5FC";
+        readonly nearBlack: "#110E1C";
+        readonly ink: "#16122A";
+    };
+    readonly neutral: {
+        readonly 0: "#FFFFFF";
+        readonly 50: "#F7F5FC";
+        readonly 100: "#EFECF6";
+        readonly 200: "#E2DEEC";
+        readonly 300: "#CBC5D6";
+        readonly 400: "#A59DB5";
+        readonly 500: "#7A738C";
+        readonly 600: "#5C556B";
+        readonly 700: "#3F3A4C";
+        readonly 800: "#16122A";
+        readonly 900: "#110E1C";
+        readonly 950: "#0A0812";
+    };
+    readonly violet: {
+        readonly 50: "#F3EFFF";
+        readonly 100: "#E5DBFF";
+        readonly 200: "#C9B8FF";
+        readonly 300: "#A892FF";
+        readonly 400: "#8B6FFF";
+        readonly 500: "#7B4EFF";
+        readonly 600: "#6C4CF1";
+        readonly 700: "#5B3CE2";
+        readonly 800: "#4B2FC4";
+        readonly 900: "#3A27A8";
+        readonly 950: "#2A1A7A";
+    };
+    readonly lightTheme: {
+        readonly bg: "#F7F5FC";
+        readonly bgElevated: "#FFFFFF";
+        readonly bgSunken: "#EFECF6";
+        readonly fg: "#16122A";
+        readonly fgSecondary: "#5C556B";
+        readonly fgTertiary: "#7A738C";
+        readonly border: "rgba(22, 18, 42, 0.12)";
+        readonly accent: "#7B4EFF";
+        readonly success: "#1B7F4E";
+        readonly warning: "#9A6B12";
+        readonly danger: "#C23B3B";
+        readonly info: "#2F5FBF";
+    };
+    readonly darkTheme: {
+        readonly bg: "#110E1C";
+        readonly bgElevated: "#16122A";
+        readonly bgSunken: "#0A0812";
+        readonly fg: "#F7F5FC";
+        readonly fgSecondary: "rgba(247, 245, 252, 0.7)";
+        readonly fgTertiary: "rgba(247, 245, 252, 0.45)";
+        readonly border: "rgba(247, 245, 252, 0.1)";
+        readonly accent: "#8B6FFF";
+        readonly success: "#3DCF8E";
+        readonly warning: "#E0B34A";
+        readonly danger: "#F07171";
+        readonly info: "#6B9BFF";
+    };
+    readonly typography: {
+        readonly fontDisplay: "\"Outfit\", \"Inter\", system-ui, sans-serif";
+        readonly fontUi: "\"Inter\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif";
+        readonly fontMono: "\"JetBrains Mono\", \"Geist Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, monospace";
+        readonly scale: {
+            readonly 11: "0.6875rem";
+            readonly 12: "0.75rem";
+            readonly 13: "0.8125rem";
+            readonly 15: "0.9375rem";
+            readonly 17: "1.0625rem";
+            readonly 20: "1.25rem";
+            readonly 24: "1.5rem";
+            readonly 32: "2rem";
+            readonly 44: "2.75rem";
+        };
+    };
+    readonly radius: {
+        readonly none: "0px";
+        readonly control: "2px";
+        readonly panel: "2px";
+        readonly pill: "999px";
+    };
+    readonly spacing: {
+        readonly 1: "0.25rem";
+        readonly 2: "0.5rem";
+        readonly 3: "0.75rem";
+        readonly 4: "1rem";
+        readonly 5: "1.25rem";
+        readonly 6: "1.5rem";
+        readonly 8: "2rem";
+        readonly 10: "2.5rem";
+        readonly 12: "3rem";
+    };
+    readonly shadows: {
+        readonly float: "var(--ia-shadow-float)";
+    };
+    readonly blur: {
+        readonly none: "0px";
+    };
+    readonly motion: {
+        readonly easeOut: "cubic-bezier(0.16, 1, 0.3, 1)";
+        readonly linear: "linear";
+        readonly duration: "120ms";
+        readonly durationFast: "100ms";
+        readonly durationSlow: "150ms";
+    };
+    readonly zIndex: {
+        readonly base: 0;
+        readonly sticky: 100;
+        readonly nav: 140;
+        readonly dropdown: 200;
+        readonly popover: 300;
+        readonly sheet: 400;
+        readonly modal: 500;
+        readonly toast: 600;
+        readonly tooltip: 700;
+        readonly command: 800;
+    };
+    readonly gradients: {
+        readonly appIcon: "linear-gradient(135deg, #9A7BFF 0%, #7B4EFF 48%, #4B2FC4 100%)";
+    };
+};
+type IanthinaTokens = typeof tokens;
+type IanthinaColor = keyof typeof colors;
+
+declare function cn(...inputs: ClassValue[]): string;
+
+type IanthinaTheme = "light" | "dark" | "system";
+interface ThemeProviderProps extends React.HTMLAttributes<HTMLDivElement> {
+    theme?: IanthinaTheme;
+    children?: React.ReactNode;
+}
+declare function ThemeProvider({ theme, className, children, ...props }: ThemeProviderProps): React.JSX.Element;
+
+type ProductStatus = "live" | "testnet" | "soon";
+interface NavItem {
+    id: string;
+    label: string;
+    href: string;
+    description?: string;
+}
+interface NavGroup {
+    id: string;
+    label: string;
+    href: string;
+    description: string;
+    status: ProductStatus;
+    icon?: string;
+    items: NavItem[];
+}
+interface ProductInfo {
+    id: string;
+    name: string;
+    path: string;
+    description: string;
+    status: ProductStatus;
+}
+declare const products: ProductInfo[];
+declare const navigation: NavGroup[];
+declare const footerNav: NavItem[];
+declare function findNavByPath(pathname: string): {
+    group?: NavGroup;
+    item?: NavItem;
+};
+
+type LogoVariant = "mark" | "wordmark" | "lockup";
+type LogoAppearance = "color" | "mono" | "white" | "violet";
+type LogoTone = "light" | "dark" | "auto";
+interface LogoProps extends React.SVGAttributes<SVGSVGElement> {
+    variant?: LogoVariant;
+    appearance?: LogoAppearance;
+    tone?: LogoTone;
+    /** Prefer small mark under 48px */
+    size?: number | string;
+    title?: string;
+}
+declare function Logo({ variant, appearance, tone, size, className, title, ...props }: LogoProps): React.JSX.Element;
+
+declare const buttonVariants: (props?: ({
+    variant?: "link" | "primary" | "secondary" | "ghost" | "destructive" | null | undefined;
+    size?: "sm" | "md" | "lg" | "icon" | null | undefined;
+} & class_variance_authority_types.ClassProp) | undefined) => string;
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
+    asChild?: boolean;
+    loading?: boolean;
+}
+declare const Button: React.ForwardRefExoticComponent<ButtonProps & React.RefAttributes<HTMLButtonElement>>;
+
+interface TextFieldProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
+    label?: string;
+    hint?: string;
+    error?: string;
+    size?: "sm" | "md" | "lg";
+    startAdornment?: React.ReactNode;
+    endAdornment?: React.ReactNode;
+}
+declare const TextField: React.ForwardRefExoticComponent<TextFieldProps & React.RefAttributes<HTMLInputElement>>;
+
+interface SelectOption {
+    value: string;
+    label: string;
+    disabled?: boolean;
+}
+interface SelectProps {
+    options: SelectOption[];
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    placeholder?: string;
+    label?: string;
+    disabled?: boolean;
+    className?: string;
+    id?: string;
+}
+declare function Select({ options, value, defaultValue, onValueChange, placeholder, label, disabled, className, id, }: SelectProps): React.JSX.Element;
+
+interface ToggleProps extends React.ComponentPropsWithoutRef<typeof Switch.Root> {
+    label?: string;
+}
+declare const Toggle: React.ForwardRefExoticComponent<ToggleProps & React.RefAttributes<HTMLButtonElement>>;
+
+interface CheckboxProps extends React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root> {
+    label?: string;
+}
+declare const Checkbox: React.ForwardRefExoticComponent<CheckboxProps & React.RefAttributes<HTMLButtonElement>>;
+
+interface SliderProps extends React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root> {
+    label?: string;
+}
+declare const Slider: React.ForwardRefExoticComponent<SliderProps & React.RefAttributes<HTMLSpanElement>>;
+
+interface SegmentedOption<T extends string = string> {
+    value: T;
+    label: React.ReactNode;
+    disabled?: boolean;
+}
+interface SegmentedControlProps<T extends string = string> {
+    options: SegmentedOption<T>[];
+    value: T;
+    onChange: (value: T) => void;
+    className?: string;
+    size?: "sm" | "md";
+    "aria-label"?: string;
+}
+declare function SegmentedControl<T extends string = string>({ options, value, onChange, className, size, "aria-label": ariaLabel, }: SegmentedControlProps<T>): React.JSX.Element;
+
+declare const badgeVariants: (props?: ({
+    tone?: "neutral" | "accent" | "success" | "warning" | "danger" | "info" | null | undefined;
+} & class_variance_authority_types.ClassProp) | undefined) => string;
+interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {
+}
+declare function Badge({ className, tone, ...props }: BadgeProps): React.JSX.Element;
+
+interface TooltipProps {
+    content: React.ReactNode;
+    children: React.ReactNode;
+    side?: "top" | "right" | "bottom" | "left";
+    delayDuration?: number;
+    className?: string;
+}
+declare function Tooltip({ content, children, side, delayDuration, className, }: TooltipProps): React.JSX.Element;
+
+interface ProgressProps extends React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root> {
+    label?: string;
+}
+declare const Progress: React.ForwardRefExoticComponent<ProgressProps & React.RefAttributes<HTMLDivElement>>;
+declare function Spinner({ className, size, label, }: {
+    className?: string;
+    size?: "sm" | "md" | "lg";
+    label?: string;
+}): React.JSX.Element;
+
+declare const Popover: React.FC<PopoverPrimitive.PopoverProps>;
+declare const PopoverTrigger: React.ForwardRefExoticComponent<PopoverPrimitive.PopoverTriggerProps & React.RefAttributes<HTMLButtonElement>>;
+declare const PopoverAnchor: React.ForwardRefExoticComponent<PopoverPrimitive.PopoverAnchorProps & React.RefAttributes<HTMLDivElement>>;
+declare const PopoverContent: React.ForwardRefExoticComponent<Omit<PopoverPrimitive.PopoverContentProps & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
+
+declare const Menu: React.FC<DropdownMenu.DropdownMenuProps>;
+declare const MenuTrigger: React.ForwardRefExoticComponent<DropdownMenu.DropdownMenuTriggerProps & React.RefAttributes<HTMLButtonElement>>;
+declare const MenuGroup: React.ForwardRefExoticComponent<DropdownMenu.DropdownMenuGroupProps & React.RefAttributes<HTMLDivElement>>;
+declare const MenuLabel: React.ForwardRefExoticComponent<Omit<DropdownMenu.DropdownMenuLabelProps & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
+declare const MenuContent: React.ForwardRefExoticComponent<Omit<DropdownMenu.DropdownMenuContentProps & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
+declare const MenuItem: React.ForwardRefExoticComponent<Omit<DropdownMenu.DropdownMenuItemProps & React.RefAttributes<HTMLDivElement>, "ref"> & {
+    inset?: boolean;
+    destructive?: boolean;
+} & React.RefAttributes<HTMLDivElement>>;
+declare const MenuSeparator: React.ForwardRefExoticComponent<Omit<DropdownMenu.DropdownMenuSeparatorProps & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
+declare const MenuShortcut: ({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) => React.JSX.Element;
+
+declare const ContextMenu: React.FC<ContextMenuPrimitive.ContextMenuProps>;
+declare const ContextMenuTrigger: React.ForwardRefExoticComponent<ContextMenuPrimitive.ContextMenuTriggerProps & React.RefAttributes<HTMLSpanElement>>;
+declare const ContextMenuGroup: React.ForwardRefExoticComponent<ContextMenuPrimitive.ContextMenuGroupProps & React.RefAttributes<HTMLDivElement>>;
+declare const ContextMenuContent: React.ForwardRefExoticComponent<Omit<ContextMenuPrimitive.ContextMenuContentProps & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
+declare const ContextMenuItem: React.ForwardRefExoticComponent<Omit<ContextMenuPrimitive.ContextMenuItemProps & React.RefAttributes<HTMLDivElement>, "ref"> & {
+    destructive?: boolean;
+} & React.RefAttributes<HTMLDivElement>>;
+declare const ContextMenuSeparator: React.ForwardRefExoticComponent<Omit<ContextMenuPrimitive.ContextMenuSeparatorProps & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
+
+declare const Dialog: React.FC<DialogPrimitive.DialogProps>;
+declare const DialogTrigger: React.ForwardRefExoticComponent<DialogPrimitive.DialogTriggerProps & React.RefAttributes<HTMLButtonElement>>;
+declare const DialogClose: React.ForwardRefExoticComponent<DialogPrimitive.DialogCloseProps & React.RefAttributes<HTMLButtonElement>>;
+declare const DialogPortal: React.FC<DialogPrimitive.DialogPortalProps>;
+declare const DialogOverlay: React.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogOverlayProps & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
+declare const DialogContent: React.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogContentProps & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
+declare function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>): React.JSX.Element;
+declare function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>): React.JSX.Element;
+declare const DialogTitle: React.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogTitleProps & React.RefAttributes<HTMLHeadingElement>, "ref"> & React.RefAttributes<HTMLHeadingElement>>;
+declare const DialogDescription: React.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogDescriptionProps & React.RefAttributes<HTMLParagraphElement>, "ref"> & React.RefAttributes<HTMLParagraphElement>>;
+
+interface AlertProps {
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    title: string;
+    description?: React.ReactNode;
+    confirmLabel?: string;
+    cancelLabel?: string;
+    tone?: "default" | "danger";
+    onConfirm?: () => void;
+    onCancel?: () => void;
+    className?: string;
+}
+declare function Alert({ open, onOpenChange, title, description, confirmLabel, cancelLabel, tone, onConfirm, onCancel, className, }: AlertProps): React.JSX.Element;
+
+declare const Sheet: React.FC<DialogPrimitive.DialogProps>;
+declare const SheetTrigger: React.ForwardRefExoticComponent<DialogPrimitive.DialogTriggerProps & React.RefAttributes<HTMLButtonElement>>;
+declare const SheetClose: React.ForwardRefExoticComponent<DialogPrimitive.DialogCloseProps & React.RefAttributes<HTMLButtonElement>>;
+declare const SheetContent: React.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogContentProps & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
+declare function SheetHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>): React.JSX.Element;
+declare function SheetFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>): React.JSX.Element;
+declare const SheetTitle: React.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogTitleProps & React.RefAttributes<HTMLHeadingElement>, "ref"> & React.RefAttributes<HTMLHeadingElement>>;
+declare const SheetDescription: React.ForwardRefExoticComponent<Omit<DialogPrimitive.DialogDescriptionProps & React.RefAttributes<HTMLParagraphElement>, "ref"> & React.RefAttributes<HTMLParagraphElement>>;
+
+declare const ToastProvider: React.FC<ToastPrimitive.ToastProviderProps>;
+declare const ToastViewport: React.ForwardRefExoticComponent<Omit<ToastPrimitive.ToastViewportProps & React.RefAttributes<HTMLOListElement>, "ref"> & React.RefAttributes<HTMLOListElement>>;
+interface ToastProps extends React.ComponentPropsWithoutRef<typeof ToastPrimitive.Root> {
+    title?: string;
+    description?: React.ReactNode;
+    tone?: "default" | "success" | "warning" | "danger" | "info";
+    actionLabel?: string;
+    onAction?: () => void;
+}
+declare const Toast: React.ForwardRefExoticComponent<ToastProps & React.RefAttributes<HTMLLIElement>>;
+declare function NotificationBanner({ title, description, tone, onDismiss, className, action, }: {
+    title: string;
+    description?: React.ReactNode;
+    tone?: "info" | "success" | "warning" | "danger";
+    onDismiss?: () => void;
+    className?: string;
+    action?: React.ReactNode;
+}): React.JSX.Element;
+
+declare const Tabs: React.ForwardRefExoticComponent<TabsPrimitive.TabsProps & React.RefAttributes<HTMLDivElement>>;
+declare const TabsList: React.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsListProps & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
+declare const TabsTrigger: React.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsTriggerProps & React.RefAttributes<HTMLButtonElement>, "ref"> & React.RefAttributes<HTMLButtonElement>>;
+declare const TabsContent: React.ForwardRefExoticComponent<Omit<TabsPrimitive.TabsContentProps & React.RefAttributes<HTMLDivElement>, "ref"> & React.RefAttributes<HTMLDivElement>>;
+
+interface TableColumn<T> {
+    key: string;
+    header: React.ReactNode;
+    sortable?: boolean;
+    width?: string | number;
+    align?: "left" | "right" | "center";
+    render?: (row: T) => React.ReactNode;
+    accessor?: (row: T) => string | number | null | undefined;
+}
+interface TableProps<T> {
+    columns: TableColumn<T>[];
+    rows: T[];
+    rowKey: (row: T) => string;
+    sortKey?: string;
+    sortDir?: "asc" | "desc";
+    onSortChange?: (key: string, dir: "asc" | "desc") => void;
+    selectedKey?: string;
+    onRowClick?: (row: T) => void;
+    className?: string;
+    empty?: React.ReactNode;
+}
+declare function Table<T>({ columns, rows, rowKey, sortKey, sortDir, onSortChange, selectedKey, onRowClick, className, empty, }: TableProps<T>): React.JSX.Element;
+
+interface EmptyStateProps extends React.HTMLAttributes<HTMLDivElement> {
+    icon?: React.ReactNode;
+    title: string;
+    description?: React.ReactNode;
+    action?: React.ReactNode;
+}
+declare function EmptyState({ icon, title, description, action, className, ...props }: EmptyStateProps): React.JSX.Element;
+
+declare function Skeleton({ className, width, height, }: {
+    className?: string;
+    width?: number | string;
+    height?: number | string;
+}): React.JSX.Element;
+declare function SkeletonRows({ rows }: {
+    rows?: number;
+}): React.JSX.Element;
+
+declare function ErrorState({ title, description, onRetry, className, }: {
+    title?: string;
+    description?: React.ReactNode;
+    onRetry?: () => void;
+    className?: string;
+}): React.JSX.Element;
+
+interface StepperStep {
+    id: string;
+    label: string;
+    description?: string;
+}
+interface StepperProps {
+    steps: StepperStep[];
+    current: number;
+    className?: string;
+}
+declare function Stepper({ steps, current, className }: StepperProps): React.JSX.Element;
+
+interface CountdownProps extends React.HTMLAttributes<HTMLDivElement> {
+    /** Absolute deadline */
+    deadline: Date | number | string;
+    label?: string;
+    onComplete?: () => void;
+}
+declare function Countdown({ deadline, label, onComplete, className, ...props }: CountdownProps): React.JSX.Element;
+
+declare function Toolbar({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>): React.JSX.Element;
+declare function ToolbarGroup({ className, ...props }: React.HTMLAttributes<HTMLDivElement>): React.JSX.Element;
+declare function ToolbarSpacer(props: React.HTMLAttributes<HTMLDivElement>): React.JSX.Element;
+
+declare function Sidebar({ className, children, width, ...props }: React.HTMLAttributes<HTMLElement> & {
+    width?: number | string;
+}): React.JSX.Element;
+interface SourceListItem {
+    id: string;
+    label: React.ReactNode;
+    icon?: React.ReactNode;
+    badge?: React.ReactNode;
+    disabled?: boolean;
+}
+interface SourceListProps {
+    items: SourceListItem[];
+    selectedId?: string;
+    onSelect?: (id: string) => void;
+    className?: string;
+    label?: string;
+}
+declare function SourceList({ items, selectedId, onSelect, className, label, }: SourceListProps): React.JSX.Element;
+
+declare function Inspector({ className, title, children, ...props }: React.HTMLAttributes<HTMLElement> & {
+    title?: React.ReactNode;
+}): React.JSX.Element;
+declare function InspectorSection({ title, children, className, }: {
+    title?: string;
+    children?: React.ReactNode;
+    className?: string;
+}): React.JSX.Element;
+declare function InspectorRow({ label, children, }: {
+    label: React.ReactNode;
+    children?: React.ReactNode;
+}): React.JSX.Element;
+
+interface PanelProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
+    ticks?: boolean;
+    title?: React.ReactNode;
+    meta?: React.ReactNode;
+}
+/** Sharp pane with optional corner crop marks. */
+declare function Panel({ className, ticks, title, meta, children, ...props }: PanelProps): React.JSX.Element;
+
+/**
+ * @deprecated Prefer `Panel` + `HubShell`. Kept as a thin pane wrapper without OS chrome.
+ */
+interface WindowProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
+    title?: React.ReactNode;
+    toolbar?: React.ReactNode;
+    sidebar?: React.ReactNode;
+    inspector?: React.ReactNode;
+}
+/** @deprecated No-op stub — traffic lights removed in v0.2. */
+declare function TrafficLights(): null;
+declare function Window({ title, toolbar, sidebar, inspector, className, children, ...props }: WindowProps): React.JSX.Element;
+declare function AppPanel(props: React.ComponentProps<typeof Panel>): React.JSX.Element;
+
+interface SideNavProps {
+    current?: string;
+    collapsed?: boolean;
+    onCollapsedChange?: (collapsed: boolean) => void;
+    onNavigate?: (href: string) => void;
+    walletSlot?: React.ReactNode;
+    className?: string;
+    mobileOpen?: boolean;
+    onMobileOpenChange?: (open: boolean) => void;
+}
+declare function SideNav({ current, collapsed, onCollapsedChange, onNavigate, walletSlot, className, mobileOpen, onMobileOpenChange, }: SideNavProps): React.JSX.Element;
+
+interface HubShellProps {
+    current: string;
+    theme?: IanthinaTheme;
+    onThemeChange?: (theme: "light" | "dark") => void;
+    onNavigate?: (href: string) => void;
+    walletSlot?: React.ReactNode;
+    children?: React.ReactNode;
+    className?: string;
+    breadcrumb?: React.ReactNode;
+}
+declare function HubShell({ current, theme, onThemeChange, onNavigate, walletSlot, children, className, breadcrumb, }: HubShellProps): React.JSX.Element;
+
+interface CommandPaletteProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    onNavigate?: (href: string) => void;
+}
+declare function CommandPalette({ open, onOpenChange, onNavigate }: CommandPaletteProps): React.JSX.Element | null;
+
+declare function MarketingSection({ title, children, meta, className, }: {
+    title: React.ReactNode;
+    children?: React.ReactNode;
+    meta?: React.ReactNode;
+    className?: string;
+}): React.JSX.Element;
+declare function ProductCard({ product, onNavigate, className, }: {
+    product: ProductInfo;
+    onNavigate?: (href: string) => void;
+    className?: string;
+}): React.JSX.Element;
+declare function ProductGrid({ onNavigate, items, }: {
+    onNavigate?: (href: string) => void;
+    items?: ProductInfo[];
+}): React.JSX.Element;
+declare function Footer({ className, }: {
+    className?: string;
+}): React.JSX.Element;
+
+interface AddressPillProps extends React.HTMLAttributes<HTMLDivElement> {
+    address: string;
+    ensName?: string | null;
+    explorerUrl?: string;
+    showCopy?: boolean;
+}
+declare function AddressPill({ address, ensName, explorerUrl, showCopy, className, ...props }: AddressPillProps): React.JSX.Element;
+
+interface WalletButtonUIProps extends Omit<ButtonProps, "children"> {
+    connected?: boolean;
+    address?: string;
+    displayName?: string;
+    chainLabel?: string;
+    balanceLabel?: string;
+    onConnect?: () => void;
+    onOpenAccount?: () => void;
+    onOpenChain?: () => void;
+}
+/** Presentational wallet control — usable without wagmi / RainbowKit. */
+declare function WalletButtonUI({ connected, address, displayName, chainLabel, balanceLabel, onConnect, onOpenAccount, onOpenChain, className, ...props }: WalletButtonUIProps): React.JSX.Element;
+type WalletButtonProps = Omit<WalletButtonUIProps, "connected" | "address" | "onConnect" | "onOpenAccount" | "onOpenChain" | "displayName" | "balanceLabel"> & {
+    chainLabel?: string;
+};
+/**
+ * RainbowKit `ConnectButton.Custom` wrapper (dynamic import).
+ * Peer `@rainbow-me/rainbowkit` is required only when this component mounts.
+ */
+declare function WalletButton({ chainLabel, className, ...buttonProps }: WalletButtonProps): React.JSX.Element;
+
+interface ChainBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
+    chain?: "monad" | string;
+    label?: string;
+}
+declare function ChainBadge({ chain, label, className, ...props }: ChainBadgeProps): React.JSX.Element;
+
+type TxStatusValue = "idle" | "pending" | "confirming" | "success" | "reverted" | "failed";
+interface TxStatusProps extends React.HTMLAttributes<HTMLDivElement> {
+    status: TxStatusValue;
+    hash?: string;
+    explorerUrl?: string;
+}
+declare function TxStatus({ status, hash, explorerUrl, className, ...props }: TxStatusProps): React.JSX.Element;
+
+type SignatureState = "verified" | "attested" | "pending" | "invalid";
+interface SignatureBadgeProps extends React.HTMLAttributes<HTMLDivElement> {
+    state?: SignatureState;
+    ecdsa?: boolean;
+    mldsa?: boolean;
+}
+declare function SignatureBadge({ state, ecdsa, mldsa, className, ...props }: SignatureBadgeProps): React.JSX.Element;
+
+interface RiskMeterProps extends React.HTMLAttributes<HTMLDivElement> {
+    /** 0–100 quantum exposure score */
+    score: number;
+    label?: string;
+    showValue?: boolean;
+}
+declare function RiskMeter({ score, label, showValue, className, ...props }: RiskMeterProps): React.JSX.Element;
+
+interface AmountInputProps extends Omit<TextFieldProps, "type" | "endAdornment"> {
+    tokenSymbol?: string;
+    balance?: string;
+    onMax?: () => void;
+}
+declare function AmountInput({ tokenSymbol, balance, onMax, className, ...props }: AmountInputProps): React.JSX.Element;
+
+export { AddressPill, type AddressPillProps, Alert, type AlertProps, AmountInput, type AmountInputProps, AppPanel, Badge, type BadgeProps, Button, type ButtonProps, ChainBadge, type ChainBadgeProps, Checkbox, type CheckboxProps, CommandPalette, type CommandPaletteProps, ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, Countdown, type CountdownProps, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, EmptyState, type EmptyStateProps, ErrorState, Footer, HubShell, type HubShellProps, type IanthinaColor, type IanthinaTheme, type IanthinaTokens, Inspector, InspectorRow, InspectorSection, Logo, type LogoAppearance, type LogoProps, type LogoTone, type LogoVariant, MarketingSection, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuShortcut, MenuTrigger, type NavGroup, type NavItem, NotificationBanner, Panel, type PanelProps, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductCard, ProductGrid, type ProductInfo, type ProductStatus, Progress, type ProgressProps, RiskMeter, type RiskMeterProps, SegmentedControl, type SegmentedControlProps, type SegmentedOption, Select, type SelectOption, type SelectProps, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, SideNav, type SideNavProps, Sidebar, SignatureBadge, type SignatureBadgeProps, type SignatureState, Skeleton, SkeletonRows, Slider, type SliderProps, SourceList, type SourceListItem, type SourceListProps, Spinner, Stepper, type StepperProps, type StepperStep, Table, type TableColumn, type TableProps, Tabs, TabsContent, TabsList, TabsTrigger, TextField, type TextFieldProps, ThemeProvider, type ThemeProviderProps, Toast, type ToastProps, ToastProvider, ToastViewport, Toggle, type ToggleProps, Toolbar, ToolbarGroup, ToolbarSpacer, Tooltip, type TooltipProps, TrafficLights, TxStatus, type TxStatusProps, type TxStatusValue, WalletButton, WalletButtonUI, type WalletButtonUIProps, Window, type WindowProps, blur, buttonVariants, cn, colors, darkTheme, findNavByPath, footerNav, gradients, lightTheme, motion, navigation, products, radius, shadows, spacing, tokens, typography, zIndex };

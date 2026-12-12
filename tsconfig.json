@@ -23,6 +23,6 @@
       "@ianthina/ui/*": ["./src/*"]
     }
   },
-  "include": ["src", "stories", ".storybook", "scripts"],
+  "include": ["src", "stories", ".storybook", "scripts", "src/types/**/*.d.ts"],
   "exclude": ["dist", "node_modules", "storybook-static"]
 }

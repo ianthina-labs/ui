@@ -1,10 +1,23 @@
 # @ianthina/ui
 
-Shared design system for [Ianthina Labs](https://github.com/ianthina-labs) — quantum-safe smart accounts on Monad. macOS-inspired React components, design tokens, and a RainbowKit theme that every Ianthina app (core, Sunset, Scan, Migrate, Vault, Guard) can adopt.
+Geometric / quant design system for [Ianthina Labs](https://github.com/ianthina-labs) — quantum-safe smart accounts on Monad. Shared React components, tokens, hub shell, and RainbowKit theme for Hub, Account, Sunset, Scan, Migrate, Vault, and Guard.
 
-**License:** Apache-2.0 · **No secrets required to install.**
+**License:** Apache-2.0 · **No secrets required to install.** · **v0.2.0**
 
 ## Install
+
+Pin the release tag (recommended for apps):
+
+```bash
+pnpm add github:ianthina-labs/ui#v0.2.0
+```
+
+Equivalents:
+
+```bash
+npm install github:ianthina-labs/ui#v0.2.0
+yarn add github:ianthina-labs/ui#v0.2.0
+```
 
 From npm (when published):
 
@@ -12,15 +25,13 @@ From npm (when published):
 pnpm add @ianthina/ui
 ```
 
-Directly from GitHub (public, no auth):
+Tracking `main` (may move):
 
 ```bash
-pnpm add github:ianthina-labs/ui
-# or a branch / commit
 pnpm add github:ianthina-labs/ui#main
 ```
 
-Peer deps: `react` and `react-dom` (≥18). `@rainbow-me/rainbowkit` is optional and only needed if you import the RainbowKit theme.
+Release tags ship a committed `dist/`. The package `prepare` script uses that build and does **not** require optional RainbowKit types in the consumer. Peer deps: `react` and `react-dom` (≥18). `@rainbow-me/rainbowkit` is optional and only needed for `<WalletButton />` / `@ianthina/ui/rainbowkit`.
 
 ## Quick start
 
@@ -28,41 +39,48 @@ Peer deps: `react` and `react-dom` (≥18). `@rainbow-me/rainbowkit` is optional
 import "@ianthina/ui/styles.css";
 import {
   ThemeProvider,
-  Window,
+  HubShell,
   Button,
   Logo,
-  WalletButton,
+  WalletButtonUI,
+  Panel,
 } from "@ianthina/ui";
-import { ianthinaRainbowKitTheme } from "@ianthina/ui/rainbowkit";
 
 export function App() {
   return (
-    <ThemeProvider theme="system">
-      <Window title={<Logo variant="lockup" size={22} />}>
-        <WalletButton onConnect={() => {/* open RainbowKit */}} />
+    <HubShell
+      current="/"
+      theme="dark"
+      walletSlot={<WalletButtonUI />}
+    >
+      <Panel title="Overview" meta="live">
+        <Logo variant="lockup" size={22} />
         <Button>Continue</Button>
-      </Window>
-    </ThemeProvider>
+      </Panel>
+    </HubShell>
   );
 }
 ```
 
-Wire RainbowKit with the matching theme:
+Wire RainbowKit when you need a live ConnectButton:
 
 ```tsx
 import { RainbowKitProvider } from "@rainbow-me/rainbowkit";
-import { ianthinaRainbowKitTheme } from "@ianthina/ui/rainbowkit";
+import { WalletButton } from "@ianthina/ui";
+import { ianthinaRainbowKitThemeDark } from "@ianthina/ui/rainbowkit";
 
-<RainbowKitProvider theme={ianthinaRainbowKitTheme}>{children}</RainbowKitProvider>
+<RainbowKitProvider theme={ianthinaRainbowKitThemeDark}>
+  <WalletButton />
+</RainbowKitProvider>
 ```
 
 ## Theming
 
-- Import `@ianthina/ui/styles.css` once at the app root (tokens + component styles).
-- Wrap with `ThemeProvider` (`theme="light" | "dark" | "system"`). System follows `prefers-color-scheme`.
+- Import `@ianthina/ui/styles.css` once at the app root.
+- Wrap with `ThemeProvider` or use `HubShell` (`theme="light" | "dark" | "system"`).
 - Tokens are CSS variables on `:root` / `[data-ianthina-theme]` (e.g. `--ia-primary`, `--ia-bg`, `--ia-fg`).
-- TypeScript tokens: `import { tokens, colors } from "@ianthina/ui"`.
-- Tailwind v4: `import { ianthinaTailwindTheme } from "@ianthina/ui/tailwind"` and map into your `@theme`, or consume the CSS variables directly.
+- TypeScript: `import { tokens, colors, navigation } from "@ianthina/ui"`.
+- Tailwind v4: `import { ianthinaTailwindTheme } from "@ianthina/ui/tailwind"`.
 
 ### Palette
 
@@ -70,21 +88,21 @@ import { ianthinaRainbowKitTheme } from "@ianthina/ui/rainbowkit";
 | --- | --- |
 | Primary | `#7B4EFF` |
 | Monad ref | `#836EF9` |
-| Deep / mid / lilac | `#5B3CE2` / `#6C4CF1` / `#A892FF` |
-| Facet / core | `#B7A4FF` / `#3A27A8` |
-| App gradient | `#9A7BFF` → `#7B4EFF` → `#4B2FC4` |
-| Off-white / near-black / ink | `#F7F5FC` / `#110E1C` / `#16122A` |
+| Near-black (dark hero) | `#110E1C` |
+| Ink / elevated dark | `#16122A` |
+| Off-white (light bg) | `#F7F5FC` |
 
-Typography: **Outfit** for display/wordmark, **Inter** + system UI stack for dense controls. Brand marks come from [ianthina-labs/brand](https://github.com/ianthina-labs/brand).
+Typography: **Inter** (UI), **JetBrains Mono** (numbers / metadata), **Outfit** (wordmark only). Brand marks from [ianthina-labs/brand](https://github.com/ianthina-labs/brand). See `DESIGN.md` for the full v0.2 language.
 
 ## Components
 
-**Chrome:** `Window`, `TrafficLights`, `Sidebar`, `SourceList`, `Toolbar`, `Inspector`  
+**Hub:** `HubShell`, `SideNav`, `CommandPalette`, `Panel`, `MarketingSection`, `ProductCard`, `ProductGrid`, `Footer`  
+**Chrome (legacy-compatible):** `Window` (pane wrapper), `Toolbar`, `Sidebar`, `SourceList`, `Inspector`  
 **Controls:** `Button`, `TextField`, `Select`, `Toggle`, `Checkbox`, `Slider`, `SegmentedControl`, `Tabs`  
 **Overlays:** `Popover`, `Menu`, `ContextMenu`, `Sheet`, `Dialog`, `Alert`, `Toast`, `NotificationBanner`, `Tooltip`  
-**Data:** `Table`, `Badge`, `Progress`, `Spinner`, `EmptyState`, `Stepper`, `Countdown`  
-**Web3:** `AddressPill`, `WalletButton`, `ChainBadge`, `TxStatus`, `SignatureBadge`, `RiskMeter`, `AmountInput`  
-**Brand:** `Logo` (mark / wordmark / lockup)
+**Data:** `Table`, `Badge`, `Progress`, `Spinner`, `EmptyState`, `Skeleton`, `ErrorState`, `Stepper`, `Countdown`  
+**Web3:** `AddressPill`, `WalletButton` / `WalletButtonUI`, `ChainBadge`, `TxStatus`, `SignatureBadge`, `RiskMeter`, `AmountInput`  
+**Brand:** `Logo` · **Nav data:** `navigation`, `products`, `footerNav`
 
 ## Storybook
 
@@ -93,7 +111,7 @@ pnpm install
 pnpm storybook
 ```
 
-Example screens under **Examples** are the UX reference for Vault, Scan, Migrate, and Guard.
+Examples under **Examples** show HubShell for landing, Vault, Scan, Migrate, and Guard (light + dark).
 
 ## Scripts
 
@@ -103,6 +121,7 @@ Example screens under **Examples** are the UX reference for Vault, Scan, Migrate
 | `pnpm test` | Vitest + Testing Library (+ axe a11y) |
 | `pnpm lint` / `pnpm typecheck` | ESLint / `tsc` |
 | `pnpm build-storybook` | Static docs site |
+| `pnpm screenshots` | Capture Storybook example screenshots |
 
 ## Package exports
 
@@ -111,6 +130,7 @@ Example screens under **Examples** are the UX reference for Vault, Scan, Migrate
 | Components + tokens | `@ianthina/ui` |
 | Full CSS | `@ianthina/ui/styles.css` |
 | Tokens CSS only | `@ianthina/ui/tokens.css` |
+| Theme CSS | `@ianthina/ui/theme.css` |
 | Tailwind theme map | `@ianthina/ui/tailwind` |
 | RainbowKit theme | `@ianthina/ui/rainbowkit` |
 
@@ -123,4 +143,4 @@ pnpm build
 pnpm build-storybook
 ```
 
-Built with Radix primitives, TypeScript, and a Sonoma/Sequoia-inspired visual language branded for Monad.
+Built with Radix primitives, Lucide icons, TypeScript, and a geometric quant visual language for Monad.

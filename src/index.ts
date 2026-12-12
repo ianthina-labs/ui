@@ -1,10 +1,36 @@
-export { tokens, colors, lightTheme, darkTheme, typography, radius, spacing, shadows, blur, motion, zIndex, gradients } from "./tokens";
+export {
+  tokens,
+  colors,
+  lightTheme,
+  darkTheme,
+  typography,
+  radius,
+  spacing,
+  shadows,
+  blur,
+  motion,
+  zIndex,
+  gradients,
+} from "./tokens";
 export type { IanthinaTokens, IanthinaColor } from "./tokens";
 
 export { cn } from "./utils/cn";
 
 export { ThemeProvider } from "./theme/ThemeProvider";
 export type { ThemeProviderProps, IanthinaTheme } from "./theme/ThemeProvider";
+
+export {
+  products,
+  navigation,
+  footerNav,
+  findNavByPath,
+} from "./navigation/products";
+export type {
+  ProductInfo,
+  ProductStatus,
+  NavGroup,
+  NavItem,
+} from "./navigation/products";
 
 export { Logo } from "./logo/Logo";
 export type { LogoProps, LogoVariant, LogoAppearance, LogoTone } from "./logo/Logo";
@@ -88,12 +114,7 @@ export {
   SheetClose,
 } from "./components/Sheet";
 
-export {
-  ToastProvider,
-  ToastViewport,
-  Toast,
-  NotificationBanner,
-} from "./components/Toast";
+export { ToastProvider, ToastViewport, Toast, NotificationBanner } from "./components/Toast";
 export type { ToastProps } from "./components/Toast";
 
 export { Tabs, TabsList, TabsTrigger, TabsContent } from "./components/Tabs";
@@ -103,6 +124,9 @@ export type { TableProps, TableColumn } from "./components/Table";
 
 export { EmptyState } from "./components/EmptyState";
 export type { EmptyStateProps } from "./components/EmptyState";
+
+export { Skeleton, SkeletonRows } from "./components/Skeleton";
+export { ErrorState } from "./components/ErrorState";
 
 export { Stepper } from "./components/Stepper";
 export type { StepperProps, StepperStep } from "./components/Stepper";
@@ -117,14 +141,33 @@ export type { SourceListProps, SourceListItem } from "./components/Sidebar";
 
 export { Inspector, InspectorSection, InspectorRow } from "./components/Inspector";
 
-export { Window, TrafficLights } from "./components/Window";
+export { Panel } from "./components/Panel";
+export type { PanelProps } from "./components/Panel";
+
+export { Window, TrafficLights, AppPanel } from "./components/Window";
 export type { WindowProps } from "./components/Window";
+
+export { SideNav } from "./components/SideNav";
+export type { SideNavProps } from "./components/SideNav";
+
+export { HubShell } from "./components/HubShell";
+export type { HubShellProps } from "./components/HubShell";
+
+export { CommandPalette } from "./components/CommandPalette";
+export type { CommandPaletteProps } from "./components/CommandPalette";
+
+export {
+  MarketingSection,
+  ProductCard,
+  ProductGrid,
+  Footer,
+} from "./components/Marketing";
 
 export { AddressPill } from "./components/AddressPill";
 export type { AddressPillProps } from "./components/AddressPill";
 
-export { WalletButton } from "./components/WalletButton";
-export type { WalletButtonProps } from "./components/WalletButton";
+export { WalletButton, WalletButtonUI } from "./components/WalletButton";
+export type { WalletButtonUIProps } from "./components/WalletButton";
 
 export { ChainBadge } from "./components/ChainBadge";
 export type { ChainBadgeProps } from "./components/ChainBadge";

@@ -1,33 +1,20 @@
 import * as React from "react";
 import { cn } from "../../utils/cn";
+import { Panel } from "../Panel";
 
+/**
+ * @deprecated Prefer `Panel` + `HubShell`. Kept as a thin pane wrapper without OS chrome.
+ */
 export interface WindowProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   title?: React.ReactNode;
   toolbar?: React.ReactNode;
   sidebar?: React.ReactNode;
   inspector?: React.ReactNode;
-  showTrafficLights?: boolean;
-  onClose?: () => void;
-  onMinimize?: () => void;
-  onMaximize?: () => void;
 }
 
-export function TrafficLights({
-  onClose,
-  onMinimize,
-  onMaximize,
-}: {
-  onClose?: () => void;
-  onMinimize?: () => void;
-  onMaximize?: () => void;
-}) {
-  return (
-    <div className="ia-traffic" aria-hidden={!onClose && !onMinimize && !onMaximize}>
-      <button type="button" className="ia-traffic-btn ia-traffic-btn--close" aria-label="Close" onClick={onClose} />
-      <button type="button" className="ia-traffic-btn ia-traffic-btn--minimize" aria-label="Minimize" onClick={onMinimize} />
-      <button type="button" className="ia-traffic-btn ia-traffic-btn--maximize" aria-label="Maximize" onClick={onMaximize} />
-    </div>
-  );
+/** @deprecated No-op stub — traffic lights removed in v0.2. */
+export function TrafficLights() {
+  return null;
 }
 
 export function Window({
@@ -35,26 +22,19 @@ export function Window({
   toolbar,
   sidebar,
   inspector,
-  showTrafficLights = true,
-  onClose,
-  onMinimize,
-  onMaximize,
   className,
   children,
   ...props
 }: WindowProps) {
   return (
     <div className={cn("ia-window", className)} {...props}>
-      <header className="ia-titlebar">
-        {showTrafficLights ? (
-          <TrafficLights onClose={onClose} onMinimize={onMinimize} onMaximize={onMaximize} />
-        ) : (
-          <span className="ia-titlebar-spacer" />
-        )}
-        <div className="ia-titlebar-title">{title}</div>
-        <span className="ia-titlebar-spacer" />
-      </header>
-      {toolbar}
+      {(title || toolbar) && (
+        <header className="ia-topbar ia-window-top">
+          <div className="ia-panel-title">{title}</div>
+          <div className="ia-topbar-spacer" />
+          {toolbar}
+        </header>
+      )}
       <div className="ia-window-body">
         {sidebar}
         <main className="ia-window-content">{children}</main>
@@ -62,4 +42,8 @@ export function Window({
       </div>
     </div>
   );
+}
+
+export function AppPanel(props: React.ComponentProps<typeof Panel>) {
+  return <Panel {...props} />;
 }

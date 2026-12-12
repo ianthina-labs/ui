@@ -8,7 +8,9 @@ import {
   Checkbox,
   Countdown,
   EmptyState,
+  HubShell,
   Logo,
+  navigation,
   Progress,
   RiskMeter,
   SegmentedControl,
@@ -17,6 +19,7 @@ import {
   TextField,
   ThemeProvider,
   Toggle,
+  WalletButtonUI,
   tokens,
 } from "../index";
 
@@ -24,6 +27,22 @@ describe("@ianthina/ui smoke", () => {
   it("exports brand tokens", () => {
     expect(tokens.colors.primary).toBe("#7B4EFF");
     expect(tokens.colors.nearBlack).toBe("#110E1C");
+  });
+
+  it("exports hub navigation", () => {
+    expect(navigation.length).toBeGreaterThan(3);
+    expect(navigation.some((g) => g.id === "vault")).toBe(true);
+  });
+
+  it("renders HubShell and WalletButtonUI", () => {
+    render(
+      <HubShell current="/" theme="dark" walletSlot={<WalletButtonUI />}>
+        <div>hub body</div>
+      </HubShell>,
+    );
+    expect(screen.getByText("hub body")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Connect" }).length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText("Product navigation").length).toBeGreaterThan(0);
   });
 
   it("renders Button and handles click", async () => {
@@ -44,8 +63,8 @@ describe("@ianthina/ui smoke", () => {
   });
 
   it("renders Logo mark", () => {
-    render(<Logo title="Ianthina Labs" size={32} />);
-    expect(screen.getByRole("img", { name: "Ianthina Labs" })).toBeInTheDocument();
+    render(<Logo title="Ianthina Labs mark" size={32} />);
+    expect(screen.getByRole("img", { name: "Ianthina Labs mark" })).toBeInTheDocument();
   });
 
   it("renders Toggle and Checkbox", () => {
@@ -92,9 +111,9 @@ describe("@ianthina/ui smoke", () => {
         <Countdown deadline={Date.now() + 60_000} label="Unlocks" />
       </>,
     );
-    expect(screen.getByText("Monad")).toBeInTheDocument();
     expect(screen.getByText("Hybrid verified")).toBeInTheDocument();
     expect(screen.getByRole("meter")).toHaveAttribute("aria-valuenow", "42");
     expect(screen.getByText("Nothing here")).toBeInTheDocument();
+    expect(screen.getByText("Migration")).toBeInTheDocument();
   });
 });

@@ -1,18 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import {
-  Window,
-  Sidebar,
-  SourceList,
-  Toolbar,
-  ToolbarSpacer,
+  HubShell,
+  Panel,
   RiskMeter,
   Table,
   Badge,
   Button,
   NotificationBanner,
   AddressPill,
-  Logo,
-  ChainBadge,
+  WalletButtonUI,
 } from "../../src";
 
 const meta: Meta = {
@@ -21,87 +17,46 @@ const meta: Meta = {
 };
 export default meta;
 
-export const ScanDashboard: StoryObj = {
-  render: () => (
-    <div style={{ padding: 24, background: "var(--ia-bg-sunken)" }}>
-      <Window
-        title={
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-            <Logo size={18} /> Scan
-          </span>
-        }
-        sidebar={
-          <Sidebar>
-            <SourceList
-              selectedId="exposure"
-              items={[
-                { id: "exposure", label: "Exposure" },
-                { id: "audits", label: "Audit API" },
-                { id: "watch", label: "Watchlist" },
-                { id: "reports", label: "Reports" },
-              ]}
-            />
-          </Sidebar>
-        }
-        toolbar={
-          <Toolbar>
-            <strong style={{ fontSize: 13 }}>Portfolio exposure</strong>
-            <ToolbarSpacer />
-            <ChainBadge />
-            <Button size="sm" variant="secondary">
-              Export
-            </Button>
-          </Toolbar>
-        }
-      >
-        <div style={{ display: "grid", gap: 16 }}>
-          <NotificationBanner
-            tone="warning"
-            title="3 accounts still on ECDSA-only paths"
-            description="Migrate before the Sunset deadline to keep recovery hybrid-safe."
-            action={<Button size="sm">Open Migrate</Button>}
-          />
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))",
-              gap: 12,
-            }}
-          >
-            <div style={{ padding: 14, borderRadius: 12, background: "var(--ia-bg-elevated)", border: "1px solid var(--ia-border)" }}>
-              <RiskMeter score={72} label="Aggregate quantum exposure" />
-            </div>
-            <div style={{ padding: 14, borderRadius: 12, background: "var(--ia-bg-elevated)", border: "1px solid var(--ia-border)" }}>
-              <RiskMeter score={28} label="Hybrid-ready share" />
-            </div>
-            <div style={{ padding: 14, borderRadius: 12, background: "var(--ia-bg-elevated)", border: "1px solid var(--ia-border)" }}>
-              <RiskMeter score={91} label="Legacy EOAs at risk" />
-            </div>
-          </div>
+function ScanScreen({ theme }: { theme: "light" | "dark" }) {
+  return (
+    <HubShell current="/scan" theme={theme} walletSlot={<WalletButtonUI />}>
+      <NotificationBanner
+        tone="warning"
+        title="3 accounts still ECDSA-only"
+        description="Migrate before the Sunset deadline. σ exposure is elevated on legacy EOAs."
+        action={<Button size="sm">Open Migrate</Button>}
+      />
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 0, marginTop: 12, border: "1px solid var(--ia-border)" }}>
+        {[
+          { label: "Aggregate exposure", score: 72 },
+          { label: "Hybrid-ready share", score: 28 },
+          { label: "Legacy EOAs", score: 91 },
+        ].map((c) => (
+          <Panel key={c.label} title={c.label} meta="score" ticks={false} style={{ borderRadius: 0, border: 0, borderRight: "1px solid var(--ia-border)" }}>
+            <RiskMeter score={c.score} label="Σ risk" />
+          </Panel>
+        ))}
+      </div>
+      <div style={{ marginTop: 12 }}>
+        <Panel title="Watchlist" meta="n=3">
           <Table
             rowKey={(r) => r.id}
             columns={[
-              {
-                key: "account",
-                header: "Account",
-                render: (r) => <AddressPill address={r.address} ensName={r.name} />,
-              },
-              {
-                key: "score",
-                header: "Score",
-                render: (r) => <Badge tone={r.score > 70 ? "danger" : r.score > 40 ? "warning" : "success"}>{r.score}</Badge>,
-              },
+              { key: "account", header: "Account", render: (r) => <AddressPill address={r.address} ensName={r.name} /> },
+              { key: "score", header: "Score", render: (r) => <Badge tone={r.score > 70 ? "danger" : r.score > 40 ? "warning" : "success"}>{r.score}</Badge> },
               { key: "scheme", header: "Scheme", accessor: (r) => r.scheme },
-              { key: "action", header: "", render: () => <Button size="sm" variant="ghost">Inspect</Button>, align: "right" },
             ]}
             rows={[
-              { id: "1", name: "treasury.eth", address: "0x1111111111111111111111111111111111111111", score: 18, scheme: "ECDSA + ML-DSA" },
+              { id: "1", name: "treasury.eth", address: "0x1111111111111111111111111111111111111111", score: 18, scheme: "ECDSA+ML-DSA" },
               { id: "2", name: null, address: "0x2222222222222222222222222222222222222222", score: 76, scheme: "ECDSA" },
               { id: "3", name: "ops.ianthina.eth", address: "0x3333333333333333333333333333333333333333", score: 54, scheme: "ECDSA" },
             ]}
           />
-        </div>
-      </Window>
-    </div>
-  ),
-};
+        </Panel>
+      </div>
+    </HubShell>
+  );
+}
+
+export const Dark: StoryObj = { render: () => <ScanScreen theme="dark" /> };
+export const Light: StoryObj = { render: () => <ScanScreen theme="light" /> };

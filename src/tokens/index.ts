@@ -14,71 +14,92 @@ export const colors = {
   ink: "#16122A",
 } as const;
 
+export const neutral = {
+  0: "#FFFFFF",
+  50: "#F7F5FC",
+  100: "#EFECF6",
+  200: "#E2DEEC",
+  300: "#CBC5D6",
+  400: "#A59DB5",
+  500: "#7A738C",
+  600: "#5C556B",
+  700: "#3F3A4C",
+  800: "#16122A",
+  900: "#110E1C",
+  950: "#0A0812",
+} as const;
+
+export const violet = {
+  50: "#F3EFFF",
+  100: "#E5DBFF",
+  200: "#C9B8FF",
+  300: "#A892FF",
+  400: "#8B6FFF",
+  500: "#7B4EFF",
+  600: "#6C4CF1",
+  700: "#5B3CE2",
+  800: "#4B2FC4",
+  900: "#3A27A8",
+  950: "#2A1A7A",
+} as const;
+
 export const lightTheme = {
-  bg: colors.offWhite,
-  bgElevated: "#FFFFFF",
-  bgSunken: "#EFEAF8",
-  fg: colors.ink,
-  fgSecondary: "rgba(22, 18, 42, 0.72)",
-  fgTertiary: "rgba(22, 18, 42, 0.48)",
+  bg: neutral[50],
+  bgElevated: neutral[0],
+  bgSunken: neutral[100],
+  fg: neutral[800],
+  fgSecondary: neutral[600],
+  fgTertiary: neutral[500],
   border: "rgba(22, 18, 42, 0.12)",
-  accent: colors.primary,
-  success: "#1F9D63",
-  warning: "#C98512",
-  danger: "#D64545",
-  info: "#3B82F6",
+  accent: violet[500],
+  success: "#1B7F4E",
+  warning: "#9A6B12",
+  danger: "#C23B3B",
+  info: "#2F5FBF",
 } as const;
 
 export const darkTheme = {
-  bg: colors.nearBlack,
-  bgElevated: "#1A1628",
-  bgSunken: "#0C0A14",
-  fg: colors.offWhite,
-  fgSecondary: "rgba(247, 245, 252, 0.72)",
-  fgTertiary: "rgba(247, 245, 252, 0.48)",
-  border: "rgba(247, 245, 252, 0.12)",
-  accent: colors.lilac,
-  success: "#34D399",
-  warning: "#FBBF24",
-  danger: "#F87171",
-  info: "#60A5FA",
+  bg: neutral[900],
+  bgElevated: neutral[800],
+  bgSunken: neutral[950],
+  fg: neutral[50],
+  fgSecondary: "rgba(247, 245, 252, 0.7)",
+  fgTertiary: "rgba(247, 245, 252, 0.45)",
+  border: "rgba(247, 245, 252, 0.1)",
+  accent: violet[400],
+  success: "#3DCF8E",
+  warning: "#E0B34A",
+  danger: "#F07171",
+  info: "#6B9BFF",
 } as const;
 
 export const typography = {
-  fontDisplay: '"Outfit", ui-sans-serif, system-ui, sans-serif',
-  fontUi:
-    '"Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif',
-  fontMono: 'ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace',
+  fontDisplay: '"Outfit", "Inter", system-ui, sans-serif',
+  fontUi: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif',
+  fontMono: '"JetBrains Mono", "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace',
   scale: {
-    xs: "0.6875rem",
-    sm: "0.8125rem",
-    md: "0.875rem",
-    lg: "1rem",
-    xl: "1.125rem",
-    "2xl": "1.375rem",
-    "3xl": "1.75rem",
-    "4xl": "2.25rem",
+    11: "0.6875rem",
+    12: "0.75rem",
+    13: "0.8125rem",
+    15: "0.9375rem",
+    17: "1.0625rem",
+    20: "1.25rem",
+    24: "1.5rem",
+    32: "2rem",
+    44: "2.75rem",
   },
 } as const;
 
 export const radius = {
-  xs: "4px",
-  sm: "6px",
-  md: "8px",
-  lg: "12px",
-  xl: "16px",
-  "2xl": "20px",
+  none: "0px",
+  control: "2px",
+  panel: "2px",
   pill: "999px",
-  window: "12px",
 } as const;
 
 export const spacing = {
-  0: "0",
-  0.5: "0.125rem",
   1: "0.25rem",
-  1.5: "0.375rem",
   2: "0.5rem",
-  2.5: "0.625rem",
   3: "0.75rem",
   4: "1rem",
   5: "1.25rem",
@@ -86,49 +107,46 @@ export const spacing = {
   8: "2rem",
   10: "2.5rem",
   12: "3rem",
-  16: "4rem",
 } as const;
 
 export const shadows = {
-  sm: "var(--ia-shadow-sm)",
-  md: "var(--ia-shadow-md)",
-  lg: "var(--ia-shadow-lg)",
-  sheet: "var(--ia-shadow-sheet)",
+  float: "var(--ia-shadow-float)",
 } as const;
 
 export const blur = {
-  sm: "8px",
-  md: "20px",
-  lg: "40px",
-  xl: "64px",
+  none: "0px",
 } as const;
 
 export const motion = {
   easeOut: "cubic-bezier(0.16, 1, 0.3, 1)",
-  easeInOut: "cubic-bezier(0.4, 0, 0.2, 1)",
-  durationFast: "120ms",
-  durationNormal: "200ms",
-  durationSlow: "320ms",
+  linear: "linear",
+  duration: "120ms",
+  durationFast: "100ms",
+  durationSlow: "150ms",
 } as const;
 
 export const zIndex = {
   base: 0,
   sticky: 100,
+  nav: 140,
   dropdown: 200,
   popover: 300,
   sheet: 400,
   modal: 500,
   toast: 600,
   tooltip: 700,
+  command: 800,
 } as const;
 
+/** Logo / app-icon only — never UI fills. */
 export const gradients = {
   appIcon: `linear-gradient(135deg, ${colors.gradientStart} 0%, ${colors.gradientMid} 48%, ${colors.gradientEnd} 100%)`,
-  brand: `linear-gradient(135deg, ${colors.lilac} 0%, ${colors.primary} 50%, ${colors.deep} 100%)`,
 } as const;
 
 export const tokens = {
   colors,
+  neutral,
+  violet,
   lightTheme,
   darkTheme,
   typography,

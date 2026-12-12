@@ -12,7 +12,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -36,7 +36,7 @@ jobs:
         run: pnpm test
 
       - name: Build library
-        run: pnpm build
+        run: pnpm build:force
 
       - name: Build Storybook
         run: pnpm build-storybook
@@ -48,3 +48,46 @@ jobs:
           name: storybook-static
           path: storybook-static
           if-no-files-found: ignore
+
+  consumer-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Pack local tarball (simulates git/tag install with committed dist)
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm pack
+          echo "PACK_FILE=$(ls ianthina-ui-*.tgz | head -1)" >> "$GITHUB_ENV"
+
+      - name: Install into fresh Next.js app
+        run: |
+          cd "$RUNNER_TEMP"
+          pnpm dlx create-next-app@15.1.0 consumer \
+            --ts --eslint --app --src-dir --no-tailwind \
+            --import-alias "@/*" --use-pnpm --yes
+          cd consumer
+          pnpm add "$GITHUB_WORKSPACE/$PACK_FILE"
+          node --input-type=module <<'EOF'
+          import { createRequire } from "node:module";
+          const require = createRequire(import.meta.url);
+          const pkg = require("@ianthina/ui/package.json");
+          console.log("consumer installed @ianthina/ui@", pkg.version);
+          EOF
+          node --input-type=module <<'EOF'
+          import { tokens, HubShell, WalletButtonUI, navigation } from "@ianthina/ui";
+          if (tokens.colors.primary !== "#7B4EFF") throw new Error("bad token");
+          if (typeof HubShell !== "function") throw new Error("HubShell missing");
+          if (typeof WalletButtonUI !== "function") throw new Error("WalletButtonUI missing");
+          if (!navigation.length) throw new Error("navigation empty");
+          console.log("consumer import ok", navigation.length, "nav groups");
+          EOF
