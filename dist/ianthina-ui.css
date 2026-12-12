@@ -1070,7 +1070,10 @@
 .ia-plan-posture-score { font-size: var(--ia-text-12); color: #7B4EFF; }
 .ia-plan-posture-arrow { color: var(--ia-fg-tertiary); font-size: var(--ia-text-14); }
 .ia-plan-meta {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
+  --ia-plan-meta-cols: 3;
+  display: grid;
+  grid-template-columns: repeat(var(--ia-plan-meta-cols), minmax(0, 1fr));
+  gap: 0;
   margin: 0; border: 1px solid var(--ia-border);
 }
 .ia-plan-meta-item {
@@ -1130,9 +1133,12 @@
 
 @media (max-width: 640px) {
   .ia-plan-header { flex-direction: column; }
-  .ia-plan-meta { grid-template-columns: 1fr; }
-  .ia-plan-meta-item { border-right: 0; border-bottom: 1px solid var(--ia-border); }
-  .ia-plan-meta-item:last-child { border-bottom: 0; }
+  /* Equal columns for however many meta cells exist (set via --ia-plan-meta-cols). */
+  .ia-plan-meta {
+    grid-template-columns: repeat(var(--ia-plan-meta-cols, 2), minmax(0, 1fr));
+  }
+  .ia-plan-meta-item { border-right: 1px solid var(--ia-border); border-bottom: 0; }
+  .ia-plan-meta-item:last-child { border-right: 0; }
 }
 
 /* —— v0.4 AI-native: ToolTrace, AgentDock, LiveFeed, Ticker, AgentRegistry —— */
@@ -1504,7 +1510,10 @@
   display: inline-flex; align-items: center; gap: 0.65rem; flex-shrink: 0;
 }
 .ia-plan-meta {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+  --ia-plan-meta-cols: 3;
+  display: grid;
+  grid-template-columns: repeat(var(--ia-plan-meta-cols), minmax(0, 1fr));
+  gap: 0;
   border: 1px solid var(--ia-border); margin: 0;
 }
 .ia-plan-meta-item {
@@ -3020,7 +3029,10 @@ button.ia-agent-registry-select { cursor: pointer; }
   background: var(--ia-bg-elevated);
   padding: 0.85rem 0.9rem;
   margin: 0;
-  overflow: hidden;
+  overflow: visible;
+  flex-shrink: 0;
+  height: auto;
+  max-height: none;
 }
 .ia-list-card + .ia-list-card { border-top: 0; }
 .ia-list-card--interactive { cursor: pointer; }
@@ -3029,7 +3041,7 @@ button.ia-agent-registry-select { cursor: pointer; }
   display: flex; align-items: flex-start; gap: 0.65rem;
   min-width: 0; max-width: 100%;
 }
-.ia-list-card-main { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.ia-list-card-main { flex: 1 1 auto; min-width: 0; overflow: visible; }
 .ia-list-card-title {
   font-family: var(--ia-font-display);
   font-size: var(--ia-text-15); font-weight: 500; letter-spacing: -0.015em;
@@ -3062,7 +3074,10 @@ button.ia-agent-registry-select { cursor: pointer; }
   box-sizing: border-box;
   border: 1px solid var(--ia-border);
   background: var(--ia-bg-elevated);
-  overflow: hidden;
+  overflow: visible;
+  flex-shrink: 0;
+  height: auto;
+  max-height: none;
 }
 .ia-agent-trace-card-head {
   padding: 0.65rem 0.85rem;
@@ -3080,10 +3095,17 @@ button.ia-agent-registry-select { cursor: pointer; }
   width: 100%;
   max-width: 100%;
   min-width: 0;
+  min-height: min-content;
+  height: auto;
+  max-height: none;
   padding: 0.85rem var(--ia-mobile-gutter);
   display: grid;
+  grid-auto-rows: min-content;
   gap: 0.85rem;
-  overflow-x: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
+  flex: 0 0 auto;
+  align-content: start;
 }
 .ia-mobile-demo-status { min-width: 0; }
 
@@ -3142,16 +3164,30 @@ button.ia-agent-registry-select { cursor: pointer; }
     max-width: 100%;
   }
   .ia-hub--mobile .ia-hub-content {
-    /* tab bar + sticky action + safe-area clearance for scrolling content */
+    /* Single page scroll: tab bar + sticky action + safe-area clearance */
     padding-bottom: calc(8.5rem + env(safe-area-inset-bottom));
-    overflow-x: hidden;
+    overflow-x: clip;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     max-width: 100%;
     min-width: 0;
+    min-height: 0;
   }
   .ia-hub--mobile .ia-mobile-demo {
     padding-bottom: 6.25rem; /* room above fixed sticky action */
+    flex: 0 0 auto;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    overflow-x: clip;
+  }
+  .ia-hub--mobile .ia-mobile-demo > * {
+    /* overflow:hidden shrinks grid/flex items below content — never on section cards */
+    min-height: min-content;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    flex-shrink: 0;
   }
   .ia-hub--mobile .ia-mobile-demo .ia-plan-footer {
     display: none; /* sticky Approve replaces in-card actions */
@@ -3178,10 +3214,12 @@ button.ia-agent-registry-select { cursor: pointer; }
   .ia-hub--mobile .ia-table-wrap {
     border: 0;
     background: transparent;
-    overflow: hidden;
+    overflow: visible;
     width: 100%;
     max-width: 100%;
     min-width: 0;
+    height: auto;
+    max-height: none;
   }
   .ia-hub--mobile .ia-table thead { display: none; }
   .ia-hub--mobile .ia-table,
@@ -3198,7 +3236,9 @@ button.ia-agent-registry-select { cursor: pointer; }
     background: var(--ia-bg-elevated);
     padding: 0.75rem 0.85rem;
     margin-bottom: 0.55rem;
-    overflow: hidden;
+    overflow: visible;
+    height: auto;
+    max-height: none;
   }
   .ia-hub--mobile .ia-table td {
     border: 0;
@@ -3219,12 +3259,20 @@ button.ia-agent-registry-select { cursor: pointer; }
     margin-bottom: 0.1rem;
   }
 
-  /* ToolTrace timeline inside Agent trace card */
+  /* ToolTrace timeline inside Agent trace card — grow to all steps */
+  .ia-hub--mobile .ia-agent-trace-card {
+    overflow: visible;
+    height: auto;
+    max-height: none;
+  }
   .ia-hub--mobile .ia-agent-trace-card .ia-tool-trace {
     border: 0;
     background: transparent;
     padding: 0.35rem 0.5rem 0.35rem 1.1rem;
     border-left: 0;
+    height: auto;
+    max-height: none;
+    overflow: visible;
   }
   .ia-hub--mobile .ia-agent-trace-card .ia-tool-trace-step {
     border-bottom: 0;
@@ -3244,7 +3292,23 @@ button.ia-agent-registry-select { cursor: pointer; }
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    overflow: hidden;
+    overflow: visible;
+    height: auto;
+    max-height: none;
+  }
+  .ia-hub--mobile .ia-plan-meta {
+    grid-template-columns: repeat(var(--ia-plan-meta-cols, 2), minmax(0, 1fr));
+  }
+  .ia-hub--mobile .ia-plan-meta-item {
+    border-right: 1px solid var(--ia-border);
+    border-bottom: 0;
+  }
+  .ia-hub--mobile .ia-plan-meta-item:last-child { border-right: 0; }
+  .ia-hub--mobile .ia-list-card,
+  .ia-hub--mobile .ia-list-card-stack {
+    overflow: visible;
+    height: auto;
+    max-height: none;
   }
   .ia-hub--mobile .ia-plan-actions,
   .ia-hub--mobile .ia-plan-footer {

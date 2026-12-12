@@ -70,6 +70,48 @@ async function assertNoHorizontalScroll(page, label) {
   console.log(`no-horizontal-scroll ok @ ${label}`);
 }
 
+/** Unlock 100dvh shell so hub grows to content for full-page screenshots. */
+async function unlockHubForFullPage(page) {
+  await page.addStyleTag({
+    content: `
+      .ia-hub--mobile {
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      .ia-hub--mobile .ia-hub-layout,
+      .ia-hub--mobile .ia-hub-stage,
+      .ia-hub--mobile .ia-hub-main,
+      .ia-hub--mobile .ia-hub-main-col {
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      .ia-hub--mobile .ia-hub-content {
+        overflow: visible !important;
+        height: auto !important;
+        flex: none !important;
+        max-height: none !important;
+      }
+      /* Keep sticky + tabbar at the end of the full-page capture */
+      .ia-hub--mobile .ia-sticky-action {
+        position: sticky !important;
+        bottom: 0 !important;
+        left: auto !important;
+        right: auto !important;
+      }
+      .ia-hub--mobile .ia-mobile-tabbar {
+        position: sticky !important;
+        bottom: 0 !important;
+      }
+      ::-webkit-scrollbar { width: 0 !important; height: 0 !important; }
+    `,
+  });
+  await page.waitForTimeout(200);
+}
+
 const { chromium } = await import("playwright");
 const port = 6012;
 const server = await serveStatic(staticDir, port);
@@ -94,14 +136,14 @@ for (const width of [360, 390, 430]) {
   await page.close();
 }
 
-async function shot(storyId, file, opts = {}) {
+async function shotLanding(storyId, file, opts = {}) {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 1,
     hasTouch: true,
     isMobile: true,
   });
-  await page.emulateMedia({ colorScheme: opts.colorScheme ?? "dark" });
+  await page.emulateMedia({ colorScheme: opts.colorScheme ?? "light" });
   await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${storyId}&viewMode=story`, {
     waitUntil: "networkidle",
   });
@@ -109,26 +151,45 @@ async function shot(storyId, file, opts = {}) {
     content: `::-webkit-scrollbar { width: 0 !important; height: 0 !important; }`,
   });
   await page.waitForTimeout(opts.wait ?? 2000);
-  if (opts.assertLanding) {
-    await page.waitForSelector(".ia-landing-page");
-    await assertNoHorizontalScroll(page, file);
-    await page.locator(".ia-landing-page").screenshot({ path: join(outDir, file) });
-  } else {
-    await page.waitForSelector(".ia-hub");
-    await assertNoHorizontalScroll(page, file);
-    await page.locator(".ia-hub").screenshot({ path: join(outDir, file) });
-  }
+  await page.waitForSelector(".ia-landing-page");
+  await assertNoHorizontalScroll(page, file);
+  await page.locator(".ia-landing-page").screenshot({ path: join(outDir, file) });
   console.log("shot", file);
   await page.close();
 }
 
-await shot("playground-landing--composed", "landing-full.png", {
+async function shotHubFull(storyId, file, { width = 390, wait = 1800 } = {}) {
+  const page = await browser.newPage({
+    viewport: { width, height: 844 },
+    deviceScaleFactor: 1,
+    hasTouch: true,
+    isMobile: true,
+  });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${storyId}&viewMode=story`, {
+    waitUntil: "networkidle",
+  });
+  await page.waitForSelector(".ia-hub");
+  await page.waitForTimeout(wait);
+  await unlockHubForFullPage(page);
+  await assertNoHorizontalScroll(page, file);
+
+  // Grow viewport to full hub height so sticky/tabbar paint at the bottom
+  const hubH = await page.locator(".ia-hub").evaluate((el) => Math.ceil(el.getBoundingClientRect().height));
+  await page.setViewportSize({ width, height: Math.max(844, hubH) });
+  await page.waitForTimeout(200);
+
+  await page.locator(".ia-hub").screenshot({ path: join(outDir, file) });
+  console.log("shot", file, `(${width}x${Math.max(844, hubH)})`);
+  await page.close();
+}
+
+await shotLanding("playground-landing--composed", "landing-full.png", {
   colorScheme: "light",
   wait: 3500,
-  assertLanding: true,
 });
 
-// App shell at 360 / 390 / 430 — no horizontal overflow
+// App shell overflow checks + full-page shots at 360 / 390 / 430
 for (const width of [360, 390, 430]) {
   const page = await browser.newPage({
     viewport: { width, height: 844 },
@@ -144,43 +205,19 @@ for (const width of [360, 390, 430]) {
   await page.waitForSelector(".ia-hub");
   await page.waitForTimeout(1500);
   await assertNoHorizontalScroll(page, `app-shell:${width}`);
-  if (width === 360) {
-    await page.locator(".ia-hub").screenshot({ path: join(outDir, "app-shell-360.png") });
-    console.log("shot app-shell-360.png");
-  }
   await page.close();
 }
 
-await shot("playground-mobileapp--app-shell", "app-shell.png", { wait: 1800 });
-await shot("playground-mobileapp--approval-sheet", "approval-sheet.png", { wait: 1800 });
-
-{
-  const page = await browser.newPage({
-    viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 1,
-    hasTouch: true,
-    isMobile: true,
-  });
-  await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto(
-    `http://127.0.0.1:${port}/iframe.html?id=playground-mobileapp--table-cards&viewMode=story`,
-    { waitUntil: "networkidle" },
-  );
-  await page.addStyleTag({
-    content: `::-webkit-scrollbar { width: 0 !important; height: 0 !important; }`,
-  });
-  await page.waitForSelector(".ia-hub");
-  await page.waitForTimeout(1800);
-  // Scroll so plan clears the fixed sticky action (proves padding + opaque bar)
-  await page.locator(".ia-hub-content").evaluate((el) => {
-    el.scrollTop = el.scrollHeight;
-  });
-  await page.waitForTimeout(400);
-  await assertNoHorizontalScroll(page, "table-cards.png");
-  await page.locator(".ia-hub").screenshot({ path: join(outDir, "table-cards.png") });
-  console.log("shot table-cards.png");
-  await page.close();
-}
+await shotHubFull("playground-mobileapp--app-shell", "app-shell-360.png", { width: 360, wait: 1800 });
+await shotHubFull("playground-mobileapp--app-shell", "app-shell.png", { width: 390, wait: 1800 });
+await shotHubFull("playground-mobileapp--approval-sheet", "approval-sheet.png", {
+  width: 390,
+  wait: 1800,
+});
+await shotHubFull("playground-mobileapp--table-cards", "table-cards.png", {
+  width: 390,
+  wait: 1800,
+});
 
 // Updated desktop landing
 {

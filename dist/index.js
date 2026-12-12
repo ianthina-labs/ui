@@ -2658,7 +2658,12 @@ function PlanCard({
   footer
 }) {
   const showPosture = beforeScore != null || afterScore != null;
-  const showMeta = Boolean(costLabel || riskLabel || gasLabel);
+  const metaItems = [
+    costLabel ? { key: "cost", label: "Cost", value: costLabel } : null,
+    riskLabel ? { key: "risk", label: "Risk", value: riskLabel } : null,
+    gasLabel ? { key: "gas", label: "Gas", value: gasLabel } : null
+  ].filter(Boolean);
+  const showMeta = metaItems.length > 0;
   const showActions = Boolean(onSimulate || onApprove || onEdit);
   return /* @__PURE__ */ jsxs("article", { className: cn("ia-plan", className), children: [
     /* @__PURE__ */ jsxs("header", { className: "ia-plan-header", children: [
@@ -2684,20 +2689,17 @@ function PlanCard({
         ] })
       ] }) : null
     ] }),
-    showMeta ? /* @__PURE__ */ jsxs("dl", { className: "ia-plan-meta", children: [
-      costLabel ? /* @__PURE__ */ jsxs("div", { className: "ia-plan-meta-item", children: [
-        /* @__PURE__ */ jsx("dt", { children: "Cost" }),
-        /* @__PURE__ */ jsx("dd", { className: "ia-mono", children: costLabel })
-      ] }) : null,
-      riskLabel ? /* @__PURE__ */ jsxs("div", { className: "ia-plan-meta-item", children: [
-        /* @__PURE__ */ jsx("dt", { children: "Risk" }),
-        /* @__PURE__ */ jsx("dd", { className: "ia-mono", children: riskLabel })
-      ] }) : null,
-      gasLabel ? /* @__PURE__ */ jsxs("div", { className: "ia-plan-meta-item", children: [
-        /* @__PURE__ */ jsx("dt", { children: "Gas" }),
-        /* @__PURE__ */ jsx("dd", { className: "ia-mono", children: gasLabel })
-      ] }) : null
-    ] }) : null,
+    showMeta ? /* @__PURE__ */ jsx(
+      "dl",
+      {
+        className: "ia-plan-meta",
+        style: { ["--ia-plan-meta-cols"]: String(metaItems.length) },
+        children: metaItems.map((item) => /* @__PURE__ */ jsxs("div", { className: "ia-plan-meta-item", children: [
+          /* @__PURE__ */ jsx("dt", { children: item.label }),
+          /* @__PURE__ */ jsx("dd", { className: "ia-mono", children: item.value })
+        ] }, item.key))
+      }
+    ) : null,
     children ? /* @__PURE__ */ jsx("div", { className: "ia-plan-steps", children }) : null,
     showActions || footer ? /* @__PURE__ */ jsxs("footer", { className: "ia-plan-footer", children: [
       footer,

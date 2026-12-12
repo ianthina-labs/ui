@@ -37,7 +37,12 @@ export function PlanCard({
   footer,
 }: PlanCardProps) {
   const showPosture = beforeScore != null || afterScore != null;
-  const showMeta = Boolean(costLabel || riskLabel || gasLabel);
+  const metaItems = [
+    costLabel ? { key: "cost", label: "Cost", value: costLabel } : null,
+    riskLabel ? { key: "risk", label: "Risk", value: riskLabel } : null,
+    gasLabel ? { key: "gas", label: "Gas", value: gasLabel } : null,
+  ].filter(Boolean) as { key: string; label: string; value: string }[];
+  const showMeta = metaItems.length > 0;
   const showActions = Boolean(onSimulate || onApprove || onEdit);
 
   return (
@@ -79,25 +84,16 @@ export function PlanCard({
       </header>
 
       {showMeta ? (
-        <dl className="ia-plan-meta">
-          {costLabel ? (
-            <div className="ia-plan-meta-item">
-              <dt>Cost</dt>
-              <dd className="ia-mono">{costLabel}</dd>
+        <dl
+          className="ia-plan-meta"
+          style={{ ["--ia-plan-meta-cols" as string]: String(metaItems.length) }}
+        >
+          {metaItems.map((item) => (
+            <div key={item.key} className="ia-plan-meta-item">
+              <dt>{item.label}</dt>
+              <dd className="ia-mono">{item.value}</dd>
             </div>
-          ) : null}
-          {riskLabel ? (
-            <div className="ia-plan-meta-item">
-              <dt>Risk</dt>
-              <dd className="ia-mono">{riskLabel}</dd>
-            </div>
-          ) : null}
-          {gasLabel ? (
-            <div className="ia-plan-meta-item">
-              <dt>Gas</dt>
-              <dd className="ia-mono">{gasLabel}</dd>
-            </div>
-          ) : null}
+          ))}
         </dl>
       ) : null}
 
