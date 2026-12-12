@@ -1922,11 +1922,6 @@ function LiveShell({
       ...props,
       children: [
         /* @__PURE__ */ jsx("title", { children: `${title} (${state})` }),
-        /* @__PURE__ */ jsx("defs", { children: /* @__PURE__ */ jsxs("linearGradient", { id: "ia-live-sheen", x1: "0%", y1: "0%", x2: "100%", y2: "100%", children: [
-          /* @__PURE__ */ jsx("stop", { offset: "0%", stopColor: "#B7A4FF", stopOpacity: "0.35" }),
-          /* @__PURE__ */ jsx("stop", { offset: "50%", stopColor: "#7B4EFF", stopOpacity: "0.15" }),
-          /* @__PURE__ */ jsx("stop", { offset: "100%", stopColor: "#3A27A8", stopOpacity: "0" })
-        ] }) }),
         /* @__PURE__ */ jsx("g", { className: "ia-live-shell-body", children: polygons.map((pts, i) => {
           const on = i < lit;
           const fill = on ? CHAMBER_SHADES[Math.min(n - 1 - i, CHAMBER_SHADES.length - 1)] ?? "#7B4EFF" : "rgba(123,78,255,0.08)";
@@ -1944,18 +1939,6 @@ function LiveShell({
             i
           );
         }) }),
-        state === "thinking" || state === "working" ? /* @__PURE__ */ jsx(
-          "rect",
-          {
-            className: "ia-live-shell-sheen",
-            x: "0",
-            y: "0",
-            width: "512",
-            height: "512",
-            fill: "url(#ia-live-sheen)",
-            style: { mixBlendMode: "screen", pointerEvents: "none" }
-          }
-        ) : null,
         state === "success" ? /* @__PURE__ */ jsx(
           "circle",
           {
@@ -2641,7 +2624,10 @@ function AgentDock({
   React19.useEffect(() => {
     const el = scrollerRef.current;
     if (!el || !open) return;
-    el.scrollTop = el.scrollHeight;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    if (distanceFromBottom < 96) {
+      el.scrollTop = el.scrollHeight;
+    }
   }, [messages, reasoningSummary, open]);
   return /* @__PURE__ */ jsx(AnimatePresence, { initial: false, children: open ? /* @__PURE__ */ jsxs(
     motion.aside,
@@ -2696,11 +2682,11 @@ function AgentDock({
             ) : null
           ] })
         ] }),
-        reasoningSummary ? /* @__PURE__ */ jsxs("div", { className: "ia-agent-dock-reasoning", "aria-live": "polite", children: [
-          /* @__PURE__ */ jsx("span", { className: "ia-agent-dock-reasoning-label", children: "Reasoning" }),
-          /* @__PURE__ */ jsx("p", { className: "ia-agent-dock-reasoning-text", children: reasoningSummary })
-        ] }) : null,
         /* @__PURE__ */ jsxs("div", { ref: scrollerRef, className: "ia-agent-dock-scroll", children: [
+          reasoningSummary ? /* @__PURE__ */ jsxs("div", { className: "ia-agent-dock-reasoning", "aria-live": "polite", children: [
+            /* @__PURE__ */ jsx("span", { className: "ia-agent-dock-reasoning-label", children: "Reasoning" }),
+            /* @__PURE__ */ jsx("p", { className: "ia-agent-dock-reasoning-text", children: reasoningSummary })
+          ] }) : null,
           messages.length > 0 ? /* @__PURE__ */ jsx("ul", { className: "ia-agent-dock-messages", "aria-label": "Messages", children: messages.map((msg) => /* @__PURE__ */ jsxs(
             "li",
             {

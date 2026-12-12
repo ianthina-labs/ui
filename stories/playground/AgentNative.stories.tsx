@@ -444,9 +444,9 @@ function ScanAgentScreen() {
             </div>
           ))}
         </div>
-        <div style={{ padding: "1rem", display: "grid", gap: "0.75rem", maxWidth: 640 }}>
+        <div className="ia-scan-overview">
           <IntentBar
-            size="compact"
+            size="hero"
             defaultValue="scan vitalik.eth"
             suggestions={SUGGESTIONS}
             mentions={MENTIONS}
@@ -461,6 +461,40 @@ function ScanAgentScreen() {
           <Magnetic>
             <Button variant="primary">Propose migrate plan</Button>
           </Magnetic>
+          <div className="ia-scan-breakdown">
+            <div className="ia-scan-breakdown-head">
+              <div className="ia-meta">exposure breakdown</div>
+              <span className="ia-meta">per account · chamber meters</span>
+            </div>
+            <ul className="ia-scan-breakdown-list" aria-label="Exposure by account">
+              {[
+                { id: "a1", name: "hot-1", address: "0xA11CE0…f301", ecdsa: 0.92, hybrid: 0.08, note: "ECDSA-only EOA" },
+                { id: "a2", name: "hot-2", address: "0xB0B…c42", ecdsa: 0.88, hybrid: 0.12, note: "ECDSA-only EOA" },
+                { id: "a3", name: "ops", address: "0x0P5…91a", ecdsa: 0.74, hybrid: 0.26, note: "partial hybrid" },
+                { id: "a4", name: "treasury", address: "0xTRE…e07", ecdsa: 0.31, hybrid: 0.69, note: "hybrid ready" },
+              ].map((row) => (
+                <li key={row.id} className="ia-scan-breakdown-row">
+                  <div className="ia-scan-breakdown-identity">
+                    <span className="ia-scan-breakdown-name">{row.name}</span>
+                    <span className="ia-mono ia-scan-breakdown-addr">{row.address}</span>
+                    <span className="ia-meta">{row.note}</span>
+                  </div>
+                  <div className="ia-scan-breakdown-meters">
+                    <div className="ia-scan-breakdown-meter">
+                      <span className="ia-meta">ECDSA</span>
+                      <ChamberMeter value={row.ecdsa} size={36} label={`${row.name} ECDSA`} />
+                      <span className="ia-mono">{Math.round(row.ecdsa * 100)}%</span>
+                    </div>
+                    <div className="ia-scan-breakdown-meter">
+                      <span className="ia-meta">hybrid</span>
+                      <ChamberMeter value={row.hybrid} size={36} label={`${row.name} hybrid`} />
+                      <span className="ia-mono">{Math.round(row.hybrid * 100)}%</span>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </HubShell>

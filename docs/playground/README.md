@@ -8,10 +8,14 @@ Flagship agent-native screens live in Storybook:
 | Migrate agent run (intent → plan → simulate → approve → seal) | `playground-agent-native--agent-run` |
 | Guard agent registry | `playground-agent-native--guard-registry` |
 | Scan result + agent explanation | `playground-agent-native--scan-result` |
+| Landing A · Swiss Quant | `playground-landing-directions--landing-a` (`/landing-a`) |
+| Landing B · Engineering Drawing | `playground-landing-directions--landing-b` (`/landing-b`) |
+| Landing C · Instrument Terminal | `playground-landing-directions--landing-c` (`/landing-c`) |
 
 ```bash
 pnpm storybook
 pnpm screenshots   # → docs/screenshots/v0.4/
+node scripts/landing-screenshots.mjs  # → docs/screenshots/landing-directions/
 ```
 
-Design notes: see root `DESIGN.md` (v0.4 Agent-native).
+Site Hub landing is unchanged until a direction is chosen. Design notes: root `DESIGN.md`.

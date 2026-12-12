@@ -62,13 +62,6 @@ export function LiveShell({
       {...props}
     >
       <title>{`${title} (${state})`}</title>
-      <defs>
-        <linearGradient id="ia-live-sheen" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#B7A4FF" stopOpacity="0.35" />
-          <stop offset="50%" stopColor="#7B4EFF" stopOpacity="0.15" />
-          <stop offset="100%" stopColor="#3A27A8" stopOpacity="0" />
-        </linearGradient>
-      </defs>
       <g className="ia-live-shell-body">
         {polygons.map((pts, i) => {
           const on = i < lit;
@@ -89,17 +82,6 @@ export function LiveShell({
           );
         })}
       </g>
-      {state === "thinking" || state === "working" ? (
-        <rect
-          className="ia-live-shell-sheen"
-          x="0"
-          y="0"
-          width="512"
-          height="512"
-          fill="url(#ia-live-sheen)"
-          style={{ mixBlendMode: "screen", pointerEvents: "none" }}
-        />
-      ) : null}
       {state === "success" ? (
         <circle
           className="ia-live-shell-seal"

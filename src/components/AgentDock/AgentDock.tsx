@@ -43,7 +43,12 @@ export function AgentDock({
   React.useEffect(() => {
     const el = scrollerRef.current;
     if (!el || !open) return;
-    el.scrollTop = el.scrollHeight;
+    // Keep the panel in document flow: only nudge down when the user is
+    // already near the bottom, so Reasoning/ToolTrace are never covered.
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    if (distanceFromBottom < 96) {
+      el.scrollTop = el.scrollHeight;
+    }
   }, [messages, reasoningSummary, open]);
 
   return (
@@ -101,14 +106,14 @@ export function AgentDock({
             </div>
           </header>
 
-          {reasoningSummary ? (
-            <div className="ia-agent-dock-reasoning" aria-live="polite">
-              <span className="ia-agent-dock-reasoning-label">Reasoning</span>
-              <p className="ia-agent-dock-reasoning-text">{reasoningSummary}</p>
-            </div>
-          ) : null}
-
           <div ref={scrollerRef} className="ia-agent-dock-scroll">
+            {reasoningSummary ? (
+              <div className="ia-agent-dock-reasoning" aria-live="polite">
+                <span className="ia-agent-dock-reasoning-label">Reasoning</span>
+                <p className="ia-agent-dock-reasoning-text">{reasoningSummary}</p>
+              </div>
+            ) : null}
+
             {messages.length > 0 ? (
               <ul className="ia-agent-dock-messages" aria-label="Messages">
                 {messages.map((msg) => (
