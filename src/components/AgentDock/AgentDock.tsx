@@ -1,7 +1,7 @@
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "../../utils/cn";
-import { Shell } from "../Shell";
+import { LiveShell } from "../LiveShell";
 import { ChamberMeter } from "../ChamberMeter";
 import { ToolTrace, type ToolStep } from "../ToolTrace";
 import { Button } from "../Button";
@@ -61,7 +61,11 @@ export function AgentDock({
           <header className="ia-agent-dock-header">
             <div className="ia-agent-dock-identity">
               <div className="ia-agent-dock-avatar" aria-hidden>
-                <Shell size={28} variant="violet" />
+                <LiveShell
+                  size={28}
+                  progress={progress ?? 0.55}
+                  state={progress != null && progress >= 1 ? "success" : reasoningSummary ? "thinking" : "idle"}
+                />
               </div>
               <div className="ia-agent-dock-titles">
                 <span className="ia-agent-dock-title">{title}</span>

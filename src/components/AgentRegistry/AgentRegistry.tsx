@@ -92,8 +92,9 @@ export function AgentRegistry({
               >
                 <ChamberMeter
                   value={ratio}
-                  variant="linear"
-                  chambers={10}
+                  variant="spiral"
+                  size={40}
+                  chambers={8}
                   label={`${agent.name} policy`}
                 />
                 <span className="ia-agent-registry-policy-nums">

@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { createServer } from "node:http";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const outDir = join(root, "docs/screenshots/v0.3");
+const outDir = join(root, "docs/screenshots/v0.4");
 const staticDir = join(root, "storybook-static");
 mkdirSync(outDir, { recursive: true });
 
@@ -37,14 +37,11 @@ function serveStatic(dir, port) {
 }
 
 const stories = [
-  { id: "examples-hub-landing--dark", file: "hub-landing-dark.png" },
-  { id: "examples-hub-landing--light", file: "hub-landing-light.png" },
-  { id: "examples-scan-dashboard--dark", file: "scan-dashboard-dark.png" },
-  { id: "examples-scan-dashboard--light", file: "scan-dashboard-light.png" },
-  { id: "examples-vault-queue--dark", file: "vault-queue-dark.png" },
-  { id: "examples-vault-queue--light", file: "vault-queue-light.png" },
-  { id: "examples-migrate-wizard--dark", file: "migrate-wizard-dark.png" },
-  { id: "examples-guard-approvals--dark", file: "guard-approvals-dark.png" },
+  { id: "playground-agent-native--hub-landing", file: "hub-landing-dark.png" },
+  { id: "playground-agent-native--agent-run", file: "agent-run-dark.png" },
+  { id: "playground-agent-native--guard-registry", file: "guard-registry-dark.png" },
+  { id: "playground-agent-native--scan-result", file: "scan-result-dark.png" },
+  { id: "examples-hub-landing--dark", file: "legacy-hub-landing-dark.png" },
   { id: "playground-hybrid-system--kit", file: "hybrid-system-kit.png" },
 ];
 
@@ -64,7 +61,7 @@ for (const s of stories) {
     document.documentElement.setAttribute("data-ianthina-theme", t);
     document.body.setAttribute("data-ianthina-theme", t);
   }, theme);
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(900);
   await page.screenshot({ path: join(outDir, s.file), fullPage: true });
 }
 

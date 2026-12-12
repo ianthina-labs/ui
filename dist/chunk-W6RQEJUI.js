@@ -116,7 +116,10 @@ var motion = {
   duration: "120ms",
   durationFast: "120ms",
   durationSlow: "240ms",
-  durationMd: "160ms"
+  durationMd: "160ms",
+  durationInstant: "90ms",
+  durationEmphatic: "220ms",
+  spring: { stiffness: 420, damping: 36, mass: 0.8 }
 };
 var zIndex = {
   base: 0,
@@ -150,5 +153,5 @@ var tokens = {
 };
 
 export { blur, colors, darkTheme, gradients, lightTheme, motion, radius, shadows, spacing, tokens, typography, zIndex };
-//# sourceMappingURL=chunk-JVRC5FPG.js.map
-//# sourceMappingURL=chunk-JVRC5FPG.js.map
+//# sourceMappingURL=chunk-W6RQEJUI.js.map
+//# sourceMappingURL=chunk-W6RQEJUI.js.map

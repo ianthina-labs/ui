@@ -19,6 +19,10 @@ export default defineConfig({
     "react/jsx-runtime",
     "@rainbow-me/rainbowkit",
     "lucide-react",
+    "framer-motion",
+    "three",
+    "@react-three/fiber",
+    "@react-three/drei",
   ],
   esbuildOptions(options) {
     // Only React entry needs the client directive for RSC consumers.

@@ -41,4 +41,8 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    files: ["src/components/LiveShell/LiveShell3D.tsx"],
+    rules: { "react/no-unknown-property": "off" },
+  },
 );

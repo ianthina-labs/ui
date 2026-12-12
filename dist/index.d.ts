@@ -107,6 +107,13 @@ declare const motion: {
     readonly durationFast: "120ms";
     readonly durationSlow: "240ms";
     readonly durationMd: "160ms";
+    readonly durationInstant: "90ms";
+    readonly durationEmphatic: "220ms";
+    readonly spring: {
+        readonly stiffness: 420;
+        readonly damping: 36;
+        readonly mass: 0.8;
+    };
 };
 declare const zIndex: {
     readonly base: 0;
@@ -243,6 +250,13 @@ declare const tokens: {
         readonly durationFast: "120ms";
         readonly durationSlow: "240ms";
         readonly durationMd: "160ms";
+        readonly durationInstant: "90ms";
+        readonly durationEmphatic: "220ms";
+        readonly spring: {
+            readonly stiffness: 420;
+            readonly damping: 36;
+            readonly mass: 0.8;
+        };
     };
     readonly zIndex: {
         readonly base: 0;
@@ -396,7 +410,7 @@ interface SegmentedControlProps<T extends string = string> {
 declare function SegmentedControl<T extends string = string>({ options, value, onChange, className, size, "aria-label": ariaLabel, }: SegmentedControlProps<T>): React.JSX.Element;
 
 declare const badgeVariants: (props?: ({
-    tone?: "neutral" | "accent" | "success" | "warning" | "danger" | "info" | null | undefined;
+    tone?: "info" | "neutral" | "accent" | "success" | "warning" | "danger" | null | undefined;
 } & class_variance_authority_types.ClassProp) | undefined) => string;
 interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {
 }
@@ -642,6 +656,46 @@ interface SideNavProps {
 }
 declare function SideNav({ current, collapsed, onCollapsedChange, onNavigate, walletSlot, className, mobileOpen, onMobileOpenChange, }: SideNavProps): React.JSX.Element;
 
+type IntentEntityKind = "address" | "ens" | "agent" | "vault";
+interface IntentSuggestion {
+    id: string;
+    label: string;
+    description?: string;
+    icon?: React.ReactNode;
+}
+interface IntentMention {
+    id: string;
+    kind: IntentEntityKind;
+    label: string;
+    value: string;
+}
+interface IntentSlashCommand {
+    id: string;
+    label: string;
+    description?: string;
+}
+interface IntentBarProps {
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (v: string) => void;
+    onSubmit?: (value: string, meta: {
+        mentions: IntentMention[];
+        slash?: string;
+    }) => void;
+    suggestions?: IntentSuggestion[];
+    mentions?: IntentMention[];
+    slashCommands?: IntentSlashCommand[];
+    streaming?: boolean;
+    placeholder?: string;
+    voiceEnabled?: boolean;
+    onVoiceClick?: () => void;
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    className?: string;
+    size?: "hero" | "compact";
+}
+declare function IntentBar({ value: valueProp, defaultValue, onValueChange, onSubmit, suggestions, mentions, slashCommands, streaming, placeholder, voiceEnabled, onVoiceClick, open, onOpenChange, className, size, }: IntentBarProps): React.JSX.Element | null;
+
 interface HubShellProps {
     current: string;
     theme?: IanthinaTheme;
@@ -652,8 +706,17 @@ interface HubShellProps {
     className?: string;
     breadcrumb?: React.ReactNode;
     statusLine?: React.ReactNode;
+    /** Persistent agent rail (AgentDock). */
+    agentDock?: React.ReactNode;
+    agentDockOpen?: boolean;
+    onAgentDockOpenChange?: (open: boolean) => void;
+    /** IntentBar submit from ⌘K overlay. */
+    onIntentSubmit?: IntentBarProps["onSubmit"];
+    intentSuggestions?: IntentBarProps["suggestions"];
+    intentMentions?: IntentBarProps["mentions"];
+    intentSlashCommands?: IntentBarProps["slashCommands"];
 }
-declare function HubShell({ current, theme, onThemeChange, onNavigate, walletSlot, children, className, breadcrumb, statusLine, }: HubShellProps): React.JSX.Element;
+declare function HubShell({ current, theme, onThemeChange, onNavigate, walletSlot, children, className, breadcrumb, statusLine, agentDock, agentDockOpen, onAgentDockOpenChange, onIntentSubmit, intentSuggestions, intentMentions, intentSlashCommands, }: HubShellProps): React.JSX.Element;
 
 interface CommandPaletteProps {
     open: boolean;
@@ -661,6 +724,234 @@ interface CommandPaletteProps {
     onNavigate?: (href: string) => void;
 }
 declare function CommandPalette({ open, onOpenChange, onNavigate }: CommandPaletteProps): React.JSX.Element | null;
+
+interface PlanCardProps {
+    title: string;
+    summary?: string;
+    beforeScore?: number;
+    afterScore?: number;
+    costLabel?: string;
+    riskLabel?: string;
+    gasLabel?: string;
+    children?: React.ReactNode;
+    onSimulate?: () => void;
+    onApprove?: () => void;
+    onEdit?: () => void;
+    simulating?: boolean;
+    className?: string;
+    footer?: React.ReactNode;
+}
+declare function PlanCard({ title, summary, beforeScore, afterScore, costLabel, riskLabel, gasLabel, children, onSimulate, onApprove, onEdit, simulating, className, footer, }: PlanCardProps): React.JSX.Element;
+
+type ActionCardStatus = "pending" | "ready" | "running" | "done" | "failed";
+interface ActionCardProps {
+    title: string;
+    description?: string;
+    status?: ActionCardStatus;
+    onSimulate?: () => void;
+    onApprove?: () => void;
+    onEdit?: () => void;
+    simulating?: boolean;
+    className?: string;
+    children?: React.ReactNode;
+}
+declare function ActionCard({ title, description, status, onSimulate, onApprove, onEdit, simulating, className, children, }: ActionCardProps): React.JSX.Element;
+
+interface AgentSnippetProps {
+    title?: string;
+    language?: "mcp" | "json" | "bash";
+    code: string;
+    className?: string;
+}
+declare function AgentSnippet({ title, language, code, className, }: AgentSnippetProps): React.JSX.Element;
+
+type ToolStepStatus = "pending" | "running" | "done" | "failed" | "awaiting";
+interface ToolStep {
+    id: string;
+    label: string;
+    status: ToolStepStatus;
+    durationMs?: number;
+    args?: unknown;
+    result?: unknown;
+    detail?: string;
+}
+interface ToolTraceProps {
+    steps: ToolStep[];
+    className?: string;
+}
+declare function ToolTrace({ steps, className }: ToolTraceProps): React.JSX.Element;
+
+interface AgentMessage {
+    id: string;
+    role: "user" | "agent" | "system";
+    content: string;
+    streaming?: boolean;
+}
+interface AgentDockProps {
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    title?: string;
+    messages?: AgentMessage[];
+    reasoningSummary?: string;
+    steps?: ToolStep[];
+    progress?: number;
+    children?: React.ReactNode;
+    className?: string;
+    footer?: React.ReactNode;
+}
+declare function AgentDock({ open, onOpenChange, title, messages, reasoningSummary, steps, progress, children, className, footer, }: AgentDockProps): React.JSX.Element;
+
+interface LiveFeedItem {
+    id: string;
+    kind: "block" | "agent" | "exposure" | "tx";
+    text: string;
+    meta?: string;
+    timestamp?: string;
+}
+interface LiveFeedProps {
+    items: LiveFeedItem[];
+    className?: string;
+    maxItems?: number;
+}
+declare function LiveFeed({ items, className, maxItems }: LiveFeedProps): React.JSX.Element;
+
+interface TickerProps {
+    items: {
+        id: string;
+        label: string;
+        value: string;
+    }[];
+    className?: string;
+    speed?: "slow" | "normal" | "fast";
+}
+declare function Ticker({ items, className, speed }: TickerProps): React.JSX.Element;
+
+interface AgentRecord {
+    id: string;
+    name: string;
+    address: string;
+    policyLimit: number;
+    policySpent: number;
+    lastAction?: string;
+    status?: "active" | "paused" | "killed";
+}
+interface AgentRegistryProps {
+    agents: AgentRecord[];
+    onKill?: (id: string) => void;
+    onSelect?: (id: string) => void;
+    className?: string;
+}
+declare function AgentRegistry({ agents, onKill, onSelect, className, }: AgentRegistryProps): React.JSX.Element;
+
+interface FacetIdenticonProps extends React.SVGAttributes<SVGSVGElement> {
+    address: string;
+    size?: number;
+    title?: string;
+}
+/** Deterministic faceted mark derived from an address hash. */
+declare function FacetIdenticon({ address, size, title, className, ...props }: FacetIdenticonProps): React.JSX.Element;
+
+type LiveShellState = "idle" | "thinking" | "working" | "success" | "danger";
+interface LiveShellProps extends React.SVGAttributes<SVGSVGElement> {
+    size?: number;
+    /** 0–1 chambers lit (protection / progress). */
+    progress?: number;
+    state?: LiveShellState;
+    /** Force geometry step. */
+    step?: 40 | 60 | "auto";
+    /** Prefer static mark (no animation classes). */
+    staticFallback?: boolean;
+    title?: string;
+}
+/**
+ * Animated faceted shell — hero presence + agent avatar.
+ * Chamber lighting tracks `progress`; `state` drives breath / shimmer / seal.
+ * Falls back to a static SVG under reduced motion or `staticFallback`.
+ */
+declare function LiveShell({ size, progress, state, step, staticFallback, className, title, ...props }: LiveShellProps): React.JSX.Element;
+
+interface LiveShell3DProps extends Omit<LiveShellProps, "staticFallback"> {
+    /** When three/r3f unavailable, always falls back to LiveShell SVG. */
+    forceFallback?: boolean;
+}
+/**
+ * Optional R3F LiveShell. Dynamically imports three / fiber / drei.
+ * If peers are missing, renders animated SVG LiveShell.
+ */
+declare function LiveShell3D({ size, progress, state, forceFallback, className, ...rest }: LiveShell3DProps): React.JSX.Element;
+
+/** Framer-motion tokens — keep routine UI ≤ ~220ms (Rauno). */
+declare const motionTokens: {
+    duration: {
+        instant: number;
+        fast: number;
+        base: number;
+        emphatic: number;
+        deliberate: number;
+    };
+    ease: [number, number, number, number];
+    spring: {
+        type: "spring";
+        stiffness: number;
+        damping: number;
+        mass: number;
+    };
+    springSoft: {
+        type: "spring";
+        stiffness: number;
+        damping: number;
+        mass: number;
+    };
+    stagger: number;
+};
+declare function prefersReducedMotion(): boolean;
+
+declare function usePrefersReducedMotion(): boolean;
+
+interface StreamingTextProps extends React.HTMLAttributes<HTMLSpanElement> {
+    text: string;
+    /** Characters revealed per tick when streaming. */
+    cps?: number;
+    streaming?: boolean;
+    cursor?: boolean;
+}
+/** Streams text character-by-character; snaps instantly under reduced motion. */
+declare function StreamingText({ text, cps, streaming, cursor, className, ...props }: StreamingTextProps): React.JSX.Element;
+
+interface TickNumberProps extends React.HTMLAttributes<HTMLSpanElement> {
+    value: number;
+    durationMs?: number;
+    decimals?: number;
+    prefix?: string;
+    suffix?: string;
+    format?: (n: number) => string;
+}
+/** Animates numeric changes with a short ease-out ticker. */
+declare function TickNumber({ value, durationMs, decimals, prefix, suffix, format, className, ...props }: TickNumberProps): React.JSX.Element;
+
+interface MagneticProps {
+    strength?: number;
+    children: React.ReactNode;
+    className?: string;
+}
+/** Subtle pointer magnetism for primary CTAs — disabled under reduced motion. */
+declare function Magnetic({ strength, children, className }: MagneticProps): React.JSX.Element;
+
+interface StaggerProps extends React.HTMLAttributes<HTMLDivElement> {
+    children: React.ReactNode;
+    delay?: number;
+    /** When false, children render without motion wrappers. */
+    animate?: boolean;
+}
+declare function Stagger({ children, delay, animate, className, ...props }: StaggerProps): React.JSX.Element;
+
+interface FacetWipeProps {
+    viewKey: string;
+    children: React.ReactNode;
+    className?: string;
+}
+/** Page/section transition: clipped facet wipe via skew + clip-path. */
+declare function FacetWipe({ viewKey, children, className }: FacetWipeProps): React.JSX.Element;
 
 declare function MarketingSection({ title, children, meta, className, }: {
     title: React.ReactNode;
@@ -830,4 +1121,4 @@ interface AmountInputProps extends Omit<TextFieldProps, "type" | "endAdornment">
 }
 declare function AmountInput({ tokenSymbol, balance, onMax, className, ...props }: AmountInputProps): React.JSX.Element;
 
-export { AddressPill, type AddressPillProps, Alert, type AlertProps, AmountInput, type AmountInputProps, AppPanel, Badge, type BadgeProps, Button, type ButtonProps, ChainBadge, type ChainBadgeProps, ChamberLoader, type ChamberLoaderProps, ChamberMeter, type ChamberMeterProps, Checkbox, type CheckboxProps, CommandPalette, type CommandPaletteProps, ConstructionSpiral, ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, Countdown, type CountdownProps, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, EmptyState, type EmptyStateProps, ErrorState, FacetIcon, type FacetIconProps, type FacetName, type FacetProduct, type FacetUtility, Footer, HowItWorks, HubShell, type HubShellProps, type IanthinaColor, type IanthinaTheme, type IanthinaTokens, Inspector, InspectorRow, InspectorSection, Logo, type LogoAppearance, type LogoProps, type LogoTone, type LogoVariant, MarketingSection, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuShortcut, MenuTrigger, type NavGroup, type NavItem, NotificationBanner, Panel, type PanelProps, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductCard, ProductGrid, type ProductInfo, type ProductStatus, ProductsTable, Progress, type ProgressProps, ReadoutStrip, RiskMeter, type RiskMeterProps, SegmentedControl, type SegmentedControlProps, type SegmentedOption, Select, type SelectOption, type SelectProps, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Shell, type ShellProps, type ShellVariant, SideNav, type SideNavProps, Sidebar, SignatureBadge, type SignatureBadgeProps, type SignatureState, Skeleton, SkeletonRows, Slider, type SliderProps, SourceList, type SourceListItem, type SourceListProps, Sparkline, type SparklineProps, Spinner, StatNumeral, type StatNumeralProps, type StatNumeralVariant, Stepper, type StepperProps, type StepperStep, Table, type TableColumn, type TableProps, Tabs, TabsContent, TabsList, TabsTrigger, TextField, type TextFieldProps, ThemeProvider, type ThemeProviderProps, Toast, type ToastProps, ToastProvider, ToastViewport, Toggle, type ToggleProps, Toolbar, ToolbarGroup, ToolbarSpacer, Tooltip, type TooltipProps, TrafficLights, TxStatus, type TxStatusProps, type TxStatusValue, WalletButton, WalletButtonUI, type WalletButtonUIProps, Window, type WindowProps, blur, buttonVariants, cn, colors, darkTheme, findNavByPath, footerNav, gradients, hubFacts, lightTheme, motion, navigation, products, radius, shadows, spacing, tokens, typography, zIndex };
+export { ActionCard, type ActionCardProps, AddressPill, type AddressPillProps, AgentDock, type AgentDockProps, type AgentMessage, type AgentRecord, AgentRegistry, type AgentRegistryProps, AgentSnippet, type AgentSnippetProps, Alert, type AlertProps, AmountInput, type AmountInputProps, AppPanel, Badge, type BadgeProps, Button, type ButtonProps, ChainBadge, type ChainBadgeProps, ChamberLoader, type ChamberLoaderProps, ChamberMeter, type ChamberMeterProps, Checkbox, type CheckboxProps, CommandPalette, type CommandPaletteProps, ConstructionSpiral, ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, Countdown, type CountdownProps, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, EmptyState, type EmptyStateProps, ErrorState, FacetIcon, type FacetIconProps, FacetIdenticon, type FacetIdenticonProps, type FacetName, type FacetProduct, type FacetUtility, FacetWipe, type FacetWipeProps, Footer, HowItWorks, HubShell, type HubShellProps, type IanthinaColor, type IanthinaTheme, type IanthinaTokens, Inspector, InspectorRow, InspectorSection, IntentBar, type IntentBarProps, type IntentEntityKind, type IntentMention, type IntentSlashCommand, type IntentSuggestion, LiveFeed, type LiveFeedItem, type LiveFeedProps, LiveShell, LiveShell3D, type LiveShell3DProps, type LiveShellProps, type LiveShellState, Logo, type LogoAppearance, type LogoProps, type LogoTone, type LogoVariant, Magnetic, type MagneticProps, MarketingSection, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuShortcut, MenuTrigger, type NavGroup, type NavItem, NotificationBanner, Panel, type PanelProps, PlanCard, type PlanCardProps, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductCard, ProductGrid, type ProductInfo, type ProductStatus, ProductsTable, Progress, type ProgressProps, ReadoutStrip, RiskMeter, type RiskMeterProps, SegmentedControl, type SegmentedControlProps, type SegmentedOption, Select, type SelectOption, type SelectProps, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Shell, type ShellProps, type ShellVariant, SideNav, type SideNavProps, Sidebar, SignatureBadge, type SignatureBadgeProps, type SignatureState, Skeleton, SkeletonRows, Slider, type SliderProps, SourceList, type SourceListItem, type SourceListProps, Sparkline, type SparklineProps, Spinner, Stagger, type StaggerProps, StatNumeral, type StatNumeralProps, type StatNumeralVariant, Stepper, type StepperProps, type StepperStep, StreamingText, type StreamingTextProps, Table, type TableColumn, type TableProps, Tabs, TabsContent, TabsList, TabsTrigger, TextField, type TextFieldProps, ThemeProvider, type ThemeProviderProps, TickNumber, type TickNumberProps, Ticker, type TickerProps, Toast, type ToastProps, ToastProvider, ToastViewport, Toggle, type ToggleProps, type ToolStep, type ToolStepStatus, ToolTrace, type ToolTraceProps, Toolbar, ToolbarGroup, ToolbarSpacer, Tooltip, type TooltipProps, TrafficLights, TxStatus, type TxStatusProps, type TxStatusValue, WalletButton, WalletButtonUI, type WalletButtonUIProps, Window, type WindowProps, blur, buttonVariants, cn, colors, darkTheme, findNavByPath, footerNav, gradients, hubFacts, lightTheme, motion, motionTokens, navigation, prefersReducedMotion, products, radius, shadows, spacing, tokens, typography, usePrefersReducedMotion, zIndex };

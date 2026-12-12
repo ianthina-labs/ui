@@ -966,8 +966,9 @@
 .ia-ticker:hover .ia-ticker-track { animation-play-state: paused; }
 .ia-ticker-dup { display: contents; }
 .ia-ticker-item {
-  display: inline-flex; align-items: baseline; gap: 0.35rem;
+  display: inline-flex; align-items: baseline; gap: 0.45rem;
   white-space: nowrap; font-size: var(--ia-text-12);
+  padding-right: 0.5rem;
 }
 .ia-ticker-label { color: var(--ia-fg-tertiary); text-transform: uppercase; letter-spacing: 0.05em; font-size: var(--ia-text-11); }
 .ia-ticker-value { font-family: var(--ia-font-mono); color: var(--ia-violet-400); font-weight: 500; }
@@ -1055,4 +1056,45 @@
   .ia-agent-registry-policy { grid-area: policy; }
   .ia-agent-registry-status { grid-area: status; justify-self: end; }
   .ia-agent-registry-actions { grid-area: actions; }
+}
+
+/* —— v0.4 critique pass 2 —— */
+.ia-landing-shell-stage {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem;
+  width: 100%; min-height: 320px;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(123,78,255,0.22), transparent 42%),
+    transparent;
+}
+.ia-landing-shell-caption { opacity: 0.7; }
+.ia-agent-registry {
+  display: flex; flex-direction: column; gap: 0;
+  border: 1px solid var(--ia-border); background: var(--ia-bg-elevated);
+}
+.ia-agent-registry-row {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.4fr) auto minmax(70px, 0.4fr) auto;
+  gap: 1rem; align-items: center;
+  padding: 0.75rem 0.85rem;
+  border-bottom: 1px solid var(--ia-separator);
+}
+.ia-agent-registry-row:last-child { border-bottom: 0; }
+.ia-agent-registry-row:hover { background: var(--ia-bg-hover); }
+.ia-agent-registry-identity { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.ia-agent-registry-name { font-weight: 560; }
+.ia-agent-registry-address { font-family: var(--ia-font-mono); font-size: var(--ia-text-11); color: var(--ia-fg-tertiary); }
+.ia-agent-registry-policy { display: flex; flex-direction: column; gap: 0.35rem; align-items: flex-start; }
+.ia-agent-dock-avatar { display: inline-flex; align-items: center; justify-content: center; }
+.ia-intent--hero .ia-intent-input-wrap {
+  min-height: 52px; border-color: color-mix(in srgb, var(--ia-accent) 45%, var(--ia-border));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ia-accent) 18%, transparent);
+}
+.ia-landing-ticker .ia-ticker {
+  border-left: 0; border-right: 0; border-top: 0;
+  background: var(--ia-bg-sunken);
+}
+.ia-ticker-item + .ia-ticker-item::before {
+  content: "·";
+  color: var(--ia-fg-tertiary);
+  margin-right: 0.35rem;
 }

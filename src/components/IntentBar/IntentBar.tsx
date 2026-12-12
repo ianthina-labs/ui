@@ -401,12 +401,11 @@ export function IntentBar({
       </div>
 
       {suggestions.length > 0 ? (
-        <div className="ia-intent-suggestions" role="list" aria-label="Suggestions">
+        <div className="ia-intent-suggestions" aria-label="Suggestions">
           {suggestions.map((s) => (
             <button
               key={s.id}
               type="button"
-              role="listitem"
               className="ia-intent-chip"
               disabled={streaming}
               title={s.description}

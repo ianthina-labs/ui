@@ -126,6 +126,9 @@ export const motion = {
   durationFast: "120ms",
   durationSlow: "240ms",
   durationMd: "160ms",
+  durationInstant: "90ms",
+  durationEmphatic: "220ms",
+  spring: { stiffness: 420, damping: 36, mass: 0.8 },
 } as const;
 
 export const zIndex = {

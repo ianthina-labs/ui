@@ -4,19 +4,14 @@ import { cn } from "../utils/cn";
 import { motionTokens } from "./tokens";
 import { usePrefersReducedMotion } from "./hooks";
 
-export interface MagneticProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface MagneticProps {
   strength?: number;
   children: React.ReactNode;
-  asChild?: boolean;
+  className?: string;
 }
 
 /** Subtle pointer magnetism for primary CTAs — disabled under reduced motion. */
-export function Magnetic({
-  strength = 0.28,
-  children,
-  className,
-  ...props
-}: MagneticProps) {
+export function Magnetic({ strength = 0.28, children, className }: MagneticProps) {
   const reduced = usePrefersReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -38,18 +33,8 @@ export function Magnetic({
   };
 
   if (reduced) {
-    return (
-      <div className={cn("ia-magnetic", className)} {...props}>
-        {children}
-      </div>
-    );
+    return <div className={cn("ia-magnetic", className)}>{children}</div>;
   }
-
-  const { onDrag: _d, onDragStart: _ds, onDragEnd: _de, ...rest } = props as React.HTMLAttributes<HTMLDivElement> & {
-    onDrag?: unknown;
-    onDragStart?: unknown;
-    onDragEnd?: unknown;
-  };
 
   return (
     <motion.div
@@ -58,7 +43,6 @@ export function Magnetic({
       style={{ x: sx, y: sy }}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
-      {...rest}
     >
       {children}
     </motion.div>

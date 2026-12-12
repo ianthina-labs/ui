@@ -1,6 +1,6 @@
-export { ianthinaTailwindPreset, ianthinaTailwindTheme } from './chunk-7BFKVXEW.js';
-export { ianthinaRainbowKitTheme, ianthinaRainbowKitThemeDark } from './chunk-UUSZGVFZ.js';
-export { blur, colors, darkTheme, gradients, lightTheme, motion, radius, shadows, spacing, tokens, typography, zIndex } from './chunk-JVRC5FPG.js';
+export { ianthinaTailwindPreset, ianthinaTailwindTheme } from './chunk-LTJE3OZW.js';
+export { ianthinaRainbowKitTheme, ianthinaRainbowKitThemeDark } from './chunk-F4BITIZZ.js';
+export { blur, colors, darkTheme, gradients, lightTheme, motion, radius, shadows, spacing, tokens, typography, zIndex } from './chunk-W6RQEJUI.js';
 import { shellGeometry60, shellGeometry40, fittedChambers, CHAMBER_SHADES, fitPoints, pointsToPolygon, SPIRAL_B, PHI, fittedOuterWall } from './chunk-W2LWLFMY.js';
 export { CHAMBER_SHADES, PHI, SHELL_DEVIATION_NOTES, SPIRAL_B, fitPoints, fittedChambers, fittedOuterWall, pointsToPath, pointsToPolygon, shellGeometry, shellGeometry40, shellGeometry60 } from './chunk-W2LWLFMY.js';
 import { clsx } from 'clsx';
@@ -21,6 +21,7 @@ import * as ContextMenuPrimitive from '@radix-ui/react-context-menu';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import * as ToastPrimitive from '@radix-ui/react-toast';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
+import { AnimatePresence, motion, useMotionValue, useSpring, useReducedMotion } from 'framer-motion';
 
 function cn(...inputs) {
   return twMerge(clsx(inputs));
@@ -1520,6 +1521,678 @@ function SideNavGroup({
     ) }, item.id)) }) : null
   ] });
 }
+function usePrefersReducedMotion() {
+  const framerReduced = useReducedMotion();
+  const [cssReduced, setCssReduced] = React19.useState(false);
+  React19.useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setCssReduced(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  return Boolean(framerReduced || cssReduced);
+}
+function parseActiveToken(value) {
+  const at = value.lastIndexOf("@");
+  const slash = value.lastIndexOf("/");
+  const lastSpace = Math.max(value.lastIndexOf(" "), value.lastIndexOf("\n"));
+  if (slash > lastSpace && slash >= 0 && (at < 0 || slash > at)) {
+    return { mode: "slash", query: value.slice(slash + 1), start: slash };
+  }
+  if (at > lastSpace && at >= 0) {
+    return { mode: "mention", query: value.slice(at + 1), start: at };
+  }
+  if (value.startsWith("/") && !value.includes(" ")) {
+    return { mode: "slash", query: value.slice(1), start: 0 };
+  }
+  return { mode: null, query: "", start: -1 };
+}
+function MicIcon() {
+  return /* @__PURE__ */ jsxs("svg", { width: "16", height: "16", viewBox: "0 0 16 16", fill: "none", "aria-hidden": true, children: [
+    /* @__PURE__ */ jsx("rect", { x: "5.5", y: "1.5", width: "5", height: "8", rx: "2", stroke: "currentColor", strokeWidth: "1.25" }),
+    /* @__PURE__ */ jsx(
+      "path",
+      {
+        d: "M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5",
+        stroke: "currentColor",
+        strokeWidth: "1.25",
+        strokeLinecap: "square"
+      }
+    )
+  ] });
+}
+function IntentBar({
+  value: valueProp,
+  defaultValue = "",
+  onValueChange,
+  onSubmit,
+  suggestions = [],
+  mentions = [],
+  slashCommands = [],
+  streaming = false,
+  placeholder = "Describe an intent\u2026",
+  voiceEnabled = false,
+  onVoiceClick,
+  open,
+  onOpenChange,
+  className,
+  size = "hero"
+}) {
+  const isControlled = valueProp !== void 0;
+  const [internal, setInternal] = React19.useState(defaultValue);
+  const value = isControlled ? valueProp : internal;
+  const reducedMotion = usePrefersReducedMotion();
+  const inputRef = React19.useRef(null);
+  const listId = React19.useId();
+  const [activeIndex, setActiveIndex] = React19.useState(0);
+  const [menuOpen, setMenuOpen] = React19.useState(false);
+  const setValue = React19.useCallback(
+    (next) => {
+      if (!isControlled) setInternal(next);
+      onValueChange?.(next);
+    },
+    [isControlled, onValueChange]
+  );
+  const token = React19.useMemo(() => parseActiveToken(value), [value]);
+  const filteredSlash = React19.useMemo(() => {
+    const q = token.query.toLowerCase();
+    return slashCommands.filter(
+      (c) => !q || c.label.toLowerCase().includes(q) || c.id.toLowerCase().includes(q) || c.description?.toLowerCase().includes(q)
+    );
+  }, [slashCommands, token.query]);
+  const filteredMentions = React19.useMemo(() => {
+    const q = token.query.toLowerCase();
+    return mentions.filter(
+      (m) => !q || m.label.toLowerCase().includes(q) || m.value.toLowerCase().includes(q) || m.kind.toLowerCase().includes(q)
+    );
+  }, [mentions, token.query]);
+  const menuMode = token.mode === "slash" && filteredSlash.length > 0 ? "slash" : token.mode === "mention" && filteredMentions.length > 0 ? "mention" : null;
+  const menuItems = menuMode === "slash" ? filteredSlash.map((c) => ({
+    id: c.id,
+    label: c.label,
+    description: c.description,
+    kind: "slash"
+  })) : menuMode === "mention" ? filteredMentions.map((m) => ({
+    id: m.id,
+    label: m.label,
+    description: `${m.kind} \xB7 ${m.value}`,
+    kind: "mention",
+    mention: m
+  })) : [];
+  const showMenu = menuOpen && menuMode !== null && menuItems.length > 0;
+  React19.useEffect(() => {
+    setActiveIndex(0);
+    setMenuOpen(menuMode !== null);
+  }, [menuMode, value]);
+  const closeMenus = React19.useCallback(() => {
+    setMenuOpen(false);
+  }, []);
+  const applySlash = React19.useCallback(
+    (cmd) => {
+      const next = `/${cmd.label} `;
+      setValue(next);
+      closeMenus();
+      inputRef.current?.focus();
+    },
+    [closeMenus, setValue]
+  );
+  const applyMention = React19.useCallback(
+    (mention) => {
+      const before = value.slice(0, token.start);
+      const next = `${before}@${mention.label} `;
+      setValue(next);
+      closeMenus();
+      inputRef.current?.focus();
+    },
+    [closeMenus, setValue, token.start, value]
+  );
+  const collectMentionsInValue = React19.useCallback(() => {
+    return mentions.filter(
+      (m) => value.includes(`@${m.label}`) || value.includes(m.value)
+    );
+  }, [mentions, value]);
+  const submit = React19.useCallback(() => {
+    const trimmed = value.trim();
+    if (!trimmed || streaming) return;
+    const slash = trimmed.startsWith("/") && !trimmed.slice(1).includes(" ") ? trimmed.slice(1) : trimmed.startsWith("/") ? trimmed.slice(1).split(/\s+/)[0] : void 0;
+    onSubmit?.(trimmed, { mentions: collectMentionsInValue(), slash });
+  }, [collectMentionsInValue, onSubmit, streaming, value]);
+  const onKeyDown = (e) => {
+    if (e.key === "Escape") {
+      if (showMenu) {
+        e.preventDefault();
+        closeMenus();
+        return;
+      }
+      if (open) {
+        e.preventDefault();
+        onOpenChange?.(false);
+      }
+      return;
+    }
+    if (showMenu) {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setActiveIndex((i) => Math.min(i + 1, menuItems.length - 1));
+        return;
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setActiveIndex((i) => Math.max(i - 1, 0));
+        return;
+      }
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        const item = menuItems[activeIndex];
+        if (!item) return;
+        if (item.kind === "slash") {
+          const cmd = filteredSlash.find((c) => c.id === item.id);
+          if (cmd) applySlash(cmd);
+        } else if (item.kind === "mention" && "mention" in item && item.mention) {
+          applyMention(item.mention);
+        }
+        return;
+      }
+      if (e.key === "Tab" && menuItems[activeIndex]) {
+        e.preventDefault();
+        const item = menuItems[activeIndex];
+        if (item.kind === "slash") {
+          const cmd = filteredSlash.find((c) => c.id === item.id);
+          if (cmd) applySlash(cmd);
+        } else if (item.kind === "mention" && "mention" in item && item.mention) {
+          applyMention(item.mention);
+        }
+        return;
+      }
+    }
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      submit();
+    }
+  };
+  const dialogMode = open !== void 0;
+  const visible = !dialogMode || open;
+  if (!visible) return null;
+  const motionProps = reducedMotion ? { initial: false, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0 } } : {
+    initial: { opacity: 0, y: 4 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: 2 },
+    transition: { duration: 0.14 }
+  };
+  const bar = /* @__PURE__ */ jsxs(
+    "div",
+    {
+      className: cn(
+        "ia-intent",
+        `ia-intent--${size}`,
+        streaming && "ia-intent--streaming",
+        dialogMode && "ia-intent--dialog",
+        className
+      ),
+      children: [
+        /* @__PURE__ */ jsxs("div", { className: "ia-intent-shell", children: [
+          /* @__PURE__ */ jsxs("div", { className: cn("ia-intent-input-wrap", streaming && "ia-intent-input-wrap--streaming"), children: [
+            /* @__PURE__ */ jsx(
+              "input",
+              {
+                ref: inputRef,
+                className: "ia-intent-input",
+                role: "combobox",
+                "aria-expanded": showMenu,
+                "aria-controls": showMenu ? listId : void 0,
+                "aria-autocomplete": "list",
+                "aria-activedescendant": showMenu && menuItems[activeIndex] ? `${listId}-opt-${menuItems[activeIndex].id}` : void 0,
+                "aria-haspopup": "listbox",
+                value,
+                placeholder,
+                disabled: streaming,
+                onChange: (e) => setValue(e.target.value),
+                onKeyDown,
+                onFocus: () => {
+                  if (menuMode) setMenuOpen(true);
+                }
+              }
+            ),
+            voiceEnabled ? /* @__PURE__ */ jsx(
+              "button",
+              {
+                type: "button",
+                className: "ia-intent-mic",
+                onClick: onVoiceClick,
+                "aria-label": "Voice input",
+                disabled: streaming,
+                children: /* @__PURE__ */ jsx(MicIcon, {})
+              }
+            ) : null,
+            /* @__PURE__ */ jsx(
+              Button,
+              {
+                type: "button",
+                size: size === "compact" ? "sm" : "md",
+                className: "ia-intent-submit",
+                onClick: submit,
+                disabled: streaming || !value.trim(),
+                loading: streaming,
+                children: "Run"
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsx(AnimatePresence, { children: showMenu ? /* @__PURE__ */ jsx(
+            motion.ul,
+            {
+              id: listId,
+              role: "listbox",
+              "aria-label": menuMode === "slash" ? "Slash commands" : "Mentions",
+              className: "ia-intent-menu",
+              ...motionProps,
+              children: menuItems.map((item, i) => /* @__PURE__ */ jsx("li", { role: "presentation", children: /* @__PURE__ */ jsxs(
+                "button",
+                {
+                  type: "button",
+                  id: `${listId}-opt-${item.id}`,
+                  role: "option",
+                  "aria-selected": i === activeIndex,
+                  className: cn(
+                    "ia-intent-menu-item",
+                    i === activeIndex && "ia-intent-menu-item--active"
+                  ),
+                  onMouseEnter: () => setActiveIndex(i),
+                  onClick: () => {
+                    if (item.kind === "slash") {
+                      const cmd = filteredSlash.find((c) => c.id === item.id);
+                      if (cmd) applySlash(cmd);
+                    } else if (item.kind === "mention" && "mention" in item && item.mention) {
+                      applyMention(item.mention);
+                    }
+                  },
+                  children: [
+                    /* @__PURE__ */ jsx("span", { className: "ia-intent-menu-label", children: item.kind === "slash" ? `/${item.label}` : `@${item.label}` }),
+                    item.description ? /* @__PURE__ */ jsx("span", { className: "ia-intent-menu-desc", children: item.description }) : null
+                  ]
+                }
+              ) }, item.id))
+            },
+            menuMode
+          ) : null })
+        ] }),
+        suggestions.length > 0 ? /* @__PURE__ */ jsx("div", { className: "ia-intent-suggestions", "aria-label": "Suggestions", children: suggestions.map((s) => /* @__PURE__ */ jsxs(
+          "button",
+          {
+            type: "button",
+            className: "ia-intent-chip",
+            disabled: streaming,
+            title: s.description,
+            onClick: () => {
+              setValue(s.label);
+              inputRef.current?.focus();
+            },
+            children: [
+              s.icon ? /* @__PURE__ */ jsx("span", { className: "ia-intent-chip-icon", children: s.icon }) : null,
+              /* @__PURE__ */ jsx("span", { children: s.label })
+            ]
+          },
+          s.id
+        )) }) : null,
+        streaming ? /* @__PURE__ */ jsxs("div", { className: "ia-intent-stream", role: "status", "aria-live": "polite", children: [
+          /* @__PURE__ */ jsx("span", { className: "ia-intent-stream-bar", "aria-hidden": true }),
+          /* @__PURE__ */ jsx("span", { className: "ia-sr-only", children: "Streaming response" })
+        ] }) : null
+      ]
+    }
+  );
+  if (!dialogMode) return bar;
+  return /* @__PURE__ */ jsxs("div", { className: "ia-intent-root", role: "dialog", "aria-modal": "true", "aria-label": "Intent bar", children: [
+    /* @__PURE__ */ jsx(
+      "button",
+      {
+        type: "button",
+        className: "ia-overlay",
+        "aria-label": "Close",
+        onClick: () => onOpenChange?.(false)
+      }
+    ),
+    /* @__PURE__ */ jsx("div", { className: "ia-intent-dialog-frame", children: bar })
+  ] });
+}
+
+// src/motion/tokens.ts
+var motionTokens = {
+  duration: {
+    instant: 0.09,
+    fast: 0.12,
+    base: 0.16,
+    emphatic: 0.22,
+    deliberate: 0.36
+  },
+  ease: [0.2, 0, 0, 1],
+  spring: { type: "spring", stiffness: 420, damping: 36, mass: 0.8 },
+  springSoft: { type: "spring", stiffness: 280, damping: 32, mass: 0.9 },
+  stagger: 0.04
+};
+function prefersReducedMotion() {
+  if (typeof window === "undefined" || !window.matchMedia) return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+// src/motion/hooks.ts
+function usePrefersReducedMotion2() {
+  const [reduced, setReduced] = React19.useState(false);
+  React19.useEffect(() => {
+    setReduced(prefersReducedMotion());
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = () => setReduced(mq.matches);
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, []);
+  return reduced;
+}
+function LiveShell({
+  size = 160,
+  progress = 0.45,
+  state = "idle",
+  step = "auto",
+  staticFallback = false,
+  className,
+  title = "Ianthina",
+  ...props
+}) {
+  const reduced = usePrefersReducedMotion2();
+  const use60 = step === 60 || step === "auto" && size < 48;
+  const geo = use60 ? shellGeometry60() : shellGeometry40();
+  const { polygons } = fittedChambers(geo, 512, 36);
+  const n = polygons.length;
+  const lit = Math.round(Math.min(1, Math.max(0, progress)) * n);
+  const animate = !reduced && !staticFallback;
+  return /* @__PURE__ */ jsxs(
+    "svg",
+    {
+      xmlns: "http://www.w3.org/2000/svg",
+      viewBox: "0 0 512 512",
+      width: size,
+      height: size,
+      role: "img",
+      "aria-label": `${title} \xB7 ${state}`,
+      className: cn(
+        "ia-live-shell",
+        animate && `ia-live-shell--${state}`,
+        className
+      ),
+      "data-state": state,
+      ...props,
+      children: [
+        /* @__PURE__ */ jsx("title", { children: `${title} (${state})` }),
+        /* @__PURE__ */ jsx("defs", { children: /* @__PURE__ */ jsxs("linearGradient", { id: "ia-live-sheen", x1: "0%", y1: "0%", x2: "100%", y2: "100%", children: [
+          /* @__PURE__ */ jsx("stop", { offset: "0%", stopColor: "#B7A4FF", stopOpacity: "0.35" }),
+          /* @__PURE__ */ jsx("stop", { offset: "50%", stopColor: "#7B4EFF", stopOpacity: "0.15" }),
+          /* @__PURE__ */ jsx("stop", { offset: "100%", stopColor: "#3A27A8", stopOpacity: "0" })
+        ] }) }),
+        /* @__PURE__ */ jsx("g", { className: "ia-live-shell-body", children: polygons.map((pts, i) => {
+          const on = i < lit;
+          const fill = on ? CHAMBER_SHADES[Math.min(n - 1 - i, CHAMBER_SHADES.length - 1)] ?? "#7B4EFF" : "rgba(123,78,255,0.08)";
+          return /* @__PURE__ */ jsx(
+            "polygon",
+            {
+              points: pts,
+              className: cn("ia-live-shell-facet", on && "ia-live-shell-facet--on"),
+              fill,
+              stroke: on ? "rgba(183,164,255,0.35)" : "rgba(123,78,255,0.12)",
+              strokeWidth: on ? 3 : 2,
+              strokeLinejoin: "miter",
+              style: animate ? { animationDelay: `${i * 40}ms` } : void 0
+            },
+            i
+          );
+        }) }),
+        state === "thinking" || state === "working" ? /* @__PURE__ */ jsx(
+          "rect",
+          {
+            className: "ia-live-shell-sheen",
+            x: "0",
+            y: "0",
+            width: "512",
+            height: "512",
+            fill: "url(#ia-live-sheen)",
+            style: { mixBlendMode: "screen", pointerEvents: "none" }
+          }
+        ) : null,
+        state === "success" ? /* @__PURE__ */ jsx(
+          "circle",
+          {
+            className: "ia-live-shell-seal",
+            cx: "256",
+            cy: "256",
+            r: "18",
+            fill: "#7B4EFF",
+            opacity: "0.9"
+          }
+        ) : null
+      ]
+    }
+  );
+}
+function ShellMesh({
+  progress,
+  state,
+  three
+}) {
+  const geo = React19.useMemo(() => shellGeometry40(), []);
+  const { polygons } = React19.useMemo(() => fittedChambers(geo, 2, 0.08), [geo]);
+  const lit = Math.round(Math.min(1, Math.max(0, progress)) * polygons.length);
+  const group = React19.useRef(null);
+  React19.useEffect(() => {
+    let raf = 0;
+    const spin = () => {
+      if (group.current) {
+        const speed = state === "thinking" ? 0.012 : state === "working" ? 0.02 : 4e-3;
+        group.current.rotation.y += speed;
+        group.current.rotation.x = Math.sin(performance.now() / 1800) * 0.12;
+      }
+      raf = requestAnimationFrame(spin);
+    };
+    raf = requestAnimationFrame(spin);
+    return () => cancelAnimationFrame(raf);
+  }, [state]);
+  return /* @__PURE__ */ jsxs("group", { ref: group, rotation: [0.4, 0.6, 0], children: [
+    polygons.map((pts, i) => {
+      const coords = pts.split(" ").map((p) => {
+        const [x, y] = p.split(",").map(Number);
+        return [(x - 256) / 180, -(y - 256) / 180, 0];
+      });
+      if (coords.length < 3) return null;
+      const shape = new three.Shape();
+      shape.moveTo(coords[0][0], coords[0][1]);
+      for (let c = 1; c < coords.length; c++) shape.lineTo(coords[c][0], coords[c][1]);
+      shape.closePath();
+      const on = i < lit;
+      const color = on ? CHAMBER_SHADES[Math.min(polygons.length - 1 - i, CHAMBER_SHADES.length - 1)] ?? "#7B4EFF" : "#1a1530";
+      return /* @__PURE__ */ jsxs("mesh", { position: [0, 0, on ? 0.04 * (i % 3) : 0], children: [
+        /* @__PURE__ */ jsx("extrudeGeometry", { args: [shape, { depth: on ? 0.12 : 0.04, bevelEnabled: false }] }),
+        /* @__PURE__ */ jsx(
+          "meshStandardMaterial",
+          {
+            color,
+            emissive: on ? "#7B4EFF" : "#000000",
+            emissiveIntensity: state === "thinking" ? 0.35 : on ? 0.15 : 0,
+            roughness: 0.45,
+            metalness: 0.2
+          }
+        )
+      ] }, i);
+    }),
+    /* @__PURE__ */ jsx("ambientLight", { intensity: 0.55 }),
+    /* @__PURE__ */ jsx("directionalLight", { position: [3, 4, 2], intensity: 1.1, color: "#c9b8ff" }),
+    /* @__PURE__ */ jsx("pointLight", { position: [-2, -1, 3], intensity: 0.4, color: "#7B4EFF" })
+  ] });
+}
+function LiveShell3D({
+  size = 280,
+  progress = 0.45,
+  state = "idle",
+  forceFallback = false,
+  className,
+  ...rest
+}) {
+  const [mods, setMods] = React19.useState(null);
+  const [failed, setFailed] = React19.useState(forceFallback);
+  React19.useEffect(() => {
+    if (forceFallback) return;
+    let cancelled = false;
+    Promise.all([
+      import('@react-three/fiber'),
+      import('@react-three/drei'),
+      import('three')
+    ]).then(([fiber, drei, three]) => {
+      if (!cancelled) setMods({ fiber, drei, three });
+    }).catch(() => {
+      if (!cancelled) setFailed(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [forceFallback]);
+  if (failed || !mods) {
+    return /* @__PURE__ */ jsx("div", { className: cn("ia-live-shell-3d ia-live-shell-3d--fallback", className), style: { width: size, height: size }, children: /* @__PURE__ */ jsx(LiveShell, { size, progress, state, ...rest }) });
+  }
+  const { Canvas } = mods.fiber;
+  const { OrbitControls } = mods.drei;
+  return /* @__PURE__ */ jsx("div", { className: cn("ia-live-shell-3d", className), style: { width: size, height: size }, children: /* @__PURE__ */ jsxs(Canvas, { camera: { position: [0, 0, 3.2], fov: 42 }, dpr: [1, 1.75], children: [
+    /* @__PURE__ */ jsx("color", { attach: "background", args: ["#00000000"] }),
+    /* @__PURE__ */ jsx(ShellMesh, { progress, state, three: mods.three }),
+    /* @__PURE__ */ jsx(OrbitControls, { enableZoom: false, enablePan: false, autoRotate: state === "idle", autoRotateSpeed: 0.6 })
+  ] }) });
+}
+function HubShell({
+  current,
+  theme = "dark",
+  onThemeChange,
+  onNavigate,
+  walletSlot,
+  children,
+  className,
+  breadcrumb,
+  statusLine,
+  agentDock,
+  agentDockOpen = true,
+  onAgentDockOpenChange,
+  onIntentSubmit,
+  intentSuggestions,
+  intentMentions,
+  intentSlashCommands
+}) {
+  const [collapsed, setCollapsed] = React19.useState(false);
+  const [mobileOpen, setMobileOpen] = React19.useState(false);
+  const [intentOpen, setIntentOpen] = React19.useState(false);
+  const { group, item } = findNavByPath(current);
+  React19.useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIntentOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  const crumbs = breadcrumb ?? /* @__PURE__ */ jsxs("span", { className: "ia-breadcrumb", children: [
+    /* @__PURE__ */ jsx("span", { className: "ia-meta", children: "hub" }),
+    group ? /* @__PURE__ */ jsxs(Fragment, { children: [
+      /* @__PURE__ */ jsx("span", { className: "ia-breadcrumb-sep", children: "/" }),
+      /* @__PURE__ */ jsx("span", { children: group.label })
+    ] }) : null,
+    item ? /* @__PURE__ */ jsxs(Fragment, { children: [
+      /* @__PURE__ */ jsx("span", { className: "ia-breadcrumb-sep", children: "/" }),
+      /* @__PURE__ */ jsx("span", { className: "ia-mono", children: item.label })
+    ] }) : null
+  ] });
+  const showDock = Boolean(agentDock) && agentDockOpen;
+  return /* @__PURE__ */ jsxs(ThemeProvider, { theme: theme === "system" ? "system" : theme, className: cn("ia-hub", agentDock && "ia-hub--agent", className), children: [
+    /* @__PURE__ */ jsxs("div", { className: "ia-hub-layout", children: [
+      /* @__PURE__ */ jsx(
+        SideNav,
+        {
+          current,
+          collapsed,
+          onCollapsedChange: setCollapsed,
+          onNavigate,
+          mobileOpen,
+          onMobileOpenChange: setMobileOpen
+        }
+      ),
+      /* @__PURE__ */ jsxs("div", { className: cn(showDock ? "ia-hub-with-dock" : void 0), style: showDock ? void 0 : { display: "flex", flex: 1, minWidth: 0 }, children: [
+        /* @__PURE__ */ jsxs("div", { className: cn("ia-hub-main", showDock && "ia-hub-main-col"), children: [
+          /* @__PURE__ */ jsxs("header", { className: "ia-topbar", children: [
+            /* @__PURE__ */ jsx(
+              Button,
+              {
+                variant: "ghost",
+                size: "sm",
+                className: "ia-topbar-menu",
+                "aria-label": "Open navigation",
+                onClick: () => setMobileOpen(true),
+                children: /* @__PURE__ */ jsx(FacetIcon, { name: "menu", size: 16 })
+              }
+            ),
+            crumbs,
+            /* @__PURE__ */ jsx("div", { className: "ia-topbar-spacer" }),
+            statusLine,
+            /* @__PURE__ */ jsxs(Button, { variant: "secondary", size: "sm", onClick: () => setIntentOpen(true), "aria-keyshortcuts": "Meta+K", children: [
+              /* @__PURE__ */ jsx(LiveShell, { size: 14, progress: 0.55, state: "idle", staticFallback: true }),
+              /* @__PURE__ */ jsx("span", { className: "ia-meta", children: "intent" }),
+              /* @__PURE__ */ jsx("span", { className: "ia-mono", children: "\u2318K" })
+            ] }),
+            agentDock ? /* @__PURE__ */ jsx(
+              Button,
+              {
+                variant: "ghost",
+                size: "sm",
+                "aria-pressed": agentDockOpen,
+                "aria-label": "Toggle agent dock",
+                onClick: () => onAgentDockOpenChange?.(!agentDockOpen),
+                children: /* @__PURE__ */ jsx(FacetIcon, { name: "guard", size: 14 })
+              }
+            ) : null,
+            /* @__PURE__ */ jsx(ChainBadge, {}),
+            onThemeChange ? /* @__PURE__ */ jsx(
+              Button,
+              {
+                variant: "ghost",
+                size: "sm",
+                "aria-label": "Toggle theme",
+                onClick: () => onThemeChange(theme === "dark" ? "light" : "dark"),
+                children: theme === "dark" ? "LT" : "DK"
+              }
+            ) : null,
+            walletSlot ? /* @__PURE__ */ jsx("div", { className: "ia-topbar-wallet", children: walletSlot }) : null
+          ] }),
+          /* @__PURE__ */ jsx("main", { className: "ia-hub-content ia-hub-content--grid", children })
+        ] }),
+        showDock ? agentDock : null
+      ] })
+    ] }),
+    /* @__PURE__ */ jsx(
+      IntentBar,
+      {
+        open: intentOpen,
+        onOpenChange: setIntentOpen,
+        size: "hero",
+        placeholder: "Ask Ianthina \u2014 scan, migrate, guard\u2026",
+        suggestions: intentSuggestions,
+        mentions: intentMentions,
+        slashCommands: intentSlashCommands,
+        onSubmit: (value, meta) => {
+          onIntentSubmit?.(value, meta);
+          setIntentOpen(false);
+          if (!onIntentSubmit && value.startsWith("/")) {
+            const path = value.split(/\s+/)[0]?.slice(1);
+            if (path) onNavigate?.(`/${path}`);
+          }
+        },
+        voiceEnabled: true
+      }
+    )
+  ] });
+}
 function flatten() {
   const out = [];
   for (const g of navigation) {
@@ -1615,84 +2288,854 @@ function CommandPalette({ open, onOpenChange, onNavigate }) {
     ] })
   ] });
 }
-function HubShell({
-  current,
-  theme = "dark",
-  onThemeChange,
-  onNavigate,
-  walletSlot,
-  children,
+function clamp01(n) {
+  return Math.max(0, Math.min(1, n));
+}
+function ChamberMeter({
+  value,
+  score,
+  size = 64,
+  variant = "spiral",
+  label,
+  chambers,
   className,
-  breadcrumb,
-  statusLine
+  ...props
 }) {
-  const [collapsed, setCollapsed] = React19.useState(false);
-  const [mobileOpen, setMobileOpen] = React19.useState(false);
-  const [cmdOpen, setCmdOpen] = React19.useState(false);
-  const { group, item } = findNavByPath(current);
-  const crumbs = breadcrumb ?? /* @__PURE__ */ jsxs("span", { className: "ia-breadcrumb", children: [
-    /* @__PURE__ */ jsx("span", { className: "ia-meta", children: "hub" }),
-    group ? /* @__PURE__ */ jsxs(Fragment, { children: [
-      /* @__PURE__ */ jsx("span", { className: "ia-breadcrumb-sep", children: "/" }),
-      /* @__PURE__ */ jsx("span", { children: group.label })
+  const geo = shellGeometry40();
+  const total = chambers ?? geo.chambers.length;
+  const ratio = clamp01(
+    value != null ? value : score != null ? score / 100 : 0
+  );
+  const filled = Math.round(ratio * total);
+  if (variant === "linear") {
+    return /* @__PURE__ */ jsx(
+      "div",
+      {
+        className: cn("ia-chamber-meter ia-chamber-meter--linear", className),
+        role: "meter",
+        "aria-valuemin": 0,
+        "aria-valuemax": 100,
+        "aria-valuenow": Math.round(ratio * 100),
+        "aria-label": label ?? "Protection",
+        ...props,
+        children: /* @__PURE__ */ jsx("div", { className: "ia-chamber-meter-linear-track", "aria-hidden": true, children: Array.from({ length: total }, (_, i) => /* @__PURE__ */ jsx(
+          "span",
+          {
+            className: cn(
+              "ia-chamber-meter-linear-seg",
+              i < filled && "ia-chamber-meter-linear-seg--on"
+            ),
+            style: i < filled ? { background: CHAMBER_SHADES[Math.min(i, CHAMBER_SHADES.length - 1)] } : void 0
+          },
+          i
+        )) })
+      }
+    );
+  }
+  const { polygons } = fittedChambers(geo, size, 3);
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      className: cn("ia-chamber-meter", className),
+      role: "meter",
+      "aria-valuemin": 0,
+      "aria-valuemax": 100,
+      "aria-valuenow": Math.round(ratio * 100),
+      "aria-label": label ?? "Protection",
+      ...props,
+      children: /* @__PURE__ */ jsx(
+        "svg",
+        {
+          viewBox: `0 0 ${size} ${size}`,
+          width: size,
+          height: size,
+          "aria-hidden": true,
+          children: polygons.map((pts, i) => /* @__PURE__ */ jsx(
+            "polygon",
+            {
+              points: pts,
+              fill: i < filled ? CHAMBER_SHADES[Math.min(i, CHAMBER_SHADES.length - 1)] : "none",
+              stroke: i < filled ? "var(--ia-bg)" : "var(--ia-border-strong)",
+              strokeWidth: 1,
+              strokeLinejoin: "miter"
+            },
+            i
+          ))
+        }
+      )
+    }
+  );
+}
+function PlanCard({
+  title,
+  summary,
+  beforeScore,
+  afterScore,
+  costLabel,
+  riskLabel,
+  gasLabel,
+  children,
+  onSimulate,
+  onApprove,
+  onEdit,
+  simulating = false,
+  className,
+  footer
+}) {
+  const showPosture = beforeScore != null || afterScore != null;
+  const showMeta = Boolean(costLabel || riskLabel || gasLabel);
+  const showActions = Boolean(onSimulate || onApprove || onEdit);
+  return /* @__PURE__ */ jsxs("article", { className: cn("ia-plan", className), children: [
+    /* @__PURE__ */ jsxs("header", { className: "ia-plan-header", children: [
+      /* @__PURE__ */ jsxs("div", { className: "ia-plan-heading", children: [
+        /* @__PURE__ */ jsx("h3", { className: "ia-plan-title", children: title }),
+        summary ? /* @__PURE__ */ jsx("p", { className: "ia-plan-summary", children: summary }) : null
+      ] }),
+      showPosture ? /* @__PURE__ */ jsxs("div", { className: "ia-plan-posture", "aria-label": "Security posture", children: [
+        /* @__PURE__ */ jsxs("div", { className: "ia-plan-posture-col", children: [
+          /* @__PURE__ */ jsx("span", { className: "ia-plan-posture-label", children: "Before" }),
+          beforeScore != null ? /* @__PURE__ */ jsxs(Fragment, { children: [
+            /* @__PURE__ */ jsx(ChamberMeter, { score: beforeScore, size: 44, variant: "spiral", label: "Before" }),
+            /* @__PURE__ */ jsx("span", { className: "ia-plan-posture-score ia-mono", children: Math.round(beforeScore) })
+          ] }) : /* @__PURE__ */ jsx("span", { className: "ia-plan-posture-score ia-mono", children: "\u2014" })
+        ] }),
+        /* @__PURE__ */ jsx("span", { className: "ia-plan-posture-arrow", "aria-hidden": true, children: "\u2192" }),
+        /* @__PURE__ */ jsxs("div", { className: "ia-plan-posture-col", children: [
+          /* @__PURE__ */ jsx("span", { className: "ia-plan-posture-label", children: "After" }),
+          afterScore != null ? /* @__PURE__ */ jsxs(Fragment, { children: [
+            /* @__PURE__ */ jsx(ChamberMeter, { score: afterScore, size: 44, variant: "spiral", label: "After" }),
+            /* @__PURE__ */ jsx("span", { className: "ia-plan-posture-score ia-mono", children: Math.round(afterScore) })
+          ] }) : /* @__PURE__ */ jsx("span", { className: "ia-plan-posture-score ia-mono", children: "\u2014" })
+        ] })
+      ] }) : null
+    ] }),
+    showMeta ? /* @__PURE__ */ jsxs("dl", { className: "ia-plan-meta", children: [
+      costLabel ? /* @__PURE__ */ jsxs("div", { className: "ia-plan-meta-item", children: [
+        /* @__PURE__ */ jsx("dt", { children: "Cost" }),
+        /* @__PURE__ */ jsx("dd", { className: "ia-mono", children: costLabel })
+      ] }) : null,
+      riskLabel ? /* @__PURE__ */ jsxs("div", { className: "ia-plan-meta-item", children: [
+        /* @__PURE__ */ jsx("dt", { children: "Risk" }),
+        /* @__PURE__ */ jsx("dd", { className: "ia-mono", children: riskLabel })
+      ] }) : null,
+      gasLabel ? /* @__PURE__ */ jsxs("div", { className: "ia-plan-meta-item", children: [
+        /* @__PURE__ */ jsx("dt", { children: "Gas" }),
+        /* @__PURE__ */ jsx("dd", { className: "ia-mono", children: gasLabel })
+      ] }) : null
     ] }) : null,
-    item ? /* @__PURE__ */ jsxs(Fragment, { children: [
-      /* @__PURE__ */ jsx("span", { className: "ia-breadcrumb-sep", children: "/" }),
-      /* @__PURE__ */ jsx("span", { className: "ia-mono", children: item.label })
+    children ? /* @__PURE__ */ jsx("div", { className: "ia-plan-steps", children }) : null,
+    showActions || footer ? /* @__PURE__ */ jsxs("footer", { className: "ia-plan-footer", children: [
+      footer,
+      showActions ? /* @__PURE__ */ jsxs("div", { className: "ia-plan-actions", children: [
+        onEdit ? /* @__PURE__ */ jsx(Button, { type: "button", variant: "ghost", size: "sm", onClick: onEdit, children: "Edit" }) : null,
+        onSimulate ? /* @__PURE__ */ jsx(
+          Button,
+          {
+            type: "button",
+            variant: "secondary",
+            size: "sm",
+            onClick: onSimulate,
+            loading: simulating,
+            children: "Simulate"
+          }
+        ) : null,
+        onApprove ? /* @__PURE__ */ jsx(Button, { type: "button", variant: "primary", size: "sm", onClick: onApprove, children: "Approve & sign" }) : null
+      ] }) : null
     ] }) : null
   ] });
-  return /* @__PURE__ */ jsxs(ThemeProvider, { theme: theme === "system" ? "system" : theme, className: cn("ia-hub", className), children: [
-    /* @__PURE__ */ jsxs("div", { className: "ia-hub-layout", children: [
-      /* @__PURE__ */ jsx(
-        SideNav,
+}
+var STATUS_TONE = {
+  pending: "neutral",
+  ready: "accent",
+  running: "info",
+  done: "success",
+  failed: "danger"
+};
+var STATUS_LABEL = {
+  pending: "Pending",
+  ready: "Ready",
+  running: "Running",
+  done: "Done",
+  failed: "Failed"
+};
+function ActionCard({
+  title,
+  description,
+  status = "pending",
+  onSimulate,
+  onApprove,
+  onEdit,
+  simulating = false,
+  className,
+  children
+}) {
+  const busy = status === "running" || simulating;
+  const locked = status === "done" || status === "failed";
+  return /* @__PURE__ */ jsxs("article", { className: cn("ia-action", `ia-action--${status}`, className), children: [
+    /* @__PURE__ */ jsxs("header", { className: "ia-action-header", children: [
+      /* @__PURE__ */ jsxs("div", { className: "ia-action-heading", children: [
+        /* @__PURE__ */ jsx("h4", { className: "ia-action-title", children: title }),
+        description ? /* @__PURE__ */ jsx("p", { className: "ia-action-desc", children: description }) : null
+      ] }),
+      /* @__PURE__ */ jsx(Badge, { tone: STATUS_TONE[status], className: "ia-action-status", children: STATUS_LABEL[status] })
+    ] }),
+    children ? /* @__PURE__ */ jsx("div", { className: "ia-action-body", children }) : null,
+    /* @__PURE__ */ jsxs("div", { className: "ia-action-actions", children: [
+      onEdit ? /* @__PURE__ */ jsx(Button, { type: "button", variant: "ghost", size: "sm", onClick: onEdit, disabled: busy, children: "Edit" }) : null,
+      onSimulate ? /* @__PURE__ */ jsx(
+        Button,
         {
-          current,
-          collapsed,
-          onCollapsedChange: setCollapsed,
-          onNavigate,
-          mobileOpen,
-          onMobileOpenChange: setMobileOpen
+          type: "button",
+          variant: "secondary",
+          size: "sm",
+          onClick: onSimulate,
+          loading: simulating,
+          disabled: locked || status === "running",
+          children: "Simulate"
         }
-      ),
-      /* @__PURE__ */ jsxs("div", { className: "ia-hub-main", children: [
-        /* @__PURE__ */ jsxs("header", { className: "ia-topbar", children: [
-          /* @__PURE__ */ jsx(
-            Button,
+      ) : null,
+      onApprove ? /* @__PURE__ */ jsx(
+        Button,
+        {
+          type: "button",
+          variant: "primary",
+          size: "sm",
+          onClick: onApprove,
+          disabled: busy || status === "pending" || locked,
+          children: "Approve & sign"
+        }
+      ) : null
+    ] })
+  ] });
+}
+function AgentSnippet({
+  title = "Agent twin",
+  language = "json",
+  code,
+  className
+}) {
+  const [copied, setCopied] = React19.useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+    }
+  }
+  return /* @__PURE__ */ jsxs("div", { className: cn("ia-snippet", className), children: [
+    /* @__PURE__ */ jsxs("div", { className: "ia-snippet-bar", children: [
+      /* @__PURE__ */ jsxs("div", { className: "ia-snippet-meta", children: [
+        /* @__PURE__ */ jsx("span", { className: "ia-snippet-title", children: title }),
+        /* @__PURE__ */ jsx("span", { className: "ia-snippet-lang ia-mono", children: language })
+      ] }),
+      /* @__PURE__ */ jsx(
+        "button",
+        {
+          type: "button",
+          className: "ia-snippet-copy",
+          onClick: copy,
+          "aria-label": copied ? "Copied" : "Copy snippet",
+          children: copied ? "Copied" : "Copy"
+        }
+      )
+    ] }),
+    /* @__PURE__ */ jsx("pre", { className: "ia-snippet-pre", children: /* @__PURE__ */ jsx("code", { className: cn("ia-snippet-code", "ia-mono", `language-${language}`), children: code }) })
+  ] });
+}
+function formatDuration(ms) {
+  if (ms == null || Number.isNaN(ms)) return null;
+  if (ms < 1e3) return `${Math.round(ms)}ms`;
+  return `${(ms / 1e3).toFixed(ms < 1e4 ? 1 : 0)}s`;
+}
+function formatJson(value) {
+  try {
+    return JSON.stringify(value, null, 2) ?? String(value);
+  } catch {
+    return String(value);
+  }
+}
+function hasExpandablePayload(step) {
+  return step.args !== void 0 || step.result !== void 0 || Boolean(step.detail);
+}
+function ToolTrace({ steps, className }) {
+  const [openIds, setOpenIds] = React19.useState({});
+  const toggle = (id) => {
+    setOpenIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+  return /* @__PURE__ */ jsx("ol", { className: cn("ia-tool-trace", className), "aria-label": "Tool trace", children: steps.map((step) => {
+    const expandable = hasExpandablePayload(step);
+    const expanded = Boolean(openIds[step.id]);
+    const duration = formatDuration(step.durationMs);
+    return /* @__PURE__ */ jsxs(
+      "li",
+      {
+        className: cn("ia-tool-trace-step", `ia-tool-trace-step--${step.status}`),
+        "data-status": step.status,
+        children: [
+          /* @__PURE__ */ jsxs(
+            "button",
             {
-              variant: "ghost",
-              size: "sm",
-              className: "ia-topbar-menu",
-              "aria-label": "Open navigation",
-              onClick: () => setMobileOpen(true),
-              children: /* @__PURE__ */ jsx(FacetIcon, { name: "menu", size: 16 })
+              type: "button",
+              className: "ia-tool-trace-row",
+              onClick: expandable ? () => toggle(step.id) : void 0,
+              disabled: !expandable,
+              "aria-expanded": expandable ? expanded : void 0,
+              children: [
+                /* @__PURE__ */ jsx(
+                  "span",
+                  {
+                    className: cn("ia-tool-trace-dot", `ia-tool-trace-dot--${step.status}`),
+                    "aria-hidden": true
+                  }
+                ),
+                /* @__PURE__ */ jsx("span", { className: "ia-tool-trace-label", children: step.label }),
+                /* @__PURE__ */ jsxs("span", { className: "ia-tool-trace-meta", children: [
+                  duration ? /* @__PURE__ */ jsx("span", { className: "ia-tool-trace-time", children: duration }) : null,
+                  expandable ? /* @__PURE__ */ jsx(
+                    "span",
+                    {
+                      className: cn(
+                        "ia-tool-trace-chevron",
+                        expanded && "ia-tool-trace-chevron--open"
+                      ),
+                      "aria-hidden": true
+                    }
+                  ) : null
+                ] })
+              ]
             }
           ),
-          crumbs,
-          /* @__PURE__ */ jsx("div", { className: "ia-topbar-spacer" }),
-          statusLine,
-          /* @__PURE__ */ jsxs(Button, { variant: "secondary", size: "sm", onClick: () => setCmdOpen(true), "aria-keyshortcuts": "Meta+K", children: [
-            /* @__PURE__ */ jsx(FacetIcon, { name: "search", size: 14 }),
-            /* @__PURE__ */ jsx("span", { className: "ia-meta", children: "search" }),
-            /* @__PURE__ */ jsx("span", { className: "ia-mono", children: "\u2318K" })
-          ] }),
-          /* @__PURE__ */ jsx(ChainBadge, {}),
-          onThemeChange ? /* @__PURE__ */ jsx(
-            Button,
+          /* @__PURE__ */ jsx(AnimatePresence, { initial: false, children: expandable && expanded ? /* @__PURE__ */ jsx(
+            motion.div,
             {
-              variant: "ghost",
-              size: "sm",
-              "aria-label": "Toggle theme",
-              onClick: () => onThemeChange(theme === "dark" ? "light" : "dark"),
-              children: theme === "dark" ? "LT" : "DK"
-            }
-          ) : null,
-          walletSlot ? /* @__PURE__ */ jsx("div", { className: "ia-topbar-wallet", children: walletSlot }) : null
+              className: "ia-tool-trace-body",
+              initial: { height: 0, opacity: 0 },
+              animate: { height: "auto", opacity: 1 },
+              exit: { height: 0, opacity: 0 },
+              transition: { duration: 0.16, ease: [0.2, 0, 0, 1] },
+              children: /* @__PURE__ */ jsxs("div", { className: "ia-tool-trace-body-inner", children: [
+                step.detail ? /* @__PURE__ */ jsx("p", { className: "ia-tool-trace-detail", children: step.detail }) : null,
+                step.args !== void 0 ? /* @__PURE__ */ jsxs("div", { className: "ia-tool-trace-block", children: [
+                  /* @__PURE__ */ jsx("span", { className: "ia-tool-trace-block-label", children: "args" }),
+                  /* @__PURE__ */ jsx("pre", { className: "ia-tool-trace-json", children: formatJson(step.args) })
+                ] }) : null,
+                step.result !== void 0 ? /* @__PURE__ */ jsxs("div", { className: "ia-tool-trace-block", children: [
+                  /* @__PURE__ */ jsx("span", { className: "ia-tool-trace-block-label", children: "result" }),
+                  /* @__PURE__ */ jsx("pre", { className: "ia-tool-trace-json", children: formatJson(step.result) })
+                ] }) : null
+              ] })
+            },
+            "body"
+          ) : null })
+        ]
+      },
+      step.id
+    );
+  }) });
+}
+function AgentDock({
+  open = true,
+  onOpenChange,
+  title = "Agent",
+  messages = [],
+  reasoningSummary,
+  steps,
+  progress,
+  children,
+  className,
+  footer
+}) {
+  const scrollerRef = React19.useRef(null);
+  React19.useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el || !open) return;
+    el.scrollTop = el.scrollHeight;
+  }, [messages, reasoningSummary, open]);
+  return /* @__PURE__ */ jsx(AnimatePresence, { initial: false, children: open ? /* @__PURE__ */ jsxs(
+    motion.aside,
+    {
+      className: cn("ia-agent-dock", className),
+      initial: { x: 24, opacity: 0 },
+      animate: { x: 0, opacity: 1 },
+      exit: { x: 24, opacity: 0 },
+      transition: { duration: 0.16, ease: [0.2, 0, 0, 1] },
+      "aria-label": title,
+      children: [
+        /* @__PURE__ */ jsxs("header", { className: "ia-agent-dock-header", children: [
+          /* @__PURE__ */ jsxs("div", { className: "ia-agent-dock-identity", children: [
+            /* @__PURE__ */ jsx("div", { className: "ia-agent-dock-avatar", "aria-hidden": true, children: /* @__PURE__ */ jsx(
+              LiveShell,
+              {
+                size: 28,
+                progress: progress ?? 0.55,
+                state: progress != null && progress >= 1 ? "success" : reasoningSummary ? "thinking" : "idle"
+              }
+            ) }),
+            /* @__PURE__ */ jsxs("div", { className: "ia-agent-dock-titles", children: [
+              /* @__PURE__ */ jsx("span", { className: "ia-agent-dock-title", children: title }),
+              progress != null ? /* @__PURE__ */ jsxs("span", { className: "ia-agent-dock-progress-label", children: [
+                Math.round(Math.max(0, Math.min(1, progress)) * 100),
+                "%"
+              ] }) : null
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "ia-agent-dock-header-actions", children: [
+            progress != null ? /* @__PURE__ */ jsx(
+              ChamberMeter,
+              {
+                value: progress,
+                size: 28,
+                chambers: 8,
+                label: "Agent progress",
+                className: "ia-agent-dock-meter"
+              }
+            ) : null,
+            onOpenChange ? /* @__PURE__ */ jsx(
+              Button,
+              {
+                type: "button",
+                variant: "ghost",
+                size: "sm",
+                className: "ia-agent-dock-close",
+                "aria-label": "Close agent dock",
+                onClick: () => onOpenChange(false),
+                children: "Close"
+              }
+            ) : null
+          ] })
         ] }),
-        /* @__PURE__ */ jsx("main", { className: "ia-hub-content ia-hub-content--grid", children })
-      ] })
-    ] }),
-    /* @__PURE__ */ jsx(CommandPalette, { open: cmdOpen, onOpenChange: setCmdOpen, onNavigate })
+        reasoningSummary ? /* @__PURE__ */ jsxs("div", { className: "ia-agent-dock-reasoning", "aria-live": "polite", children: [
+          /* @__PURE__ */ jsx("span", { className: "ia-agent-dock-reasoning-label", children: "Reasoning" }),
+          /* @__PURE__ */ jsx("p", { className: "ia-agent-dock-reasoning-text", children: reasoningSummary })
+        ] }) : null,
+        /* @__PURE__ */ jsxs("div", { ref: scrollerRef, className: "ia-agent-dock-scroll", children: [
+          messages.length > 0 ? /* @__PURE__ */ jsx("ul", { className: "ia-agent-dock-messages", "aria-label": "Messages", children: messages.map((msg) => /* @__PURE__ */ jsxs(
+            "li",
+            {
+              className: cn(
+                "ia-agent-dock-message",
+                `ia-agent-dock-message--${msg.role}`,
+                msg.streaming && "ia-agent-dock-message--streaming"
+              ),
+              children: [
+                /* @__PURE__ */ jsx("span", { className: "ia-agent-dock-message-role", children: msg.role }),
+                /* @__PURE__ */ jsxs("p", { className: "ia-agent-dock-message-content", children: [
+                  msg.content,
+                  msg.streaming ? /* @__PURE__ */ jsx("span", { className: "ia-agent-dock-cursor", "aria-hidden": true }) : null
+                ] })
+              ]
+            },
+            msg.id
+          )) }) : null,
+          steps && steps.length > 0 ? /* @__PURE__ */ jsx("div", { className: "ia-agent-dock-trace", children: /* @__PURE__ */ jsx(ToolTrace, { steps }) }) : null,
+          children ? /* @__PURE__ */ jsx("div", { className: "ia-agent-dock-children", children }) : null
+        ] }),
+        footer ? /* @__PURE__ */ jsx("footer", { className: "ia-agent-dock-footer", children: footer }) : null
+      ]
+    },
+    "dock"
+  ) : null });
+}
+function LiveFeed({ items, className, maxItems = 24 }) {
+  const visible = React19.useMemo(
+    () => items.slice(0, Math.max(1, maxItems)),
+    [items, maxItems]
+  );
+  return /* @__PURE__ */ jsx("ul", { className: cn("ia-live-feed", className), "aria-label": "Live activity", children: visible.map((item) => /* @__PURE__ */ jsxs(
+    "li",
+    {
+      className: cn("ia-live-feed-item", `ia-live-feed-item--${item.kind}`),
+      "data-kind": item.kind,
+      children: [
+        /* @__PURE__ */ jsx(
+          "span",
+          {
+            className: cn("ia-live-feed-mark", `ia-live-feed-mark--${item.kind}`),
+            "aria-hidden": true
+          }
+        ),
+        /* @__PURE__ */ jsxs("div", { className: "ia-live-feed-body", children: [
+          /* @__PURE__ */ jsx("span", { className: "ia-live-feed-text", children: item.text }),
+          /* @__PURE__ */ jsxs("span", { className: "ia-live-feed-aside", children: [
+            item.meta ? /* @__PURE__ */ jsx("span", { className: "ia-live-feed-meta", children: item.meta }) : null,
+            item.timestamp ? /* @__PURE__ */ jsx("time", { className: "ia-live-feed-time", dateTime: item.timestamp, children: item.timestamp }) : null
+          ] })
+        ] })
+      ]
+    },
+    item.id
+  )) });
+}
+function Ticker({ items, className, speed = "normal" }) {
+  const track = items.map((item) => /* @__PURE__ */ jsxs("span", { className: "ia-ticker-item", children: [
+    /* @__PURE__ */ jsx("span", { className: "ia-ticker-label", children: item.label }),
+    /* @__PURE__ */ jsx("span", { className: "ia-ticker-value", children: item.value })
+  ] }, item.id));
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      className: cn("ia-ticker", `ia-ticker--${speed}`, className),
+      role: "marquee",
+      "aria-label": "Market ticker",
+      children: /* @__PURE__ */ jsx("div", { className: "ia-ticker-viewport", children: /* @__PURE__ */ jsxs("div", { className: "ia-ticker-track", children: [
+        track,
+        /* @__PURE__ */ jsx("span", { className: "ia-ticker-dup", "aria-hidden": true, children: track })
+      ] }) })
+    }
+  );
+}
+var PALETTE = [
+  "#7B4EFF",
+  "#6C4CF1",
+  "#5B3CE2",
+  "#8B6FFF",
+  "#A892FF",
+  "#3A27A8",
+  "#2a2a32",
+  "#4a4a55",
+  "#6e6e78",
+  "#16122A",
+  "#C9B8FF",
+  "#110E1C"
+];
+function hashAddress(address) {
+  const normalized = address.trim().toLowerCase();
+  let h = 2166136261;
+  for (let i = 0; i < normalized.length; i++) {
+    h ^= normalized.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function pick(n, salt) {
+  return (Math.imul(n ^ salt, 2654435761) >>> 0) % PALETTE.length;
+}
+function FacetIdenticon({
+  address,
+  size = 28,
+  title,
+  className,
+  ...props
+}) {
+  const seed = React19.useMemo(() => hashAddress(address || "0x0"), [address]);
+  const facets = React19.useMemo(() => {
+    const cx = 16;
+    const cy = 16;
+    const count = 5 + seed % 3;
+    const polys = [];
+    for (let i = 0; i < count; i++) {
+      const a0 = (seed >> i * 3) % 360 * (Math.PI / 180);
+      const a1 = a0 + (0.55 + (seed >> i + 2) % 40 / 100) * Math.PI;
+      const rOuter = 13 - i % 3 * 1.5;
+      const rInner = rOuter * (0.35 + (seed >> i + 5) % 25 / 100);
+      const x1 = cx + Math.cos(a0) * rOuter;
+      const y1 = cy + Math.sin(a0) * rOuter;
+      const x2 = cx + Math.cos(a1) * rOuter;
+      const y2 = cy + Math.sin(a1) * rOuter;
+      const x3 = cx + Math.cos((a0 + a1) / 2) * rInner;
+      const y3 = cy + Math.sin((a0 + a1) / 2) * rInner;
+      const x4 = cx + Math.cos(a0 + 0.12) * (rOuter * 0.72);
+      const y4 = cy + Math.sin(a0 + 0.12) * (rOuter * 0.72);
+      polys.push({
+        points: [
+          `${x1.toFixed(2)},${y1.toFixed(2)}`,
+          `${x2.toFixed(2)},${y2.toFixed(2)}`,
+          `${x3.toFixed(2)},${y3.toFixed(2)}`,
+          `${x4.toFixed(2)},${y4.toFixed(2)}`
+        ].join(" "),
+        fill: PALETTE[pick(seed, i * 17 + 3)]
+      });
+    }
+    polys.push({
+      points: "16,11 20,14 18,20 14,20 12,14",
+      fill: PALETTE[pick(seed, 99)]
+    });
+    return polys;
+  }, [seed]);
+  const label = title ?? `Agent ${address.slice(0, 6)}`;
+  return /* @__PURE__ */ jsxs(
+    "svg",
+    {
+      xmlns: "http://www.w3.org/2000/svg",
+      viewBox: "0 0 32 32",
+      width: size,
+      height: size,
+      role: "img",
+      "aria-label": label,
+      className: cn("ia-facet-identicon", className),
+      ...props,
+      children: [
+        /* @__PURE__ */ jsx("title", { children: label }),
+        /* @__PURE__ */ jsx("rect", { width: "32", height: "32", fill: "var(--ia-bg-sunken, #110E1C)" }),
+        facets.map((f, i) => /* @__PURE__ */ jsx(
+          "polygon",
+          {
+            points: f.points,
+            fill: f.fill,
+            stroke: "var(--ia-bg, #16122A)",
+            strokeWidth: 0.6,
+            strokeLinejoin: "miter"
+          },
+          i
+        ))
+      ]
+    }
+  );
+}
+function shorten(address) {
+  if (address.length <= 12) return address;
+  return `${address.slice(0, 6)}\u2026${address.slice(-4)}`;
+}
+function policyRatio(spent, limit) {
+  if (!limit || limit <= 0) return 0;
+  return Math.max(0, Math.min(1, spent / limit));
+}
+function AgentIdentity({ agent }) {
+  return /* @__PURE__ */ jsxs(Fragment, { children: [
+    /* @__PURE__ */ jsx(FacetIdenticon, { address: agent.address, size: 28 }),
+    /* @__PURE__ */ jsxs("span", { className: "ia-agent-registry-identity", children: [
+      /* @__PURE__ */ jsx("span", { className: "ia-agent-registry-name", children: agent.name }),
+      /* @__PURE__ */ jsx("span", { className: "ia-agent-registry-address", children: shorten(agent.address) }),
+      agent.lastAction ? /* @__PURE__ */ jsx("span", { className: "ia-agent-registry-action", children: agent.lastAction }) : null
+    ] })
   ] });
+}
+function AgentRegistry({
+  agents,
+  onKill,
+  onSelect,
+  className
+}) {
+  return /* @__PURE__ */ jsxs("div", { className: cn("ia-agent-registry", className), role: "table", "aria-label": "Agent registry", children: [
+    /* @__PURE__ */ jsxs("div", { className: "ia-agent-registry-head", role: "row", children: [
+      /* @__PURE__ */ jsx("span", { role: "columnheader", children: "Agent" }),
+      /* @__PURE__ */ jsx("span", { role: "columnheader", children: "Policy" }),
+      /* @__PURE__ */ jsx("span", { role: "columnheader", children: "Status" }),
+      /* @__PURE__ */ jsx("span", { role: "columnheader", className: "ia-agent-registry-actions-head", children: "Actions" })
+    ] }),
+    /* @__PURE__ */ jsx("ul", { className: "ia-agent-registry-list", children: agents.map((agent) => {
+      const status = agent.status ?? "active";
+      const ratio = policyRatio(agent.policySpent, agent.policyLimit);
+      const killed = status === "killed";
+      return /* @__PURE__ */ jsxs(
+        "li",
+        {
+          className: cn("ia-agent-registry-row", `ia-agent-registry-row--${status}`),
+          children: [
+            onSelect ? /* @__PURE__ */ jsx(
+              "button",
+              {
+                type: "button",
+                className: "ia-agent-registry-select",
+                onClick: () => onSelect(agent.id),
+                children: /* @__PURE__ */ jsx(AgentIdentity, { agent })
+              }
+            ) : /* @__PURE__ */ jsx("div", { className: "ia-agent-registry-select", children: /* @__PURE__ */ jsx(AgentIdentity, { agent }) }),
+            /* @__PURE__ */ jsxs(
+              "div",
+              {
+                className: "ia-agent-registry-policy",
+                title: `${agent.policySpent} / ${agent.policyLimit}`,
+                children: [
+                  /* @__PURE__ */ jsx(
+                    ChamberMeter,
+                    {
+                      value: ratio,
+                      variant: "spiral",
+                      size: 40,
+                      chambers: 8,
+                      label: `${agent.name} policy`
+                    }
+                  ),
+                  /* @__PURE__ */ jsxs("span", { className: "ia-agent-registry-policy-nums", children: [
+                    agent.policySpent,
+                    /* @__PURE__ */ jsx("span", { "aria-hidden": true, children: "/" }),
+                    agent.policyLimit
+                  ] })
+                ]
+              }
+            ),
+            /* @__PURE__ */ jsx(
+              "span",
+              {
+                className: cn(
+                  "ia-agent-registry-status",
+                  `ia-agent-registry-status--${status}`
+                ),
+                children: status
+              }
+            ),
+            /* @__PURE__ */ jsx("div", { className: "ia-agent-registry-actions", children: /* @__PURE__ */ jsx(
+              Button,
+              {
+                type: "button",
+                variant: "ghost",
+                size: "sm",
+                className: "ia-agent-registry-kill",
+                disabled: killed || !onKill,
+                onClick: () => onKill?.(agent.id),
+                "aria-label": `Kill ${agent.name}`,
+                children: "Kill"
+              }
+            ) })
+          ]
+        },
+        agent.id
+      );
+    }) })
+  ] });
+}
+function StreamingText({
+  text,
+  cps = 48,
+  streaming = true,
+  cursor = true,
+  className,
+  ...props
+}) {
+  const reduced = usePrefersReducedMotion2();
+  const [n, setN] = React19.useState(streaming && !reduced ? 0 : text.length);
+  React19.useEffect(() => {
+    if (!streaming || reduced) {
+      setN(text.length);
+      return;
+    }
+    setN(0);
+    const step = Math.max(1, Math.round(cps / 20));
+    const id = window.setInterval(() => {
+      setN((prev) => {
+        if (prev >= text.length) {
+          window.clearInterval(id);
+          return text.length;
+        }
+        return Math.min(text.length, prev + step);
+      });
+    }, 50);
+    return () => window.clearInterval(id);
+  }, [text, streaming, reduced, cps]);
+  const shown = text.slice(0, n);
+  const done = n >= text.length;
+  return /* @__PURE__ */ jsxs("span", { className: cn("ia-streaming-text", className), ...props, children: [
+    shown,
+    cursor && streaming && !done ? /* @__PURE__ */ jsx("span", { className: "ia-streaming-cursor", "aria-hidden": true }) : null
+  ] });
+}
+function TickNumber({
+  value,
+  durationMs = 420,
+  decimals = 0,
+  prefix = "",
+  suffix = "",
+  format,
+  className,
+  ...props
+}) {
+  const reduced = usePrefersReducedMotion2();
+  const [display, setDisplay] = React19.useState(value);
+  const fromRef = React19.useRef(value);
+  React19.useEffect(() => {
+    if (reduced) {
+      setDisplay(value);
+      fromRef.current = value;
+      return;
+    }
+    const from = fromRef.current;
+    const start = performance.now();
+    let raf = 0;
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / durationMs);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplay(from + (value - from) * eased);
+      if (t < 1) raf = requestAnimationFrame(tick);
+      else fromRef.current = value;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, durationMs, reduced]);
+  const label = format ? format(display) : `${prefix}${display.toFixed(decimals)}${suffix}`;
+  return /* @__PURE__ */ jsx("span", { className: cn("ia-tick-number ia-mono", className), ...props, children: label });
+}
+function Magnetic({ strength = 0.28, children, className }) {
+  const reduced = usePrefersReducedMotion2();
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const sx = useSpring(x, motionTokens.spring);
+  const sy = useSpring(y, motionTokens.spring);
+  const ref = React19.useRef(null);
+  const onMove = (e) => {
+    if (reduced || !ref.current) return;
+    const r = ref.current.getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2);
+    const dy = e.clientY - (r.top + r.height / 2);
+    x.set(dx * strength);
+    y.set(dy * strength);
+  };
+  const onLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+  if (reduced) {
+    return /* @__PURE__ */ jsx("div", { className: cn("ia-magnetic", className), children });
+  }
+  return /* @__PURE__ */ jsx(
+    motion.div,
+    {
+      ref,
+      className: cn("ia-magnetic", className),
+      style: { x: sx, y: sy },
+      onMouseMove: onMove,
+      onMouseLeave: onLeave,
+      children
+    }
+  );
+}
+function Stagger({
+  children,
+  delay = motionTokens.stagger,
+  animate = true,
+  className,
+  ...props
+}) {
+  const reduced = usePrefersReducedMotion2();
+  const items = React19.Children.toArray(children);
+  if (!animate || reduced) {
+    return /* @__PURE__ */ jsx("div", { className: cn("ia-stagger", className), ...props, children });
+  }
+  return /* @__PURE__ */ jsx("div", { className: cn("ia-stagger", className), ...props, children: items.map((child, i) => /* @__PURE__ */ jsx(
+    motion.div,
+    {
+      initial: { opacity: 0, y: 8 },
+      animate: { opacity: 1, y: 0 },
+      transition: { ...motionTokens.spring, delay: i * delay },
+      children: child
+    },
+    i
+  )) });
+}
+function FacetWipe({ viewKey, children, className }) {
+  const reduced = usePrefersReducedMotion2();
+  if (reduced) {
+    return /* @__PURE__ */ jsx("div", { className: cn("ia-facet-wipe", className), children });
+  }
+  return /* @__PURE__ */ jsx("div", { className: cn("ia-facet-wipe", className), children: /* @__PURE__ */ jsx(AnimatePresence, { mode: "wait", children: /* @__PURE__ */ jsx(
+    motion.div,
+    {
+      initial: { opacity: 0, clipPath: "polygon(0 0, 0 0, 0 100%, 0 100%)" },
+      animate: {
+        opacity: 1,
+        clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)",
+        transition: { duration: motionTokens.duration.emphatic, ease: motionTokens.ease }
+      },
+      exit: {
+        opacity: 0,
+        clipPath: "polygon(100% 0, 100% 0, 100% 100%, 100% 100%)",
+        transition: { duration: motionTokens.duration.fast, ease: motionTokens.ease }
+      },
+      children
+    },
+    viewKey
+  ) }) });
 }
 function MarketingSection({
   title,
@@ -1848,84 +3291,6 @@ function Footer({ className }) {
     ] })
   ] });
 }
-function clamp01(n) {
-  return Math.max(0, Math.min(1, n));
-}
-function ChamberMeter({
-  value,
-  score,
-  size = 64,
-  variant = "spiral",
-  label,
-  chambers,
-  className,
-  ...props
-}) {
-  const geo = shellGeometry40();
-  const total = chambers ?? geo.chambers.length;
-  const ratio = clamp01(
-    value != null ? value : score != null ? score / 100 : 0
-  );
-  const filled = Math.round(ratio * total);
-  if (variant === "linear") {
-    return /* @__PURE__ */ jsx(
-      "div",
-      {
-        className: cn("ia-chamber-meter ia-chamber-meter--linear", className),
-        role: "meter",
-        "aria-valuemin": 0,
-        "aria-valuemax": 100,
-        "aria-valuenow": Math.round(ratio * 100),
-        "aria-label": label ?? "Protection",
-        ...props,
-        children: /* @__PURE__ */ jsx("div", { className: "ia-chamber-meter-linear-track", "aria-hidden": true, children: Array.from({ length: total }, (_, i) => /* @__PURE__ */ jsx(
-          "span",
-          {
-            className: cn(
-              "ia-chamber-meter-linear-seg",
-              i < filled && "ia-chamber-meter-linear-seg--on"
-            ),
-            style: i < filled ? { background: CHAMBER_SHADES[Math.min(i, CHAMBER_SHADES.length - 1)] } : void 0
-          },
-          i
-        )) })
-      }
-    );
-  }
-  const { polygons } = fittedChambers(geo, size, 3);
-  return /* @__PURE__ */ jsx(
-    "div",
-    {
-      className: cn("ia-chamber-meter", className),
-      role: "meter",
-      "aria-valuemin": 0,
-      "aria-valuemax": 100,
-      "aria-valuenow": Math.round(ratio * 100),
-      "aria-label": label ?? "Protection",
-      ...props,
-      children: /* @__PURE__ */ jsx(
-        "svg",
-        {
-          viewBox: `0 0 ${size} ${size}`,
-          width: size,
-          height: size,
-          "aria-hidden": true,
-          children: polygons.map((pts, i) => /* @__PURE__ */ jsx(
-            "polygon",
-            {
-              points: pts,
-              fill: i < filled ? CHAMBER_SHADES[Math.min(i, CHAMBER_SHADES.length - 1)] : "none",
-              stroke: i < filled ? "var(--ia-bg)" : "var(--ia-border-strong)",
-              strokeWidth: 1,
-              strokeLinejoin: "miter"
-            },
-            i
-          ))
-        }
-      )
-    }
-  );
-}
 function ChamberLoader({
   size = 48,
   label = "Loading",
@@ -2000,7 +3365,7 @@ function Sparkline({ values, width = 96, height = 24, className, ...props }) {
   }).join(" ");
   return /* @__PURE__ */ jsx("svg", { width, height, viewBox: `0 0 ${width} ${height}`, className: cn("ia-sparkline", className), "aria-hidden": true, ...props, children: /* @__PURE__ */ jsx("polyline", { fill: "none", stroke: "var(--ia-accent)", strokeWidth: "1.25", strokeLinejoin: "miter", strokeLinecap: "square", points: pts }) });
 }
-function shorten(address, chars = 4) {
+function shorten2(address, chars = 4) {
   if (address.length <= chars * 2 + 2) return address;
   return `${address.slice(0, chars + 2)}\u2026${address.slice(-chars)}`;
 }
@@ -2013,7 +3378,7 @@ function AddressPill({
   ...props
 }) {
   const [copied, setCopied] = React19.useState(false);
-  const label = ensName || shorten(address);
+  const label = ensName || shorten2(address);
   async function copy() {
     try {
       await navigator.clipboard.writeText(address);
@@ -2048,7 +3413,7 @@ function AddressPill({
     ) : null
   ] });
 }
-function shorten2(address) {
+function shorten3(address) {
   return `${address.slice(0, 6)}\u2026${address.slice(-4)}`;
 }
 function WalletButtonUI({
@@ -2078,7 +3443,7 @@ function WalletButtonUI({
         children: /* @__PURE__ */ jsx("span", { className: "ia-wallet-chain", children: chainLabel })
       }
     ),
-    /* @__PURE__ */ jsx(Button, { variant: "secondary", size: "sm", onClick: onOpenAccount, ...props, children: /* @__PURE__ */ jsx("span", { className: "ia-wallet-addr", children: displayName || shorten2(address) }) })
+    /* @__PURE__ */ jsx(Button, { variant: "secondary", size: "sm", onClick: onOpenAccount, ...props, children: /* @__PURE__ */ jsx("span", { className: "ia-wallet-addr", children: displayName || shorten3(address) }) })
   ] });
 }
 function WalletButton({
@@ -2239,6 +3604,6 @@ function AmountInput({
   ] });
 }
 
-export { AddressPill, Alert, AmountInput, AppPanel, Badge, Button, ChainBadge, ChamberLoader, ChamberMeter, Checkbox, CommandPalette, ConstructionSpiral, ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, Countdown, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, EmptyState, ErrorState, FacetIcon, Footer, HowItWorks, HubShell, Inspector, InspectorRow, InspectorSection, Logo, MarketingSection, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuShortcut, MenuTrigger, NotificationBanner, Panel, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductCard, ProductGrid, ProductsTable, Progress, ReadoutStrip, RiskMeter, SegmentedControl, Select, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Shell, SideNav, Sidebar, SignatureBadge, Skeleton, SkeletonRows, Slider, SourceList, Sparkline, Spinner, StatNumeral, Stepper, Table, Tabs, TabsContent, TabsList, TabsTrigger, TextField, ThemeProvider, Toast, ToastProvider, ToastViewport, Toggle, Toolbar, ToolbarGroup, ToolbarSpacer, Tooltip, TrafficLights, TxStatus, WalletButton, WalletButtonUI, Window, buttonVariants, cn, findNavByPath, footerNav, hubFacts, navigation, products };
+export { ActionCard, AddressPill, AgentDock, AgentRegistry, AgentSnippet, Alert, AmountInput, AppPanel, Badge, Button, ChainBadge, ChamberLoader, ChamberMeter, Checkbox, CommandPalette, ConstructionSpiral, ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, Countdown, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, EmptyState, ErrorState, FacetIcon, FacetIdenticon, FacetWipe, Footer, HowItWorks, HubShell, Inspector, InspectorRow, InspectorSection, IntentBar, LiveFeed, LiveShell, LiveShell3D, Logo, Magnetic, MarketingSection, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuShortcut, MenuTrigger, NotificationBanner, Panel, PlanCard, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductCard, ProductGrid, ProductsTable, Progress, ReadoutStrip, RiskMeter, SegmentedControl, Select, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Shell, SideNav, Sidebar, SignatureBadge, Skeleton, SkeletonRows, Slider, SourceList, Sparkline, Spinner, Stagger, StatNumeral, Stepper, StreamingText, Table, Tabs, TabsContent, TabsList, TabsTrigger, TextField, ThemeProvider, TickNumber, Ticker, Toast, ToastProvider, ToastViewport, Toggle, ToolTrace, Toolbar, ToolbarGroup, ToolbarSpacer, Tooltip, TrafficLights, TxStatus, WalletButton, WalletButtonUI, Window, buttonVariants, cn, findNavByPath, footerNav, hubFacts, motionTokens, navigation, prefersReducedMotion, products, usePrefersReducedMotion2 as usePrefersReducedMotion };
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map
