@@ -1,4 +1,4 @@
-export { tailwind_default as default, ianthinaTailwindPreset, ianthinaTailwindTheme } from './chunk-AATBX6WW.js';
-import './chunk-C4LNH5V6.js';
+export { tailwind_default as default, ianthinaTailwindPreset, ianthinaTailwindTheme } from './chunk-7BFKVXEW.js';
+import './chunk-JVRC5FPG.js';
 //# sourceMappingURL=tailwind.js.map
 //# sourceMappingURL=tailwind.js.map

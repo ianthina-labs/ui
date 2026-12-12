@@ -1,10 +1,10 @@
 import * as React from "react";
-import { Menu, Moon, Search, Sun } from "lucide-react";
 import { cn } from "../../utils/cn";
 import { SideNav } from "../SideNav";
 import { CommandPalette } from "../CommandPalette";
 import { Button } from "../Button";
 import { ChainBadge } from "../ChainBadge";
+import { FacetIcon } from "../../icons";
 import { findNavByPath } from "../../navigation/products";
 import { ThemeProvider, type IanthinaTheme } from "../../theme/ThemeProvider";
 
@@ -17,6 +17,7 @@ export interface HubShellProps {
   children?: React.ReactNode;
   className?: string;
   breadcrumb?: React.ReactNode;
+  statusLine?: React.ReactNode;
 }
 
 export function HubShell({
@@ -28,6 +29,7 @@ export function HubShell({
   children,
   className,
   breadcrumb,
+  statusLine,
 }: HubShellProps) {
   const [collapsed, setCollapsed] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
@@ -35,8 +37,7 @@ export function HubShell({
   const { group, item } = findNavByPath(current);
 
   const crumbs =
-    breadcrumb ??
-    (
+    breadcrumb ?? (
       <span className="ia-breadcrumb">
         <span className="ia-meta">hub</span>
         {group ? (
@@ -74,12 +75,13 @@ export function HubShell({
               aria-label="Open navigation"
               onClick={() => setMobileOpen(true)}
             >
-              <Menu size={16} strokeWidth={1.5} aria-hidden />
+              <FacetIcon name="menu" size={16} />
             </Button>
             {crumbs}
             <div className="ia-topbar-spacer" />
+            {statusLine}
             <Button variant="secondary" size="sm" onClick={() => setCmdOpen(true)} aria-keyshortcuts="Meta+K">
-              <Search size={14} strokeWidth={1.5} aria-hidden />
+              <FacetIcon name="search" size={14} />
               <span className="ia-meta">search</span>
               <span className="ia-mono">⌘K</span>
             </Button>
@@ -91,16 +93,12 @@ export function HubShell({
                 aria-label="Toggle theme"
                 onClick={() => onThemeChange(theme === "dark" ? "light" : "dark")}
               >
-                {theme === "dark" ? (
-                  <Sun size={16} strokeWidth={1.5} aria-hidden />
-                ) : (
-                  <Moon size={16} strokeWidth={1.5} aria-hidden />
-                )}
+                {theme === "dark" ? "LT" : "DK"}
               </Button>
             ) : null}
-            <div className="ia-topbar-wallet">{walletSlot}</div>
+            {walletSlot ? <div className="ia-topbar-wallet">{walletSlot}</div> : null}
           </header>
-          <main className="ia-hub-content">{children}</main>
+          <main className="ia-hub-content ia-hub-content--grid">{children}</main>
         </div>
       </div>
       <CommandPalette open={cmdOpen} onOpenChange={setCmdOpen} onNavigate={onNavigate} />

@@ -1,22 +1,22 @@
 # @ianthina/ui
 
-Geometric / quant design system for [Ianthina Labs](https://github.com/ianthina-labs) — quantum-safe smart accounts on Monad. Shared React components, tokens, hub shell, and RainbowKit theme for Hub, Account, Sunset, Scan, Migrate, Vault, and Guard.
+Hybrid Instrument + Schematic design system for [Ianthina Labs](https://github.com/ianthina-labs) — quantum-safe smart accounts on Monad. Shared React components, tokens, hub shell, and RainbowKit theme for Hub, Account, Sunset, Scan, Migrate, Vault, and Guard.
 
-**License:** Apache-2.0 · **No secrets required to install.** · **v0.2.0**
+**License:** Apache-2.0 · **No secrets required to install.** · **v0.3.0**
 
 ## Install
 
 Pin the release tag (recommended for apps):
 
 ```bash
-pnpm add github:ianthina-labs/ui#v0.2.0
+pnpm add github:ianthina-labs/ui#v0.3.0
 ```
 
 Equivalents:
 
 ```bash
-npm install github:ianthina-labs/ui#v0.2.0
-yarn add github:ianthina-labs/ui#v0.2.0
+npm install github:ianthina-labs/ui#v0.3.0
+yarn add github:ianthina-labs/ui#v0.3.0
 ```
 
 From npm (when published):

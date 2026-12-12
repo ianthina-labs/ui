@@ -1,6 +1,8 @@
-export { ianthinaTailwindPreset, ianthinaTailwindTheme } from './chunk-AATBX6WW.js';
-export { ianthinaRainbowKitTheme, ianthinaRainbowKitThemeDark } from './chunk-QLLSNTUE.js';
-export { blur, colors, darkTheme, gradients, lightTheme, motion, radius, shadows, spacing, tokens, typography, zIndex } from './chunk-C4LNH5V6.js';
+export { ianthinaTailwindPreset, ianthinaTailwindTheme } from './chunk-7BFKVXEW.js';
+export { ianthinaRainbowKitTheme, ianthinaRainbowKitThemeDark } from './chunk-UUSZGVFZ.js';
+export { blur, colors, darkTheme, gradients, lightTheme, motion, radius, shadows, spacing, tokens, typography, zIndex } from './chunk-JVRC5FPG.js';
+import { shellGeometry60, shellGeometry40, fittedChambers, CHAMBER_SHADES, fitPoints, pointsToPolygon, SPIRAL_B, PHI, fittedOuterWall } from './chunk-W2LWLFMY.js';
+export { CHAMBER_SHADES, PHI, SHELL_DEVIATION_NOTES, SPIRAL_B, fitPoints, fittedChambers, fittedOuterWall, pointsToPath, pointsToPolygon, shellGeometry, shellGeometry40, shellGeometry60 } from './chunk-W2LWLFMY.js';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import * as React19 from 'react';
@@ -19,7 +21,6 @@ import * as ContextMenuPrimitive from '@radix-ui/react-context-menu';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import * as ToastPrimitive from '@radix-ui/react-toast';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
-import { ChevronRight, ChevronLeft, Minus, Plus, Menu as Menu$1, Search, Sun, Moon } from 'lucide-react';
 
 function cn(...inputs) {
   return twMerge(clsx(inputs));
@@ -58,89 +59,55 @@ function ThemeProvider({
 }
 
 // src/navigation/products.ts
+var hubFacts = {
+  chainId: 10143,
+  chainName: "Monad Testnet",
+  mldsa: "ML-DSA-44",
+  fips: "FIPS 204",
+  mldsaPkBytes: 1312,
+  mldsaSigBytes: 2420,
+  hybrid: "ECDSA + ML-DSA-44"
+};
 var products = [
-  { id: "hub", name: "Hub", path: "/", description: "Product directory and docs entry.", status: "live" },
-  { id: "core", name: "Account", path: "/app", description: "Quantum-safe smart accounts.", status: "testnet" },
-  { id: "sunset", name: "Sunset", path: "/sunset", description: "Wind-down recovery flows.", status: "testnet" },
-  { id: "scan", name: "Scan", path: "/scan", description: "Quantum exposure dashboard.", status: "testnet" },
-  { id: "migrate", name: "Migrate", path: "/migrate", description: "ECDSA \u2192 hybrid migration.", status: "testnet" },
-  { id: "vault", name: "Vault", path: "/vault", description: "Treasury multisig queue.", status: "testnet" },
-  { id: "guard", name: "Guard", path: "/guard", description: "AI agent wallet guardrails.", status: "testnet" }
+  { id: "core", name: "Account", path: "/app", description: "Quantum-safe smart accounts on Monad.", status: "testnet", primitive: "ECDSA + ML-DSA-44", metric: "hybrid attest" },
+  { id: "sunset", name: "Sunset", path: "/sunset", description: "Timed recovery and wind-down flows.", status: "testnet", primitive: "Recovery window", metric: "deadline clock" },
+  { id: "scan", name: "Scan", path: "/scan", description: "Quantum exposure and scheme audit.", status: "testnet", primitive: "Scheme inventory", metric: "exposure index" },
+  { id: "migrate", name: "Migrate", path: "/migrate", description: "ECDSA \u2192 hybrid account migration.", status: "testnet", primitive: "Hybrid attestation", metric: "batch readiness" },
+  { id: "vault", name: "Vault", path: "/vault", description: "Treasury multisig proposal queue.", status: "testnet", primitive: "m-of-n + hybrid", metric: "queue depth" },
+  { id: "guard", name: "Guard", path: "/guard", description: "AI agent wallet policy and approvals.", status: "testnet", primitive: "Policy risk", metric: "pending approvals" }
 ];
 var navigation = [
-  {
-    id: "core",
-    label: "Core",
-    href: "/app",
-    description: "Accounts and keys",
-    status: "testnet",
-    items: [
-      { id: "accounts", label: "Accounts", href: "/app" },
-      { id: "keys", label: "Keys", href: "/app/keys" }
-    ]
-  },
-  {
-    id: "scan",
-    label: "Scan",
-    href: "/scan",
-    description: "Exposure and audit",
-    status: "testnet",
-    items: [
-      { id: "overview", label: "Overview", href: "/scan" },
-      { id: "watchlist", label: "Watchlist", href: "/scan/watchlist" },
-      { id: "reports", label: "Reports", href: "/scan/reports" },
-      { id: "api", label: "API", href: "/scan/api" }
-    ]
-  },
-  {
-    id: "vault",
-    label: "Vault",
-    href: "/vault",
-    description: "Multisig treasury",
-    status: "testnet",
-    items: [
-      { id: "vaults", label: "Vaults", href: "/vault" },
-      { id: "queue", label: "Queue", href: "/vault/queue" },
-      { id: "signers", label: "Signers", href: "/vault/signers" },
-      { id: "policies", label: "Policies", href: "/vault/policies" }
-    ]
-  },
-  {
-    id: "guard",
-    label: "Guard",
-    href: "/guard",
-    description: "Agent guardrails",
-    status: "testnet",
-    items: [
-      { id: "accounts", label: "Accounts", href: "/guard" },
-      { id: "sessions", label: "Sessions", href: "/guard/sessions" },
-      { id: "policies", label: "Policies", href: "/guard/policies" },
-      { id: "approvals", label: "Approvals", href: "/guard/approvals" },
-      { id: "kill", label: "Kill switch", href: "/guard/kill" }
-    ]
-  },
-  {
-    id: "migrate",
-    label: "Migrate",
-    href: "/migrate",
-    description: "Account migration",
-    status: "testnet",
-    items: [
-      { id: "wizard", label: "Wizard", href: "/migrate" },
-      { id: "history", label: "History", href: "/migrate/history" }
-    ]
-  },
-  {
-    id: "sunset",
-    label: "Sunset",
-    href: "/sunset",
-    description: "Recovery window",
-    status: "testnet",
-    items: [
-      { id: "recovery", label: "Recovery", href: "/sunset" },
-      { id: "claims", label: "Claims", href: "/sunset/claims" }
-    ]
-  }
+  { id: "core", label: "Account", href: "/app", description: "Accounts and keys", status: "testnet", icon: "account", items: [
+    { id: "accounts", label: "Accounts", href: "/app" },
+    { id: "keys", label: "Keys", href: "/app/keys" }
+  ] },
+  { id: "scan", label: "Scan", href: "/scan", description: "Exposure and audit", status: "testnet", icon: "scan", items: [
+    { id: "overview", label: "Overview", href: "/scan" },
+    { id: "watchlist", label: "Watchlist", href: "/scan/watchlist" },
+    { id: "reports", label: "Reports", href: "/scan/reports" },
+    { id: "api", label: "API", href: "/scan/api" }
+  ] },
+  { id: "vault", label: "Vault", href: "/vault", description: "Multisig treasury", status: "testnet", icon: "vault", items: [
+    { id: "vaults", label: "Vaults", href: "/vault" },
+    { id: "queue", label: "Queue", href: "/vault/queue" },
+    { id: "signers", label: "Signers", href: "/vault/signers" },
+    { id: "policies", label: "Policies", href: "/vault/policies" }
+  ] },
+  { id: "guard", label: "Guard", href: "/guard", description: "Agent guardrails", status: "testnet", icon: "guard", items: [
+    { id: "accounts", label: "Accounts", href: "/guard" },
+    { id: "sessions", label: "Sessions", href: "/guard/sessions" },
+    { id: "policies", label: "Policies", href: "/guard/policies" },
+    { id: "approvals", label: "Approvals", href: "/guard/approvals" },
+    { id: "kill", label: "Kill switch", href: "/guard/kill" }
+  ] },
+  { id: "migrate", label: "Migrate", href: "/migrate", description: "Account migration", status: "testnet", icon: "migrate", items: [
+    { id: "wizard", label: "Wizard", href: "/migrate" },
+    { id: "history", label: "History", href: "/migrate/history" }
+  ] },
+  { id: "sunset", label: "Sunset", href: "/sunset", description: "Recovery window", status: "testnet", icon: "sunset", items: [
+    { id: "recovery", label: "Recovery", href: "/sunset" },
+    { id: "claims", label: "Claims", href: "/sunset/claims" }
+  ] }
 ];
 var footerNav = [
   { id: "docs", label: "Docs", href: "https://docs.ianthina.xyz" },
@@ -1166,6 +1133,244 @@ function Window({
 function AppPanel(props) {
   return /* @__PURE__ */ jsx(Panel, { ...props });
 }
+function Shell({
+  size = 32,
+  variant = "violet",
+  step = "auto",
+  className,
+  title = "Ianthina",
+  ...props
+}) {
+  const use60 = step === 60 || step === "auto" && size < 32;
+  const geo = use60 ? shellGeometry60() : shellGeometry40();
+  const { polygons } = fittedChambers(geo, 512, 36);
+  const n = polygons.length;
+  return /* @__PURE__ */ jsxs(
+    "svg",
+    {
+      xmlns: "http://www.w3.org/2000/svg",
+      viewBox: "0 0 512 512",
+      width: size,
+      height: size,
+      role: "img",
+      "aria-label": title,
+      className: cn("ia-shell", className),
+      ...props,
+      children: [
+        title ? /* @__PURE__ */ jsx("title", { children: title }) : null,
+        polygons.map((pts, i) => {
+          if (variant === "outline") {
+            return /* @__PURE__ */ jsx(
+              "polygon",
+              {
+                points: pts,
+                fill: "none",
+                stroke: "currentColor",
+                strokeWidth: size < 24 ? 14 : 10,
+                strokeLinejoin: "miter"
+              },
+              i
+            );
+          }
+          if (variant === "mono") {
+            return /* @__PURE__ */ jsx(
+              "polygon",
+              {
+                points: pts,
+                fill: "currentColor",
+                stroke: "none"
+              },
+              i
+            );
+          }
+          const shade = CHAMBER_SHADES[Math.min(i, CHAMBER_SHADES.length - 1)];
+          const fill = CHAMBER_SHADES[Math.min(n - 1 - i, CHAMBER_SHADES.length - 1)] ?? shade;
+          return /* @__PURE__ */ jsx("polygon", { points: pts, fill, stroke: "none" }, i);
+        })
+      ]
+    }
+  );
+}
+var PRODUCT_ALIASES = {
+  core: "account",
+  account: "account"
+};
+function productFill(kind, i, n) {
+  const k = PRODUCT_ALIASES[kind] ?? kind;
+  if (k === "account") {
+    return { fill: i % 2 === 0 ? "#7B4EFF" : "#A892FF" };
+  }
+  if (k === "scan") {
+    return { fill: i >= n - 3 ? "#7B4EFF" : "none" };
+  }
+  if (k === "vault") {
+    return { fill: i < 4 ? "#7B4EFF" : "none" };
+  }
+  if (k === "migrate") {
+    if (i === n - 1) return { fill: "#7B4EFF" };
+    if (i === n - 2) return { fill: "#A892FF" };
+    return { fill: "none" };
+  }
+  if (k === "sunset") {
+    return {
+      fill: i < n - 2 ? "none" : "#5B3CE2",
+      strokeDasharray: i < n - 2 ? "2 2" : void 0
+    };
+  }
+  if (k === "guard") {
+    return { fill: "none", strokeWidth: 0.8 };
+  }
+  return { fill: "none" };
+}
+var UTILITIES = /* @__PURE__ */ new Set([
+  "wallet",
+  "sign",
+  "key",
+  "shield",
+  "alert",
+  "check",
+  "copy",
+  "external",
+  "search",
+  "settings",
+  "chevron",
+  "menu"
+]);
+function UtilityGlyph({ name }) {
+  const sw = 1.5;
+  const common = {
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: sw,
+    strokeLinejoin: "miter",
+    strokeLinecap: "square"
+  };
+  switch (name) {
+    case "wallet":
+      return /* @__PURE__ */ jsxs(Fragment, { children: [
+        /* @__PURE__ */ jsx("rect", { x: "4", y: "7", width: "16", height: "12", ...common }),
+        /* @__PURE__ */ jsx("path", { d: "M4 10 H20", ...common }),
+        /* @__PURE__ */ jsx("rect", { x: "14", y: "12", width: "4", height: "3", ...common })
+      ] });
+    case "sign":
+      return /* @__PURE__ */ jsxs(Fragment, { children: [
+        /* @__PURE__ */ jsx("path", { d: "M5 17 L9 7 L15 17 Z", ...common }),
+        /* @__PURE__ */ jsx("path", { d: "M7.5 13 H12.5", ...common }),
+        /* @__PURE__ */ jsx("path", { d: "M17 7 L19 9 L12 16 L10 16 L10 14 Z", ...common })
+      ] });
+    case "key":
+      return /* @__PURE__ */ jsxs(Fragment, { children: [
+        /* @__PURE__ */ jsx("rect", { x: "4", y: "9", width: "8", height: "8", ...common }),
+        /* @__PURE__ */ jsx("path", { d: "M12 13 H20", ...common }),
+        /* @__PURE__ */ jsx("path", { d: "M17 13 V16", ...common }),
+        /* @__PURE__ */ jsx("path", { d: "M20 13 V15", ...common })
+      ] });
+    case "shield":
+      return /* @__PURE__ */ jsx("path", { d: "M12 3 L20 6 V12 C20 16 16 20 12 21 C8 20 4 16 4 12 V6 Z", ...common });
+    case "alert":
+      return /* @__PURE__ */ jsxs(Fragment, { children: [
+        /* @__PURE__ */ jsx("path", { d: "M12 4 L21 19 H3 Z", ...common }),
+        /* @__PURE__ */ jsx("path", { d: "M12 10 V14", ...common }),
+        /* @__PURE__ */ jsx("rect", { x: "11.25", y: "16", width: "1.5", height: "1.5", fill: "currentColor", stroke: "none" })
+      ] });
+    case "check":
+      return /* @__PURE__ */ jsx("path", { d: "M5 12 L10 17 L19 7", ...common });
+    case "copy":
+      return /* @__PURE__ */ jsxs(Fragment, { children: [
+        /* @__PURE__ */ jsx("rect", { x: "8", y: "8", width: "11", height: "11", ...common }),
+        /* @__PURE__ */ jsx("path", { d: "M5 16 V5 H16", ...common })
+      ] });
+    case "external":
+      return /* @__PURE__ */ jsxs(Fragment, { children: [
+        /* @__PURE__ */ jsx("path", { d: "M10 5 H5 V19 H19 V14", ...common }),
+        /* @__PURE__ */ jsx("path", { d: "M13 5 H19 V11", ...common }),
+        /* @__PURE__ */ jsx("path", { d: "M19 5 L11 13", ...common })
+      ] });
+    case "search":
+      return /* @__PURE__ */ jsxs(Fragment, { children: [
+        /* @__PURE__ */ jsx("rect", { x: "5", y: "5", width: "11", height: "11", ...common }),
+        /* @__PURE__ */ jsx("path", { d: "M15 15 L20 20", ...common })
+      ] });
+    case "settings":
+      return /* @__PURE__ */ jsxs(Fragment, { children: [
+        /* @__PURE__ */ jsx("rect", { x: "9", y: "9", width: "6", height: "6", ...common }),
+        /* @__PURE__ */ jsx("path", { d: "M12 3 V6 M12 18 V21 M3 12 H6 M18 12 H21 M5 5 L7.5 7.5 M16.5 16.5 L19 19 M19 5 L16.5 7.5 M7.5 16.5 L5 19", ...common })
+      ] });
+    case "chevron":
+      return /* @__PURE__ */ jsx("path", { d: "M9 6 L15 12 L9 18", ...common });
+    case "menu":
+      return /* @__PURE__ */ jsxs(Fragment, { children: [
+        /* @__PURE__ */ jsx("path", { d: "M4 7 H20", ...common }),
+        /* @__PURE__ */ jsx("path", { d: "M4 12 H20", ...common }),
+        /* @__PURE__ */ jsx("path", { d: "M4 17 H20", ...common })
+      ] });
+    default:
+      return /* @__PURE__ */ jsx("rect", { x: "6", y: "6", width: "12", height: "12", ...common });
+  }
+}
+function ProductGlyph({ name, size }) {
+  const geo = shellGeometry60();
+  const { polygons } = fittedChambers(geo, size, 1.5);
+  const n = polygons.length;
+  const kind = PRODUCT_ALIASES[name] ?? name;
+  const outer = fittedOuterWall(geo, size, 1.5);
+  const sw = size <= 16 ? 1.6 : 1.25;
+  return /* @__PURE__ */ jsxs(Fragment, { children: [
+    polygons.map((pts, i) => {
+      const style = productFill(kind, i, n);
+      return /* @__PURE__ */ jsx(
+        "polygon",
+        {
+          points: pts,
+          fill: style.fill,
+          stroke: style.fill === "none" ? "currentColor" : "var(--ia-bg, #110E1C)",
+          strokeWidth: style.strokeWidth ?? sw,
+          strokeLinejoin: "miter",
+          strokeDasharray: style.strokeDasharray
+        },
+        i
+      );
+    }),
+    kind === "guard" ? /* @__PURE__ */ jsx(
+      "polyline",
+      {
+        points: outer,
+        fill: "none",
+        stroke: "#7B4EFF",
+        strokeWidth: size <= 16 ? 2.4 : 2.2,
+        strokeLinejoin: "miter"
+      }
+    ) : null,
+    kind === "scan" ? /* @__PURE__ */ jsx("polyline", { points: outer, fill: "none", stroke: "currentColor", strokeWidth: sw, strokeLinejoin: "miter" }) : null
+  ] });
+}
+function FacetIcon({
+  name,
+  size = 20,
+  className,
+  title,
+  ...props
+}) {
+  const isUtil = UTILITIES.has(name);
+  const label = title ?? name;
+  return /* @__PURE__ */ jsxs(
+    "svg",
+    {
+      xmlns: "http://www.w3.org/2000/svg",
+      viewBox: isUtil ? "0 0 24 24" : `0 0 ${size} ${size}`,
+      width: size,
+      height: size,
+      role: "img",
+      "aria-label": label,
+      className: cn("ia-facet-icon", className),
+      ...props,
+      children: [
+        /* @__PURE__ */ jsx("title", { children: label }),
+        isUtil ? /* @__PURE__ */ jsx(UtilityGlyph, { name, size }) : /* @__PURE__ */ jsx(ProductGlyph, { name, size })
+      ]
+    }
+  );
+}
 function ChainBadge({
   chain = "monad",
   label,
@@ -1209,30 +1414,17 @@ function SideNav({
   const body = /* @__PURE__ */ jsxs(
     "aside",
     {
-      className: cn(
-        "ia-sidenav",
-        collapsed && "ia-sidenav--collapsed",
-        className
-      ),
+      className: cn("ia-sidenav", collapsed && "ia-sidenav--collapsed", className),
       "aria-label": "Product navigation",
       children: [
         /* @__PURE__ */ jsxs("div", { className: "ia-sidenav-brand", children: [
-          /* @__PURE__ */ jsxs(
-            "button",
-            {
-              type: "button",
-              className: "ia-sidenav-brand-btn",
-              onClick: () => nav("/"),
-              "aria-label": "Ianthina Hub",
-              children: [
-                /* @__PURE__ */ jsx(Logo, { size: collapsed ? 20 : 22, tone: "auto" }),
-                !collapsed ? /* @__PURE__ */ jsxs("span", { className: "ia-sidenav-wordmark", children: [
-                  /* @__PURE__ */ jsx("span", { className: "ia-sidenav-word-ianthina", children: "Ianthina" }),
-                  /* @__PURE__ */ jsx("span", { className: "ia-sidenav-word-labs", children: "Labs" })
-                ] }) : null
-              ]
-            }
-          ),
+          /* @__PURE__ */ jsxs("button", { type: "button", className: "ia-sidenav-brand-btn", onClick: () => nav("/"), "aria-label": "Ianthina Hub", children: [
+            /* @__PURE__ */ jsx(Shell, { size: collapsed ? 20 : 22 }),
+            !collapsed ? /* @__PURE__ */ jsxs("span", { className: "ia-sidenav-wordmark", children: [
+              /* @__PURE__ */ jsx("span", { className: "ia-sidenav-word-ianthina", children: "Ianthina" }),
+              /* @__PURE__ */ jsx("span", { className: "ia-sidenav-word-labs", children: "Labs" })
+            ] }) : null
+          ] }),
           /* @__PURE__ */ jsx(
             "button",
             {
@@ -1240,7 +1432,7 @@ function SideNav({
               className: "ia-sidenav-collapse",
               "aria-label": collapsed ? "Expand navigation" : "Collapse navigation",
               onClick: () => onCollapsedChange?.(!collapsed),
-              children: collapsed ? /* @__PURE__ */ jsx(ChevronRight, { size: 14, strokeWidth: 1.5, "aria-hidden": true }) : /* @__PURE__ */ jsx(ChevronLeft, { size: 14, strokeWidth: 1.5, "aria-hidden": true })
+              children: /* @__PURE__ */ jsx(FacetIcon, { name: "chevron", size: 14, className: collapsed ? void 0 : "ia-rotate-180" })
             }
           )
         ] }),
@@ -1264,12 +1456,15 @@ function SideNav({
               className: cn("ia-sidenav-link", isActive(current, item.href) && "ia-sidenav-link--active"),
               title: item.label,
               onClick: () => nav(item.href),
-              children: /* @__PURE__ */ jsx("span", { className: "ia-sidenav-link-label", children: collapsed ? item.label.slice(0, 1) : item.label })
+              children: !collapsed ? item.label : item.label.slice(0, 1)
             },
             item.id
           )),
-          /* @__PURE__ */ jsxs("div", { className: "ia-sidenav-wallet", children: [
-            !collapsed ? /* @__PURE__ */ jsx(ChainBadge, {}) : null,
+          /* @__PURE__ */ jsxs("div", { className: "ia-sidenav-env", children: [
+            !collapsed ? /* @__PURE__ */ jsxs(Fragment, { children: [
+              /* @__PURE__ */ jsx("span", { className: "ia-meta", children: "environment" }),
+              /* @__PURE__ */ jsx(ChainBadge, {})
+            ] }) : /* @__PURE__ */ jsx("span", { className: "ia-status-dot ia-status-dot--testnet", title: "testnet" }),
             walletSlot
           ] })
         ] })
@@ -1279,15 +1474,7 @@ function SideNav({
   return /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsx("div", { className: "ia-sidenav-desktop", children: body }),
     mobileOpen ? /* @__PURE__ */ jsxs("div", { className: "ia-sidenav-mobile", children: [
-      /* @__PURE__ */ jsx(
-        "button",
-        {
-          type: "button",
-          className: "ia-overlay",
-          "aria-label": "Close navigation",
-          onClick: () => onMobileOpenChange?.(false)
-        }
-      ),
+      /* @__PURE__ */ jsx("button", { type: "button", className: "ia-overlay", "aria-label": "Close navigation", onClick: () => onMobileOpenChange?.(false) }),
       /* @__PURE__ */ jsx("div", { className: "ia-sidenav-mobile-panel", children: body })
     ] }) : null
   ] });
@@ -1314,10 +1501,10 @@ function SideNavGroup({
           else onToggle();
         },
         children: [
-          /* @__PURE__ */ jsx("span", { className: "ia-sidenav-group-label", children: collapsed ? group.label.slice(0, 1) : group.label }),
+          /* @__PURE__ */ jsx(FacetIcon, { name: group.icon, size: 16, className: "ia-sidenav-icon" }),
           !collapsed ? /* @__PURE__ */ jsxs(Fragment, { children: [
-            /* @__PURE__ */ jsx(Badge, { tone: "neutral", children: group.status }),
-            /* @__PURE__ */ jsx("span", { className: "ia-sidenav-chevron", "aria-hidden": true, children: open ? /* @__PURE__ */ jsx(Minus, { size: 12, strokeWidth: 1.5 }) : /* @__PURE__ */ jsx(Plus, { size: 12, strokeWidth: 1.5 }) })
+            /* @__PURE__ */ jsx("span", { className: "ia-sidenav-group-label", children: group.label }),
+            /* @__PURE__ */ jsx("span", { className: "ia-sidenav-count ia-mono", children: group.items.length })
           ] }) : null
         ]
       }
@@ -1326,10 +1513,7 @@ function SideNavGroup({
       "button",
       {
         type: "button",
-        className: cn(
-          "ia-sidenav-sub-link",
-          isActive(current, item.href) && "ia-sidenav-sub-link--active"
-        ),
+        className: cn("ia-sidenav-sub-link", isActive(current, item.href) && "ia-sidenav-sub-link--active"),
         onClick: () => onNavigate(item.href),
         children: item.label
       }
@@ -1439,7 +1623,8 @@ function HubShell({
   walletSlot,
   children,
   className,
-  breadcrumb
+  breadcrumb,
+  statusLine
 }) {
   const [collapsed, setCollapsed] = React19.useState(false);
   const [mobileOpen, setMobileOpen] = React19.useState(false);
@@ -1479,13 +1664,14 @@ function HubShell({
               className: "ia-topbar-menu",
               "aria-label": "Open navigation",
               onClick: () => setMobileOpen(true),
-              children: /* @__PURE__ */ jsx(Menu$1, { size: 16, strokeWidth: 1.5, "aria-hidden": true })
+              children: /* @__PURE__ */ jsx(FacetIcon, { name: "menu", size: 16 })
             }
           ),
           crumbs,
           /* @__PURE__ */ jsx("div", { className: "ia-topbar-spacer" }),
+          statusLine,
           /* @__PURE__ */ jsxs(Button, { variant: "secondary", size: "sm", onClick: () => setCmdOpen(true), "aria-keyshortcuts": "Meta+K", children: [
-            /* @__PURE__ */ jsx(Search, { size: 14, strokeWidth: 1.5, "aria-hidden": true }),
+            /* @__PURE__ */ jsx(FacetIcon, { name: "search", size: 14 }),
             /* @__PURE__ */ jsx("span", { className: "ia-meta", children: "search" }),
             /* @__PURE__ */ jsx("span", { className: "ia-mono", children: "\u2318K" })
           ] }),
@@ -1497,12 +1683,12 @@ function HubShell({
               size: "sm",
               "aria-label": "Toggle theme",
               onClick: () => onThemeChange(theme === "dark" ? "light" : "dark"),
-              children: theme === "dark" ? /* @__PURE__ */ jsx(Sun, { size: 16, strokeWidth: 1.5, "aria-hidden": true }) : /* @__PURE__ */ jsx(Moon, { size: 16, strokeWidth: 1.5, "aria-hidden": true })
+              children: theme === "dark" ? "LT" : "DK"
             }
           ) : null,
-          /* @__PURE__ */ jsx("div", { className: "ia-topbar-wallet", children: walletSlot })
+          walletSlot ? /* @__PURE__ */ jsx("div", { className: "ia-topbar-wallet", children: walletSlot }) : null
         ] }),
-        /* @__PURE__ */ jsx("main", { className: "ia-hub-content", children })
+        /* @__PURE__ */ jsx("main", { className: "ia-hub-content ia-hub-content--grid", children })
       ] })
     ] }),
     /* @__PURE__ */ jsx(CommandPalette, { open: cmdOpen, onOpenChange: setCmdOpen, onNavigate })
@@ -1520,37 +1706,135 @@ function MarketingSection({
     /* @__PURE__ */ jsx("div", { className: "ia-marketing-section-body", children })
   ] });
 }
-function ProductCard({
-  product,
-  onNavigate,
-  className
-}) {
-  return /* @__PURE__ */ jsxs(
-    "button",
-    {
-      type: "button",
-      className: cn("ia-product-card", className),
-      onClick: () => onNavigate?.(product.path),
-      children: [
-        /* @__PURE__ */ jsxs("div", { className: "ia-product-card-top", children: [
-          /* @__PURE__ */ jsx("span", { className: "ia-product-card-name", children: product.name }),
-          /* @__PURE__ */ jsx(Badge, { tone: product.status === "live" ? "success" : "neutral", children: product.status })
-        ] }),
-        /* @__PURE__ */ jsx("p", { className: "ia-product-card-desc", children: product.description }),
-        /* @__PURE__ */ jsx("span", { className: "ia-mono ia-product-card-path", children: product.path })
-      ]
-    }
-  );
+function ConstructionSpiral({ className }) {
+  const W = 480, H = 300;
+  const geo = shellGeometry40();
+  const all = [...geo.points, [0, 0]];
+  const m = fitPoints(all, W - 160, H, 24);
+  const o = m.map([0, 0]);
+  const spiral = [];
+  for (let i = 0; i <= 200; i++) {
+    const th = i / 200 * (520 * Math.PI) / 180;
+    const r = Math.exp(SPIRAL_B * th);
+    const p = m.map([r * Math.cos(th), -r * Math.sin(th)]);
+    spiral.push(`${p[0].toFixed(1)},${p[1].toFixed(1)}`);
+  }
+  return /* @__PURE__ */ jsxs("svg", { className: cn("ia-construction", className), viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Faceted shell construction from golden logarithmic spiral", children: [
+    /* @__PURE__ */ jsx("title", { children: "Shell construction" }),
+    /* @__PURE__ */ jsxs("g", { stroke: "currentColor", strokeOpacity: "0.1", strokeWidth: "0.5", children: [
+      Array.from({ length: 12 }, (_, i) => /* @__PURE__ */ jsx("line", { x1: 16 + i * 24, y1: 12, x2: 16 + i * 24, y2: H - 12 }, `v${i}`)),
+      Array.from({ length: 10 }, (_, i) => /* @__PURE__ */ jsx("line", { x1: 16, y1: 12 + i * 28, x2: W - 150, y2: 12 + i * 28 }, `h${i}`))
+    ] }),
+    geo.points.map((p, i) => {
+      const q = m.map(p);
+      return /* @__PURE__ */ jsx("line", { x1: o[0], y1: o[1], x2: q[0], y2: q[1], stroke: "currentColor", strokeOpacity: "0.25", strokeWidth: "0.6", strokeDasharray: "3 3" }, i);
+    }),
+    /* @__PURE__ */ jsx("polyline", { points: spiral.join(" "), fill: "none", stroke: "currentColor", strokeOpacity: "0.35", strokeWidth: "0.8", strokeDasharray: "1 3" }),
+    geo.chambers.map((c, i) => /* @__PURE__ */ jsx("polygon", { points: pointsToPolygon(c.map(m.map)), fill: "none", stroke: "#7B4EFF", strokeWidth: "1.3", strokeLinejoin: "miter" }, i)),
+    /* @__PURE__ */ jsx("circle", { cx: o[0], cy: o[1], r: 3, fill: "#7B4EFF" }),
+    /* @__PURE__ */ jsxs("g", { fontFamily: "var(--ia-font-schematic-mono)", fontSize: "10", fill: "currentColor", opacity: "0.65", children: [
+      /* @__PURE__ */ jsx("text", { x: W - 148, y: 36, children: "CONSTRUCTION" }),
+      /* @__PURE__ */ jsx("text", { x: W - 148, y: 54, children: "r(\u03B8)=e^(b\u03B8)" }),
+      /* @__PURE__ */ jsx("text", { x: W - 148, y: 72, children: "b=ln\u03C6/(\u03C0/2)" }),
+      /* @__PURE__ */ jsxs("text", { x: W - 148, y: 90, children: [
+        "\u2248",
+        SPIRAL_B.toFixed(4)
+      ] }),
+      /* @__PURE__ */ jsx("text", { x: W - 148, y: 114, children: "step \u03B8=40\xB0" }),
+      /* @__PURE__ */ jsxs("text", { x: W - 148, y: 132, children: [
+        "\u03C6\u2248",
+        PHI.toFixed(4)
+      ] }),
+      /* @__PURE__ */ jsxs("text", { x: W - 148, y: 156, children: [
+        "chambers ",
+        geo.chambers.length
+      ] }),
+      /* @__PURE__ */ jsx("text", { x: W - 148, y: 174, children: "septa k\u2192k\u22129" })
+    ] })
+  ] });
 }
-function ProductGrid({
-  onNavigate,
-  items = products.filter((p) => p.id !== "hub")
-}) {
+function ReadoutStrip({ className }) {
+  const cells = [
+    { k: "chain", v: String(hubFacts.chainId) },
+    { k: "network", v: hubFacts.chainName },
+    { k: "scheme", v: hubFacts.mldsa },
+    { k: "standard", v: hubFacts.fips },
+    { k: "pk", v: `${hubFacts.mldsaPkBytes} B` },
+    { k: "sig", v: `${hubFacts.mldsaSigBytes} B` },
+    { k: "hybrid", v: hubFacts.hybrid },
+    { k: "products", v: String(products.length) }
+  ];
+  return /* @__PURE__ */ jsx("div", { className: cn("ia-readout", className), role: "group", "aria-label": "Protocol readout", children: cells.map((c) => /* @__PURE__ */ jsxs("div", { className: "ia-readout-cell", children: [
+    /* @__PURE__ */ jsx("div", { className: "ia-meta", children: c.k }),
+    /* @__PURE__ */ jsx("div", { className: "ia-readout-value ia-mono", children: c.v })
+  ] }, c.k)) });
+}
+function ProductCard({ product, onNavigate, className }) {
+  return /* @__PURE__ */ jsxs("button", { type: "button", className: cn("ia-product-card", className), onClick: () => onNavigate?.(product.path), children: [
+    /* @__PURE__ */ jsxs("div", { className: "ia-product-card-top", children: [
+      /* @__PURE__ */ jsx("span", { className: "ia-product-card-name", children: product.name }),
+      /* @__PURE__ */ jsx("span", { className: "ia-mono", style: { fontSize: 11 }, children: product.status })
+    ] }),
+    /* @__PURE__ */ jsx("p", { className: "ia-product-card-desc", children: product.description }),
+    /* @__PURE__ */ jsx("span", { className: "ia-mono ia-product-card-path", children: product.path })
+  ] });
+}
+function ProductGrid({ onNavigate, items = products }) {
   return /* @__PURE__ */ jsx("div", { className: "ia-product-grid", children: items.map((p) => /* @__PURE__ */ jsx(ProductCard, { product: p, onNavigate }, p.id)) });
 }
-function Footer({
-  className
-}) {
+function ProductsTable({ onNavigate, items = products }) {
+  return /* @__PURE__ */ jsx("div", { className: "ia-table-wrap ia-products-table", children: /* @__PURE__ */ jsxs("table", { className: "ia-table", children: [
+    /* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsxs("tr", { children: [
+      /* @__PURE__ */ jsx("th", { children: "Product" }),
+      /* @__PURE__ */ jsx("th", { children: "What it does" }),
+      /* @__PURE__ */ jsx("th", { children: "Path" }),
+      /* @__PURE__ */ jsx("th", { children: "Status" }),
+      /* @__PURE__ */ jsx("th", { children: "Key primitive" })
+    ] }) }),
+    /* @__PURE__ */ jsx("tbody", { children: items.map((p) => /* @__PURE__ */ jsxs(
+      "tr",
+      {
+        className: "ia-table-row--clickable",
+        onClick: () => onNavigate?.(p.path),
+        tabIndex: 0,
+        onKeyDown: (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onNavigate?.(p.path);
+          }
+        },
+        children: [
+          /* @__PURE__ */ jsx("td", { className: "ia-products-table-name", children: p.name }),
+          /* @__PURE__ */ jsx("td", { children: p.description }),
+          /* @__PURE__ */ jsx("td", { className: "ia-mono", children: p.path }),
+          /* @__PURE__ */ jsxs("td", { children: [
+            /* @__PURE__ */ jsx("span", { className: p.status === "live" ? "ia-status-dot ia-status-dot--live" : p.status === "soon" ? "ia-status-dot ia-status-dot--soon" : "ia-status-dot ia-status-dot--testnet", "aria-hidden": true }),
+            " ",
+            /* @__PURE__ */ jsx("span", { className: "ia-mono", children: p.status })
+          ] }),
+          /* @__PURE__ */ jsx("td", { className: "ia-mono", children: p.primitive })
+        ]
+      },
+      p.id
+    )) })
+  ] }) });
+}
+var HOW = [
+  { n: "01", title: "Inventory", body: "Scan maps accounts by signature scheme (ECDSA, hybrid, ML-DSA)." },
+  { n: "02", title: "Migrate", body: "Migrate wraps secp256k1 with ML-DSA-44 (FIPS 204) into a hybrid account." },
+  { n: "03", title: "Operate", body: "Vault and Guard sign under hybrid attestation on Monad." },
+  { n: "04", title: "Recover", body: "Sunset opens a timed recovery window if primary keys are lost." }
+];
+function HowItWorks({ className }) {
+  return /* @__PURE__ */ jsx("ol", { className: cn("ia-how", className), children: HOW.map((step) => /* @__PURE__ */ jsxs("li", { className: "ia-how-step", children: [
+    /* @__PURE__ */ jsx("span", { className: "ia-how-n ia-mono", children: step.n }),
+    /* @__PURE__ */ jsxs("div", { children: [
+      /* @__PURE__ */ jsx("div", { className: "ia-how-title", children: step.title }),
+      /* @__PURE__ */ jsx("p", { className: "ia-how-text", children: step.body })
+    ] })
+  ] }, step.n)) });
+}
+function Footer({ className }) {
   return /* @__PURE__ */ jsxs("footer", { className: cn("ia-footer", className), children: [
     /* @__PURE__ */ jsxs("span", { className: "ia-mono", children: [
       "\xA9 ",
@@ -1559,9 +1843,162 @@ function Footer({
     ] }),
     /* @__PURE__ */ jsxs("div", { className: "ia-footer-links", children: [
       /* @__PURE__ */ jsx("a", { href: "https://docs.ianthina.xyz", children: "Docs" }),
-      /* @__PURE__ */ jsx("a", { href: "https://github.com/ianthina-labs", children: "GitHub" })
+      /* @__PURE__ */ jsx("a", { href: "https://github.com/ianthina-labs", children: "GitHub" }),
+      /* @__PURE__ */ jsx("span", { className: "ia-meta", children: "Apache-2.0" })
     ] })
   ] });
+}
+function clamp01(n) {
+  return Math.max(0, Math.min(1, n));
+}
+function ChamberMeter({
+  value,
+  score,
+  size = 64,
+  variant = "spiral",
+  label,
+  chambers,
+  className,
+  ...props
+}) {
+  const geo = shellGeometry40();
+  const total = chambers ?? geo.chambers.length;
+  const ratio = clamp01(
+    value != null ? value : score != null ? score / 100 : 0
+  );
+  const filled = Math.round(ratio * total);
+  if (variant === "linear") {
+    return /* @__PURE__ */ jsx(
+      "div",
+      {
+        className: cn("ia-chamber-meter ia-chamber-meter--linear", className),
+        role: "meter",
+        "aria-valuemin": 0,
+        "aria-valuemax": 100,
+        "aria-valuenow": Math.round(ratio * 100),
+        "aria-label": label ?? "Protection",
+        ...props,
+        children: /* @__PURE__ */ jsx("div", { className: "ia-chamber-meter-linear-track", "aria-hidden": true, children: Array.from({ length: total }, (_, i) => /* @__PURE__ */ jsx(
+          "span",
+          {
+            className: cn(
+              "ia-chamber-meter-linear-seg",
+              i < filled && "ia-chamber-meter-linear-seg--on"
+            ),
+            style: i < filled ? { background: CHAMBER_SHADES[Math.min(i, CHAMBER_SHADES.length - 1)] } : void 0
+          },
+          i
+        )) })
+      }
+    );
+  }
+  const { polygons } = fittedChambers(geo, size, 3);
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      className: cn("ia-chamber-meter", className),
+      role: "meter",
+      "aria-valuemin": 0,
+      "aria-valuemax": 100,
+      "aria-valuenow": Math.round(ratio * 100),
+      "aria-label": label ?? "Protection",
+      ...props,
+      children: /* @__PURE__ */ jsx(
+        "svg",
+        {
+          viewBox: `0 0 ${size} ${size}`,
+          width: size,
+          height: size,
+          "aria-hidden": true,
+          children: polygons.map((pts, i) => /* @__PURE__ */ jsx(
+            "polygon",
+            {
+              points: pts,
+              fill: i < filled ? CHAMBER_SHADES[Math.min(i, CHAMBER_SHADES.length - 1)] : "none",
+              stroke: i < filled ? "var(--ia-bg)" : "var(--ia-border-strong)",
+              strokeWidth: 1,
+              strokeLinejoin: "miter"
+            },
+            i
+          ))
+        }
+      )
+    }
+  );
+}
+function ChamberLoader({
+  size = 48,
+  label = "Loading",
+  className,
+  ...props
+}) {
+  const [filled, setFilled] = React19.useState(0);
+  const [reduced, setReduced] = React19.useState(false);
+  const total = 11;
+  React19.useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  React19.useEffect(() => {
+    if (reduced) {
+      setFilled(Math.floor(total / 2));
+      return;
+    }
+    const id = window.setInterval(() => {
+      setFilled((s) => (s + 1) % (total + 1));
+    }, 140);
+    return () => window.clearInterval(id);
+  }, [reduced, total]);
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      className: cn("ia-chamber-loader", className),
+      role: "status",
+      "aria-live": "polite",
+      "aria-label": label,
+      ...props,
+      children: [
+        /* @__PURE__ */ jsx(ChamberMeter, { value: filled / total, size }),
+        /* @__PURE__ */ jsx("span", { className: "ia-sr-only", children: label })
+      ]
+    }
+  );
+}
+function StatNumeral({
+  variant = "instrument",
+  size = "lg",
+  className,
+  children,
+  ...props
+}) {
+  return /* @__PURE__ */ jsx(
+    "span",
+    {
+      className: cn(
+        "ia-stat-numeral",
+        `ia-stat-numeral--${variant}`,
+        `ia-stat-numeral--${size}`,
+        className
+      ),
+      ...props,
+      children
+    }
+  );
+}
+function Sparkline({ values, width = 96, height = 24, className, ...props }) {
+  if (!values.length) return null;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || 1;
+  const pts = values.map((v, i) => {
+    const x = i / Math.max(values.length - 1, 1) * (width - 2) + 1;
+    const y = height - 2 - (v - min) / span * (height - 4);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+  return /* @__PURE__ */ jsx("svg", { width, height, viewBox: `0 0 ${width} ${height}`, className: cn("ia-sparkline", className), "aria-hidden": true, ...props, children: /* @__PURE__ */ jsx("polyline", { fill: "none", stroke: "var(--ia-accent)", strokeWidth: "1.25", strokeLinejoin: "miter", strokeLinecap: "square", points: pts }) });
 }
 function shorten(address, chars = 4) {
   if (address.length <= chars * 2 + 2) return address;
@@ -1760,38 +2197,20 @@ function band(score) {
   if (score < 75) return "high";
   return "critical";
 }
-function RiskMeter({
-  score,
-  label = "Quantum exposure",
-  showValue = true,
-  className,
-  ...props
-}) {
+function RiskMeter({ score, label = "Protection", showValue = true, className, ...props }) {
   const clamped = Math.max(0, Math.min(100, score));
   const level = band(clamped);
-  return /* @__PURE__ */ jsxs(
-    "div",
-    {
-      className: cn("ia-risk", `ia-risk--${level}`, className),
-      role: "meter",
-      "aria-valuemin": 0,
-      "aria-valuemax": 100,
-      "aria-valuenow": clamped,
-      "aria-label": label,
-      ...props,
-      children: [
-        /* @__PURE__ */ jsxs("div", { className: "ia-risk-meta", children: [
-          /* @__PURE__ */ jsx("span", { children: label }),
-          showValue ? /* @__PURE__ */ jsxs("strong", { children: [
-            Math.round(clamped),
-            " \xB7 ",
-            level
-          ] }) : null
-        ] }),
-        /* @__PURE__ */ jsx("div", { className: "ia-risk-track", children: /* @__PURE__ */ jsx("div", { className: "ia-risk-fill", style: { width: `${clamped}%` } }) })
-      ]
-    }
-  );
+  return /* @__PURE__ */ jsxs("div", { className: cn("ia-risk", `ia-risk--${level}`, className), ...props, children: [
+    /* @__PURE__ */ jsx(ChamberMeter, { score: clamped, size: 40, label }),
+    /* @__PURE__ */ jsxs("div", { className: "ia-risk-meta", children: [
+      /* @__PURE__ */ jsx("span", { children: label }),
+      showValue ? /* @__PURE__ */ jsxs("strong", { children: [
+        Math.round(clamped),
+        " \xB7 ",
+        level
+      ] }) : null
+    ] })
+  ] });
 }
 function AmountInput({
   tokenSymbol = "MON",
@@ -1820,6 +2239,6 @@ function AmountInput({
   ] });
 }
 
-export { AddressPill, Alert, AmountInput, AppPanel, Badge, Button, ChainBadge, Checkbox, CommandPalette, ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, Countdown, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, EmptyState, ErrorState, Footer, HubShell, Inspector, InspectorRow, InspectorSection, Logo, MarketingSection, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuShortcut, MenuTrigger, NotificationBanner, Panel, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductCard, ProductGrid, Progress, RiskMeter, SegmentedControl, Select, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, SideNav, Sidebar, SignatureBadge, Skeleton, SkeletonRows, Slider, SourceList, Spinner, Stepper, Table, Tabs, TabsContent, TabsList, TabsTrigger, TextField, ThemeProvider, Toast, ToastProvider, ToastViewport, Toggle, Toolbar, ToolbarGroup, ToolbarSpacer, Tooltip, TrafficLights, TxStatus, WalletButton, WalletButtonUI, Window, buttonVariants, cn, findNavByPath, footerNav, navigation, products };
+export { AddressPill, Alert, AmountInput, AppPanel, Badge, Button, ChainBadge, ChamberLoader, ChamberMeter, Checkbox, CommandPalette, ConstructionSpiral, ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, Countdown, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, EmptyState, ErrorState, FacetIcon, Footer, HowItWorks, HubShell, Inspector, InspectorRow, InspectorSection, Logo, MarketingSection, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuShortcut, MenuTrigger, NotificationBanner, Panel, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductCard, ProductGrid, ProductsTable, Progress, ReadoutStrip, RiskMeter, SegmentedControl, Select, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Shell, SideNav, Sidebar, SignatureBadge, Skeleton, SkeletonRows, Slider, SourceList, Sparkline, Spinner, StatNumeral, Stepper, Table, Tabs, TabsContent, TabsList, TabsTrigger, TextField, ThemeProvider, Toast, ToastProvider, ToastViewport, Toggle, Toolbar, ToolbarGroup, ToolbarSpacer, Tooltip, TrafficLights, TxStatus, WalletButton, WalletButtonUI, Window, buttonVariants, cn, findNavByPath, footerNav, hubFacts, navigation, products };
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map

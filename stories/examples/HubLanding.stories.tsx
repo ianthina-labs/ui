@@ -1,48 +1,51 @@
 import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import {
-  HubShell,
-  MarketingSection,
-  ProductGrid,
-  Footer,
-  Logo,
-  WalletButtonUI,
+  HubShell, ConstructionSpiral, ReadoutStrip, ProductsTable, HowItWorks, Footer,
+  StatNumeral, WalletButtonUI, Shell,
 } from "../../src";
 
-const meta: Meta = {
-  title: "Examples/Hub landing",
-  parameters: { layout: "fullscreen" },
-};
+const meta: Meta = { title: "Examples/Hub landing", parameters: { layout: "fullscreen" } };
 export default meta;
 
 function Landing({ theme }: { theme: "light" | "dark" }) {
   const [path, setPath] = React.useState("/");
   return (
-    <HubShell
-      current={path}
-      theme={theme}
-      onNavigate={setPath}
-      walletSlot={<WalletButtonUI />}
-    >
-      <div style={{ borderBottom: "1px solid var(--ia-separator)", padding: "1.5rem 0.85rem" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 12 }}>
-          <Logo size={28} />
-          <div>
+    <HubShell current={path} theme={theme} onNavigate={setPath} walletSlot={<WalletButtonUI />}>
+      <div className="ia-landing">
+        <div className="ia-landing-hero">
+          <div className="ia-landing-copy">
             <div className="ia-meta">ianthina labs</div>
-            <h1 className="ia-display" style={{ margin: 0, fontSize: "var(--ia-text-32)" }}>
-              Quantum-safe accounts for Monad
-            </h1>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <Shell size={36} />
+              <h1>Quantum-safe accounts for Monad</h1>
+            </div>
+            <p>
+              Precision tooling for hybrid signatures (ECDSA + ML-DSA-44). Exposure is measured;
+              migration is attested; recovery is timed.
+            </p>
+            <div>
+              <div className="ia-meta">example · exposed ECDSA EOAs (sample)</div>
+              <StatNumeral variant="editorial" size="hero">128</StatNumeral>
+            </div>
+          </div>
+          <div className="ia-landing-art">
+            <ConstructionSpiral />
           </div>
         </div>
-        <p style={{ margin: 0, maxWidth: 480, color: "var(--ia-fg-secondary)" }}>
-          One hub for accounts, exposure, migration, treasury, and agent guardrails. Δ risk is
-          measured; recovery is timed; signatures are hybrid (ECDSA + ML-DSA).
-        </p>
+        <ReadoutStrip />
+        <div className="ia-landing-section">
+          <div className="ia-meta">directory</div>
+          <h2>Products</h2>
+          <ProductsTable onNavigate={setPath} />
+        </div>
+        <div className="ia-landing-section">
+          <div className="ia-meta">schematic</div>
+          <h2>How it works</h2>
+          <HowItWorks />
+        </div>
+        <Footer />
       </div>
-      <MarketingSection title="Products" meta="directory">
-        <ProductGrid onNavigate={setPath} />
-      </MarketingSection>
-      <Footer />
     </HubShell>
   );
 }

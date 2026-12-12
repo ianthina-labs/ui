@@ -23,6 +23,7 @@ export {
   products,
   navigation,
   footerNav,
+  hubFacts,
   findNavByPath,
 } from "./navigation/products";
 export type {
@@ -160,8 +161,46 @@ export {
   MarketingSection,
   ProductCard,
   ProductGrid,
+  ProductsTable,
+  ConstructionSpiral,
+  ReadoutStrip,
+  HowItWorks,
   Footer,
 } from "./components/Marketing";
+
+export { Shell } from "./components/Shell";
+export type { ShellProps, ShellVariant } from "./components/Shell";
+
+export { ChamberMeter } from "./components/ChamberMeter";
+export type { ChamberMeterProps } from "./components/ChamberMeter";
+
+export { ChamberLoader } from "./components/ChamberLoader";
+export type { ChamberLoaderProps } from "./components/ChamberLoader";
+
+export { FacetIcon } from "./icons";
+export type { FacetIconProps, FacetName, FacetProduct, FacetUtility } from "./icons";
+
+export { StatNumeral } from "./components/StatNumeral";
+export type { StatNumeralProps, StatNumeralVariant } from "./components/StatNumeral";
+
+export { Sparkline } from "./components/Sparkline";
+export type { SparklineProps } from "./components/Sparkline";
+
+export {
+  shellGeometry,
+  shellGeometry40,
+  shellGeometry60,
+  fittedChambers,
+  fittedOuterWall,
+  fitPoints,
+  pointsToPath,
+  pointsToPolygon,
+  PHI,
+  SPIRAL_B,
+  CHAMBER_SHADES,
+  SHELL_DEVIATION_NOTES,
+} from "./geometry";
+export type { Point, Chamber, ShellGeometry, FitTransform } from "./geometry";
 
 export { AddressPill } from "./components/AddressPill";
 export type { AddressPillProps } from "./components/AddressPill";

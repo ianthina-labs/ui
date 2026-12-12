@@ -1,7 +1,7 @@
 {
   "name": "@ianthina/ui",
-  "version": "0.2.0",
-  "description": "Ianthina Labs design system — geometric quant React components, tokens, and RainbowKit theme for quantum-safe Monad apps.",
+  "version": "0.3.0",
+  "description": "Ianthina Labs design system \u2014 hybrid Instrument UI + Schematic brand graphics for quantum-safe Monad apps.",
   "license": "Apache-2.0",
   "author": "Ianthina Labs",
   "repository": {
@@ -41,7 +41,11 @@
       "types": "./dist/theme/rainbowkit.d.ts",
       "import": "./dist/theme/rainbowkit.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./geometry": {
+      "types": "./dist/geometry/shell.d.ts",
+      "import": "./dist/geometry/shell.js"
+    }
   },
   "scripts": {
     "build": "pnpm run build:force",
@@ -134,7 +138,8 @@
     "ianthina",
     "design-system",
     "react",
-    "quant",
+    "instrument",
+    "schematic",
     "monad",
     "web3",
     "rainbowkit"

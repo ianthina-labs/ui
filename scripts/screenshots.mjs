@@ -1,41 +1,20 @@
-/**
- * Capture Storybook example screenshots into docs/screenshots/.
- * Prefers an existing storybook-static/; builds it when missing.
- */
 import { spawnSync } from "node:child_process";
-import { mkdirSync, existsSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { mkdirSync, existsSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "node:http";
-import { readFileSync, statSync } from "node:fs";
-import { extname } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const outDir = join(root, "docs/screenshots");
+const outDir = join(root, "docs/screenshots/v0.3");
 const staticDir = join(root, "storybook-static");
-
 mkdirSync(outDir, { recursive: true });
 
 if (!existsSync(join(staticDir, "index.html"))) {
-  console.log("Building Storybook…");
-  const build = spawnSync("pnpm", ["build-storybook"], {
-    cwd: root,
-    stdio: "inherit",
-    shell: process.platform === "win32",
-  });
+  const build = spawnSync("pnpm", ["build-storybook"], { cwd: root, stdio: "inherit", shell: process.platform === "win32" });
   if (build.status !== 0) process.exit(build.status ?? 1);
 }
 
-const mime = {
-  ".html": "text/html",
-  ".js": "text/javascript",
-  ".css": "text/css",
-  ".json": "application/json",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".woff2": "font/woff2",
-  ".map": "application/json",
-};
+const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".map": "application/json" };
 
 function serveStatic(dir, port) {
   return new Promise((resolve) => {
@@ -60,14 +39,13 @@ function serveStatic(dir, port) {
 const stories = [
   { id: "examples-hub-landing--dark", file: "hub-landing-dark.png" },
   { id: "examples-hub-landing--light", file: "hub-landing-light.png" },
-  { id: "examples-vault-queue--dark", file: "vault-queue-dark.png" },
-  { id: "examples-vault-queue--light", file: "vault-queue-light.png" },
   { id: "examples-scan-dashboard--dark", file: "scan-dashboard-dark.png" },
   { id: "examples-scan-dashboard--light", file: "scan-dashboard-light.png" },
+  { id: "examples-vault-queue--dark", file: "vault-queue-dark.png" },
+  { id: "examples-vault-queue--light", file: "vault-queue-light.png" },
   { id: "examples-migrate-wizard--dark", file: "migrate-wizard-dark.png" },
-  { id: "examples-migrate-wizard--light", file: "migrate-wizard-light.png" },
   { id: "examples-guard-approvals--dark", file: "guard-approvals-dark.png" },
-  { id: "examples-guard-approvals--light", file: "guard-approvals-light.png" },
+  { id: "playground-hybrid-system--kit", file: "hybrid-system-kit.png" },
 ];
 
 const { chromium } = await import("playwright");
@@ -77,9 +55,9 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 
 for (const s of stories) {
+  const theme = s.id.includes("light") ? "light" : "dark";
   const url = `http://127.0.0.1:${port}/iframe.html?id=${s.id}&viewMode=story`;
-  console.log("shot", s.file, url);
-  const theme = s.id.endsWith("--light") ? "light" : "dark";
+  console.log("shot", s.file);
   await page.emulateMedia({ colorScheme: theme });
   await page.goto(url, { waitUntil: "networkidle" });
   await page.evaluate((t) => {

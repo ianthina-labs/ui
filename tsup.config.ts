@@ -5,6 +5,7 @@ export default defineConfig({
     index: "src/index.ts",
     tailwind: "src/tailwind.ts",
     "theme/rainbowkit": "src/theme/rainbowkit.ts",
+    "geometry/shell": "src/geometry/shell.ts",
   },
   format: ["esm"],
   dts: true,

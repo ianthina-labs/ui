@@ -12,6 +12,7 @@ import * as ContextMenuPrimitive from '@radix-ui/react-context-menu';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import * as ToastPrimitive from '@radix-ui/react-toast';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
+export { CHAMBER_SHADES, Chamber, FitTransform, PHI, Point, SHELL_DEVIATION_NOTES, SPIRAL_B, ShellGeometry, fitPoints, fittedChambers, fittedOuterWall, pointsToPath, pointsToPolygon, shellGeometry, shellGeometry40, shellGeometry60 } from './geometry/shell.js';
 export { IanthinaRainbowKitTheme, ianthinaRainbowKitTheme, ianthinaRainbowKitThemeDark } from './theme/rainbowkit.js';
 export { default as ianthinaTailwindPreset, ianthinaTailwindTheme } from './tailwind.js';
 
@@ -60,24 +61,26 @@ declare const darkTheme: {
 };
 declare const typography: {
     readonly fontDisplay: "\"Outfit\", \"Inter\", system-ui, sans-serif";
-    readonly fontUi: "\"Inter\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif";
-    readonly fontMono: "\"JetBrains Mono\", \"Geist Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, monospace";
+    readonly fontUi: "\"Inter\", system-ui, sans-serif";
+    readonly fontMono: "\"Geist Mono\", \"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, monospace";
+    readonly fontSchematic: "\"IBM Plex Sans\", \"Inter\", system-ui, sans-serif";
+    readonly fontSchematicMono: "\"IBM Plex Mono\", ui-monospace, monospace";
+    readonly fontEditorial: "\"Host Grotesk\", \"Space Grotesk\", system-ui, sans-serif";
     readonly scale: {
-        readonly 11: "0.6875rem";
         readonly 12: "0.75rem";
         readonly 13: "0.8125rem";
-        readonly 15: "0.9375rem";
-        readonly 17: "1.0625rem";
+        readonly 14: "0.875rem";
+        readonly 16: "1rem";
         readonly 20: "1.25rem";
-        readonly 24: "1.5rem";
-        readonly 32: "2rem";
-        readonly 44: "2.75rem";
+        readonly 28: "1.75rem";
+        readonly 40: "2.5rem";
+        readonly 56: "3.5rem";
     };
 };
 declare const radius: {
     readonly none: "0px";
     readonly control: "2px";
-    readonly panel: "2px";
+    readonly panel: "0px";
     readonly pill: "999px";
 };
 declare const spacing: {
@@ -98,11 +101,12 @@ declare const blur: {
     readonly none: "0px";
 };
 declare const motion: {
-    readonly easeOut: "cubic-bezier(0.16, 1, 0.3, 1)";
+    readonly easeOut: "cubic-bezier(0.2, 0, 0, 1)";
     readonly linear: "linear";
     readonly duration: "120ms";
-    readonly durationFast: "100ms";
-    readonly durationSlow: "150ms";
+    readonly durationFast: "120ms";
+    readonly durationSlow: "240ms";
+    readonly durationMd: "160ms";
 };
 declare const zIndex: {
     readonly base: 0;
@@ -193,24 +197,26 @@ declare const tokens: {
     };
     readonly typography: {
         readonly fontDisplay: "\"Outfit\", \"Inter\", system-ui, sans-serif";
-        readonly fontUi: "\"Inter\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif";
-        readonly fontMono: "\"JetBrains Mono\", \"Geist Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, monospace";
+        readonly fontUi: "\"Inter\", system-ui, sans-serif";
+        readonly fontMono: "\"Geist Mono\", \"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, monospace";
+        readonly fontSchematic: "\"IBM Plex Sans\", \"Inter\", system-ui, sans-serif";
+        readonly fontSchematicMono: "\"IBM Plex Mono\", ui-monospace, monospace";
+        readonly fontEditorial: "\"Host Grotesk\", \"Space Grotesk\", system-ui, sans-serif";
         readonly scale: {
-            readonly 11: "0.6875rem";
             readonly 12: "0.75rem";
             readonly 13: "0.8125rem";
-            readonly 15: "0.9375rem";
-            readonly 17: "1.0625rem";
+            readonly 14: "0.875rem";
+            readonly 16: "1rem";
             readonly 20: "1.25rem";
-            readonly 24: "1.5rem";
-            readonly 32: "2rem";
-            readonly 44: "2.75rem";
+            readonly 28: "1.75rem";
+            readonly 40: "2.5rem";
+            readonly 56: "3.5rem";
         };
     };
     readonly radius: {
         readonly none: "0px";
         readonly control: "2px";
-        readonly panel: "2px";
+        readonly panel: "0px";
         readonly pill: "999px";
     };
     readonly spacing: {
@@ -231,11 +237,12 @@ declare const tokens: {
         readonly none: "0px";
     };
     readonly motion: {
-        readonly easeOut: "cubic-bezier(0.16, 1, 0.3, 1)";
+        readonly easeOut: "cubic-bezier(0.2, 0, 0, 1)";
         readonly linear: "linear";
         readonly duration: "120ms";
-        readonly durationFast: "100ms";
-        readonly durationSlow: "150ms";
+        readonly durationFast: "120ms";
+        readonly durationSlow: "240ms";
+        readonly durationMd: "160ms";
     };
     readonly zIndex: {
         readonly base: 0;
@@ -278,7 +285,7 @@ interface NavGroup {
     href: string;
     description: string;
     status: ProductStatus;
-    icon?: string;
+    icon: "account" | "scan" | "vault" | "guard" | "migrate" | "sunset";
     items: NavItem[];
 }
 interface ProductInfo {
@@ -287,7 +294,18 @@ interface ProductInfo {
     path: string;
     description: string;
     status: ProductStatus;
+    primitive: string;
+    metric?: string;
 }
+declare const hubFacts: {
+    readonly chainId: 10143;
+    readonly chainName: "Monad Testnet";
+    readonly mldsa: "ML-DSA-44";
+    readonly fips: "FIPS 204";
+    readonly mldsaPkBytes: 1312;
+    readonly mldsaSigBytes: 2420;
+    readonly hybrid: "ECDSA + ML-DSA-44";
+};
 declare const products: ProductInfo[];
 declare const navigation: NavGroup[];
 declare const footerNav: NavItem[];
@@ -633,8 +651,9 @@ interface HubShellProps {
     children?: React.ReactNode;
     className?: string;
     breadcrumb?: React.ReactNode;
+    statusLine?: React.ReactNode;
 }
-declare function HubShell({ current, theme, onThemeChange, onNavigate, walletSlot, children, className, breadcrumb, }: HubShellProps): React.JSX.Element;
+declare function HubShell({ current, theme, onThemeChange, onNavigate, walletSlot, children, className, breadcrumb, statusLine, }: HubShellProps): React.JSX.Element;
 
 interface CommandPaletteProps {
     open: boolean;
@@ -649,18 +668,102 @@ declare function MarketingSection({ title, children, meta, className, }: {
     meta?: React.ReactNode;
     className?: string;
 }): React.JSX.Element;
-declare function ProductCard({ product, onNavigate, className, }: {
+declare function ConstructionSpiral({ className }: {
+    className?: string;
+}): React.JSX.Element;
+declare function ReadoutStrip({ className }: {
+    className?: string;
+}): React.JSX.Element;
+declare function ProductCard({ product, onNavigate, className }: {
     product: ProductInfo;
     onNavigate?: (href: string) => void;
     className?: string;
 }): React.JSX.Element;
-declare function ProductGrid({ onNavigate, items, }: {
+declare function ProductGrid({ onNavigate, items }: {
     onNavigate?: (href: string) => void;
     items?: ProductInfo[];
 }): React.JSX.Element;
-declare function Footer({ className, }: {
+declare function ProductsTable({ onNavigate, items }: {
+    onNavigate?: (href: string) => void;
+    items?: ProductInfo[];
+}): React.JSX.Element;
+declare function HowItWorks({ className }: {
     className?: string;
 }): React.JSX.Element;
+declare function Footer({ className }: {
+    className?: string;
+}): React.JSX.Element;
+
+type ShellVariant = "violet" | "mono" | "outline";
+interface ShellProps extends React.SVGAttributes<SVGSVGElement> {
+    size?: number;
+    variant?: ShellVariant;
+    /** Force 40° or 60° geometry. Default: auto — 60° when size < 32. */
+    step?: 40 | 60 | "auto";
+    title?: string;
+}
+/**
+ * Faceted shell mark from the parametric geometry module.
+ * Small sizes switch to 60° septa for legibility.
+ */
+declare function Shell({ size, variant, step, className, title, ...props }: ShellProps): React.JSX.Element;
+
+interface ChamberMeterProps extends React.HTMLAttributes<HTMLDivElement> {
+    /** Progress 0–1 (or pass `value` 0–100 via score). */
+    value?: number;
+    /** Alternate 0–100 score API. */
+    score?: number;
+    size?: number;
+    /** Compact linear strip for table cells. */
+    variant?: "spiral" | "linear";
+    label?: string;
+    chambers?: number;
+}
+declare function ChamberMeter({ value, score, size, variant, label, chambers, className, ...props }: ChamberMeterProps): React.JSX.Element;
+
+interface ChamberLoaderProps extends React.HTMLAttributes<HTMLDivElement> {
+    size?: number;
+    label?: string;
+}
+/**
+ * Indeterminate chamber loader — fills outward then resets.
+ * Honors prefers-reduced-motion (static mid fill).
+ */
+declare function ChamberLoader({ size, label, className, ...props }: ChamberLoaderProps): React.JSX.Element;
+
+type FacetProduct = "account" | "core" | "scan" | "migrate" | "vault" | "guard" | "sunset";
+type FacetUtility = "wallet" | "sign" | "key" | "shield" | "alert" | "check" | "copy" | "external" | "search" | "settings" | "chevron" | "menu";
+type FacetName = FacetProduct | FacetUtility;
+interface FacetIconProps extends React.SVGAttributes<SVGSVGElement> {
+    name: FacetName;
+    size?: number;
+    title?: string;
+}
+/** Facet-grid icons — product shells + utility glyphs. */
+declare function FacetIcon({ name, size, className, title, ...props }: FacetIconProps): React.JSX.Element;
+
+type StatNumeralVariant = "instrument" | "editorial";
+interface StatNumeralProps extends React.HTMLAttributes<HTMLSpanElement> {
+    /**
+     * `instrument` (default): Inter Display / tabular for app UI.
+     * `editorial`: Host Grotesk + JetBrains Mono — landing heroes & audit reports only.
+     */
+    variant?: StatNumeralVariant;
+    size?: "md" | "lg" | "xl" | "hero";
+    children: React.ReactNode;
+}
+/**
+ * Opt-in big numeral. Never use `editorial` as the app default —
+ * Swiss display type is reserved for landing heroes and audit reports.
+ */
+declare function StatNumeral({ variant, size, className, children, ...props }: StatNumeralProps): React.JSX.Element;
+
+interface SparklineProps extends Omit<React.SVGAttributes<SVGSVGElement>, "values"> {
+    values: number[];
+    width?: number;
+    height?: number;
+}
+declare function Sparkline({ values, width, height, className, ...props }: SparklineProps): React.JSX.Element | null;
 
 interface AddressPillProps extends React.HTMLAttributes<HTMLDivElement> {
     address: string;
@@ -714,7 +817,6 @@ interface SignatureBadgeProps extends React.HTMLAttributes<HTMLDivElement> {
 declare function SignatureBadge({ state, ecdsa, mldsa, className, ...props }: SignatureBadgeProps): React.JSX.Element;
 
 interface RiskMeterProps extends React.HTMLAttributes<HTMLDivElement> {
-    /** 0–100 quantum exposure score */
     score: number;
     label?: string;
     showValue?: boolean;
@@ -728,4 +830,4 @@ interface AmountInputProps extends Omit<TextFieldProps, "type" | "endAdornment">
 }
 declare function AmountInput({ tokenSymbol, balance, onMax, className, ...props }: AmountInputProps): React.JSX.Element;
 
-export { AddressPill, type AddressPillProps, Alert, type AlertProps, AmountInput, type AmountInputProps, AppPanel, Badge, type BadgeProps, Button, type ButtonProps, ChainBadge, type ChainBadgeProps, Checkbox, type CheckboxProps, CommandPalette, type CommandPaletteProps, ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, Countdown, type CountdownProps, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, EmptyState, type EmptyStateProps, ErrorState, Footer, HubShell, type HubShellProps, type IanthinaColor, type IanthinaTheme, type IanthinaTokens, Inspector, InspectorRow, InspectorSection, Logo, type LogoAppearance, type LogoProps, type LogoTone, type LogoVariant, MarketingSection, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuShortcut, MenuTrigger, type NavGroup, type NavItem, NotificationBanner, Panel, type PanelProps, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductCard, ProductGrid, type ProductInfo, type ProductStatus, Progress, type ProgressProps, RiskMeter, type RiskMeterProps, SegmentedControl, type SegmentedControlProps, type SegmentedOption, Select, type SelectOption, type SelectProps, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, SideNav, type SideNavProps, Sidebar, SignatureBadge, type SignatureBadgeProps, type SignatureState, Skeleton, SkeletonRows, Slider, type SliderProps, SourceList, type SourceListItem, type SourceListProps, Spinner, Stepper, type StepperProps, type StepperStep, Table, type TableColumn, type TableProps, Tabs, TabsContent, TabsList, TabsTrigger, TextField, type TextFieldProps, ThemeProvider, type ThemeProviderProps, Toast, type ToastProps, ToastProvider, ToastViewport, Toggle, type ToggleProps, Toolbar, ToolbarGroup, ToolbarSpacer, Tooltip, type TooltipProps, TrafficLights, TxStatus, type TxStatusProps, type TxStatusValue, WalletButton, WalletButtonUI, type WalletButtonUIProps, Window, type WindowProps, blur, buttonVariants, cn, colors, darkTheme, findNavByPath, footerNav, gradients, lightTheme, motion, navigation, products, radius, shadows, spacing, tokens, typography, zIndex };
+export { AddressPill, type AddressPillProps, Alert, type AlertProps, AmountInput, type AmountInputProps, AppPanel, Badge, type BadgeProps, Button, type ButtonProps, ChainBadge, type ChainBadgeProps, ChamberLoader, type ChamberLoaderProps, ChamberMeter, type ChamberMeterProps, Checkbox, type CheckboxProps, CommandPalette, type CommandPaletteProps, ConstructionSpiral, ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, Countdown, type CountdownProps, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, EmptyState, type EmptyStateProps, ErrorState, FacetIcon, type FacetIconProps, type FacetName, type FacetProduct, type FacetUtility, Footer, HowItWorks, HubShell, type HubShellProps, type IanthinaColor, type IanthinaTheme, type IanthinaTokens, Inspector, InspectorRow, InspectorSection, Logo, type LogoAppearance, type LogoProps, type LogoTone, type LogoVariant, MarketingSection, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuShortcut, MenuTrigger, type NavGroup, type NavItem, NotificationBanner, Panel, type PanelProps, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductCard, ProductGrid, type ProductInfo, type ProductStatus, ProductsTable, Progress, type ProgressProps, ReadoutStrip, RiskMeter, type RiskMeterProps, SegmentedControl, type SegmentedControlProps, type SegmentedOption, Select, type SelectOption, type SelectProps, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Shell, type ShellProps, type ShellVariant, SideNav, type SideNavProps, Sidebar, SignatureBadge, type SignatureBadgeProps, type SignatureState, Skeleton, SkeletonRows, Slider, type SliderProps, SourceList, type SourceListItem, type SourceListProps, Sparkline, type SparklineProps, Spinner, StatNumeral, type StatNumeralProps, type StatNumeralVariant, Stepper, type StepperProps, type StepperStep, Table, type TableColumn, type TableProps, Tabs, TabsContent, TabsList, TabsTrigger, TextField, type TextFieldProps, ThemeProvider, type ThemeProviderProps, Toast, type ToastProps, ToastProvider, ToastViewport, Toggle, type ToggleProps, Toolbar, ToolbarGroup, ToolbarSpacer, Tooltip, type TooltipProps, TrafficLights, TxStatus, type TxStatusProps, type TxStatusValue, WalletButton, WalletButtonUI, type WalletButtonUIProps, Window, type WindowProps, blur, buttonVariants, cn, colors, darkTheme, findNavByPath, footerNav, gradients, hubFacts, lightTheme, motion, navigation, products, radius, shadows, spacing, tokens, typography, zIndex };

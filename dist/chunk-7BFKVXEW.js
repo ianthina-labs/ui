@@ -1,4 +1,4 @@
-import { typography, colors, zIndex, spacing, radius } from './chunk-C4LNH5V6.js';
+import { typography, colors, zIndex, spacing, radius } from './chunk-JVRC5FPG.js';
 
 // src/tailwind.ts
 var ianthinaTailwindTheme = {
@@ -65,5 +65,5 @@ var ianthinaTailwindPreset = {
 var tailwind_default = ianthinaTailwindPreset;
 
 export { ianthinaTailwindPreset, ianthinaTailwindTheme, tailwind_default };
-//# sourceMappingURL=chunk-AATBX6WW.js.map
-//# sourceMappingURL=chunk-AATBX6WW.js.map
+//# sourceMappingURL=chunk-7BFKVXEW.js.map
+//# sourceMappingURL=chunk-7BFKVXEW.js.map
