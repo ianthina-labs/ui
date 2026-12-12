@@ -2119,7 +2119,7 @@ function HubShell({
           onMobileOpenChange: setMobileOpen
         }
       ),
-      /* @__PURE__ */ jsxs("div", { className: cn(showDock ? "ia-hub-with-dock" : void 0), style: showDock ? void 0 : { display: "flex", flex: 1, minWidth: 0 }, children: [
+      /* @__PURE__ */ jsxs("div", { className: cn("ia-hub-stage", showDock && "ia-hub-with-dock"), children: [
         /* @__PURE__ */ jsxs("div", { className: cn("ia-hub-main", showDock && "ia-hub-main-col"), children: [
           /* @__PURE__ */ jsxs("header", { className: "ia-topbar", children: [
             /* @__PURE__ */ jsx(
@@ -2529,16 +2529,7 @@ function AgentSnippet({
         /* @__PURE__ */ jsx("span", { className: "ia-snippet-title", children: title }),
         /* @__PURE__ */ jsx("span", { className: "ia-snippet-lang ia-mono", children: language })
       ] }),
-      /* @__PURE__ */ jsx(
-        "button",
-        {
-          type: "button",
-          className: "ia-snippet-copy",
-          onClick: copy,
-          "aria-label": copied ? "Copied" : "Copy snippet",
-          children: copied ? "Copied" : "Copy"
-        }
-      )
+      /* @__PURE__ */ jsx(Button, { type: "button", variant: "secondary", size: "sm", className: "ia-snippet-copy", onClick: copy, children: copied ? "Copied" : "Copy" })
     ] }),
     /* @__PURE__ */ jsx("pre", { className: "ia-snippet-pre", children: /* @__PURE__ */ jsx("code", { className: cn("ia-snippet-code", "ia-mono", `language-${language}`), children: code }) })
   ] });
@@ -2767,11 +2758,13 @@ function LiveFeed({ items, className, maxItems = 24 }) {
     item.id
   )) });
 }
-function Ticker({ items, className, speed = "normal" }) {
-  const track = items.map((item) => /* @__PURE__ */ jsxs("span", { className: "ia-ticker-item", children: [
+function TickerItems({ items, prefix }) {
+  return /* @__PURE__ */ jsx(Fragment, { children: items.map((item) => /* @__PURE__ */ jsxs("span", { className: "ia-ticker-item", children: [
     /* @__PURE__ */ jsx("span", { className: "ia-ticker-label", children: item.label }),
     /* @__PURE__ */ jsx("span", { className: "ia-ticker-value", children: item.value })
-  ] }, item.id));
+  ] }, `${prefix}-${item.id}`)) });
+}
+function Ticker({ items, className, speed = "normal" }) {
   return /* @__PURE__ */ jsx(
     "div",
     {
@@ -2779,8 +2772,8 @@ function Ticker({ items, className, speed = "normal" }) {
       role: "marquee",
       "aria-label": "Market ticker",
       children: /* @__PURE__ */ jsx("div", { className: "ia-ticker-viewport", children: /* @__PURE__ */ jsxs("div", { className: "ia-ticker-track", children: [
-        track,
-        /* @__PURE__ */ jsx("span", { className: "ia-ticker-dup", "aria-hidden": true, children: track })
+        /* @__PURE__ */ jsx(TickerItems, { items, prefix: "a" }),
+        /* @__PURE__ */ jsx("span", { className: "ia-ticker-dup", "aria-hidden": true, children: /* @__PURE__ */ jsx(TickerItems, { items, prefix: "b" }) })
       ] }) })
     }
   );
