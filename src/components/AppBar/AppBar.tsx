@@ -17,7 +17,7 @@ export interface AppBarProps {
 }
 
 /**
- * Compact top app bar for mobile HubShell — title, optional back, trailing actions.
+ * Compact top app bar for mobile HubShell — shell mark or back, title, trailing actions.
  * Touch targets are ≥44px.
  */
 export function AppBar({
@@ -42,7 +42,9 @@ export function AppBar({
           </span>
         </button>
       ) : (
-        <span className="ia-app-bar-lead" aria-hidden />
+        <span className="ia-app-bar-mark" aria-hidden>
+          <FacetIcon name="account" size={26} />
+        </span>
       )}
       <div className="ia-app-bar-titles">
         <h1 className="ia-app-bar-title">{title}</h1>

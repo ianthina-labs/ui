@@ -51,14 +51,15 @@ function ShellDemo({
 
   return (
     <HubShell current={current} theme="dark" onNavigate={setCurrent}>
-      <div className="ia-instrument" style={{ padding: "0.85rem", display: "grid", gap: "0.85rem" }}>
-        <div className="ia-instrument-status">
+      {/* Demo chrome only — not part of HubShell */}
+      <div className="ia-mobile-demo">
+        <div className="ia-instrument-status ia-mobile-demo-status">
           <span className="ia-meta">mobile · hub</span>
           <Badge tone="accent">plan ready</Badge>
         </div>
 
         {cards ? (
-          <div aria-label="Accounts as cards">
+          <div className="ia-list-card-stack" aria-label="Accounts as cards">
             {ROWS.map((row) => (
               <ListCard
                 key={row.id}
@@ -85,7 +86,12 @@ function ShellDemo({
           />
         )}
 
-        <ToolTrace steps={TRACE} />
+        <section className="ia-agent-trace-card" aria-label="Agent trace">
+          <header className="ia-agent-trace-card-head">
+            <span className="ia-meta">Agent trace</span>
+          </header>
+          <ToolTrace steps={TRACE} />
+        </section>
 
         <PlanCard
           title="Migrate 3 wallets"
@@ -110,6 +116,7 @@ function ShellDemo({
       <BottomSheet
         open={open}
         onOpenChange={setOpen}
+        theme="dark"
         title="Approve plan"
         footer={
           <>
@@ -122,7 +129,7 @@ function ShellDemo({
           </>
         }
       >
-        <p style={{ margin: "0 0 0.85rem", color: "var(--ia-fg-secondary)", fontSize: "0.875rem", lineHeight: 1.45 }}>
+        <p className="ia-bottom-sheet-copy">
           Seal the hybrid migrate for 3 wallets. Simulate is free — Approve & sign spends gas.
         </p>
         <ActionCard title="Wallet A · ops" status="ready" description="0xA1…f2" />

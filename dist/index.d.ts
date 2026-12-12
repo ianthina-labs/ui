@@ -746,7 +746,7 @@ interface AppBarProps {
     className?: string;
 }
 /**
- * Compact top app bar for mobile HubShell — title, optional back, trailing actions.
+ * Compact top app bar for mobile HubShell — shell mark or back, title, trailing actions.
  * Touch targets are ≥44px.
  */
 declare function AppBar({ title, subtitle, onBack, showBack, trailing, className, }: AppBarProps): React.JSX.Element;
@@ -759,13 +759,14 @@ interface BottomSheetProps {
     children?: React.ReactNode;
     footer?: React.ReactNode;
     className?: string;
+    /** Theme for portal root (inherits from nearest `.ia-root` when omitted). */
+    theme?: "light" | "dark";
 }
 /**
  * Full-width bottom sheet with drag handle and overlay.
- * Built on Radix Dialog (same primitive stack as Sheet).
- * Slide animation is disabled when `prefers-reduced-motion: reduce`.
+ * Portal root carries `ia-root` + theme so font/token CSS apply outside HubShell.
  */
-declare function BottomSheet({ open, onOpenChange, title, children, footer, className, }: BottomSheetProps): React.JSX.Element;
+declare function BottomSheet({ open, onOpenChange, title, children, footer, className, theme, }: BottomSheetProps): React.JSX.Element;
 
 interface ListCardProps {
     title: string;

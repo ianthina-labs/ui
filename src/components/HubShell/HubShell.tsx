@@ -120,7 +120,7 @@ export function HubShell({
         aria-label="Open intent"
         aria-keyshortcuts="Meta+K"
       >
-        <LiveShell size={14} progress={0.55} state="idle" staticFallback />
+        <FacetIcon name="search" size={18} />
       </Button>
       {walletSlot ? <div className="ia-topbar-wallet">{walletSlot}</div> : null}
     </>

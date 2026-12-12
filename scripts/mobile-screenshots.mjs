@@ -127,9 +127,60 @@ await shot("playground-landing--composed", "landing-full.png", {
   wait: 3500,
   assertLanding: true,
 });
+
+// App shell at 360 / 390 / 430 — no horizontal overflow
+for (const width of [360, 390, 430]) {
+  const page = await browser.newPage({
+    viewport: { width, height: 844 },
+    deviceScaleFactor: 1,
+    hasTouch: true,
+    isMobile: true,
+  });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto(
+    `http://127.0.0.1:${port}/iframe.html?id=playground-mobileapp--app-shell&viewMode=story`,
+    { waitUntil: "networkidle" },
+  );
+  await page.waitForSelector(".ia-hub");
+  await page.waitForTimeout(1500);
+  await assertNoHorizontalScroll(page, `app-shell:${width}`);
+  if (width === 360) {
+    await page.locator(".ia-hub").screenshot({ path: join(outDir, "app-shell-360.png") });
+    console.log("shot app-shell-360.png");
+  }
+  await page.close();
+}
+
 await shot("playground-mobileapp--app-shell", "app-shell.png", { wait: 1800 });
 await shot("playground-mobileapp--approval-sheet", "approval-sheet.png", { wait: 1800 });
-await shot("playground-mobileapp--table-cards", "table-cards.png", { wait: 1800 });
+
+{
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    hasTouch: true,
+    isMobile: true,
+  });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto(
+    `http://127.0.0.1:${port}/iframe.html?id=playground-mobileapp--table-cards&viewMode=story`,
+    { waitUntil: "networkidle" },
+  );
+  await page.addStyleTag({
+    content: `::-webkit-scrollbar { width: 0 !important; height: 0 !important; }`,
+  });
+  await page.waitForSelector(".ia-hub");
+  await page.waitForTimeout(1800);
+  // Scroll so plan clears the fixed sticky action (proves padding + opaque bar)
+  await page.locator(".ia-hub-content").evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  await page.waitForTimeout(400);
+  await assertNoHorizontalScroll(page, "table-cards.png");
+  await page.locator(".ia-hub").screenshot({ path: join(outDir, "table-cards.png") });
+  console.log("shot table-cards.png");
+  await page.close();
+}
 
 // Updated desktop landing
 {
