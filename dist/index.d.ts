@@ -985,6 +985,108 @@ declare function Footer({ className }: {
     className?: string;
 }): React.JSX.Element;
 
+interface LandingNavProps extends React.HTMLAttributes<HTMLElement> {
+    onNavigate?: (href: string) => void;
+    onLaunch?: () => void;
+    /** Product paths shown in the nav (defaults to first four products). */
+    links?: {
+        label: string;
+        href: string;
+    }[];
+}
+/**
+ * Landing header: Outfit lockup + product links + Launch app.
+ */
+declare function LandingNav({ onNavigate, onLaunch, links, className, ...props }: LandingNavProps): React.JSX.Element;
+
+interface LandingMetric {
+    id: string;
+    /** Display value when not numeric (e.g. "0x12", "40°"). */
+    value?: string;
+    /** Numeric value for count-up animation. */
+    numeric?: number;
+    suffix?: string;
+    prefix?: string;
+    decimals?: number;
+    label: string;
+    note?: string;
+    /** Highlight with signal violet. */
+    signal?: boolean;
+}
+interface MetricColumnProps extends React.HTMLAttributes<HTMLElement> {
+    metrics: LandingMetric[];
+    /** Count numerals up once on mount when numeric is set. */
+    animate?: boolean;
+}
+/**
+ * Swiss Quant metric stack — giant Host Grotesk numerals with mono labels.
+ */
+declare function MetricColumn({ metrics, animate, className, ...props }: MetricColumnProps): React.JSX.Element;
+
+interface LandingHeroQuantProps extends React.HTMLAttributes<HTMLElement> {
+    headline?: string;
+    subline?: string;
+    metrics?: LandingMetric[];
+    onScan?: () => void;
+    onLaunch?: () => void;
+    primaryLabel?: string;
+    secondaryLabel?: string;
+}
+declare const DEFAULT_LANDING_METRICS: LandingMetric[];
+/**
+ * Swiss Quant hero: copy + CTAs | metric column | construction figure
+ * on a strict 12-column off-white grid.
+ */
+declare function LandingHeroQuant({ headline, subline, metrics, onScan, onLaunch, primaryLabel, secondaryLabel, className, ...props }: LandingHeroQuantProps): React.JSX.Element;
+
+interface ShellConstructionFigureProps extends React.HTMLAttributes<HTMLElement> {
+    size?: number;
+    /** Animate chords/septa drawing in once on mount. */
+    animate?: boolean;
+    caption?: string;
+}
+/**
+ * Annotated faceted-shell construction: golden spiral sampled every 40°.
+ * Used as the Swiss Quant right-column figure.
+ */
+declare function ShellConstructionFigure({ size, animate, caption, className, ...props }: ShellConstructionFigureProps): React.JSX.Element;
+
+interface LiveRunSectionProps extends React.HTMLAttributes<HTMLElement> {
+    intent?: string;
+    /** Loop the tool run when complete. Default true. */
+    loop?: boolean;
+    onApprove?: () => void;
+}
+/**
+ * Dark instrument panel embedded in the light landing —
+ * streaming ToolTrace + chamber seal + Approve.
+ */
+declare function LiveRunSection({ intent, loop, onApprove, className, ...props }: LiveRunSectionProps): React.JSX.Element;
+
+interface ProductIndexProps extends React.HTMLAttributes<HTMLElement> {
+    items?: ProductInfo[];
+    onNavigate?: (href: string) => void;
+    title?: string;
+}
+/**
+ * Numbered Swiss product list — 01 Account /app … with one primitive each.
+ */
+declare function ProductIndex({ items, onNavigate, title, className, ...props }: ProductIndexProps): React.JSX.Element;
+
+interface LandingHowStep {
+    n: string;
+    title: string;
+    body: string;
+}
+interface LandingHowItWorksProps extends React.HTMLAttributes<HTMLElement> {
+    steps?: LandingHowStep[];
+    title?: string;
+}
+/**
+ * Four numbered Swiss steps — How it works.
+ */
+declare function LandingHowItWorks({ steps, title, className, ...props }: LandingHowItWorksProps): React.JSX.Element;
+
 type ShellVariant = "violet" | "mono" | "outline";
 interface ShellProps extends React.SVGAttributes<SVGSVGElement> {
     size?: number;
@@ -1121,4 +1223,4 @@ interface AmountInputProps extends Omit<TextFieldProps, "type" | "endAdornment">
 }
 declare function AmountInput({ tokenSymbol, balance, onMax, className, ...props }: AmountInputProps): React.JSX.Element;
 
-export { ActionCard, type ActionCardProps, AddressPill, type AddressPillProps, AgentDock, type AgentDockProps, type AgentMessage, type AgentRecord, AgentRegistry, type AgentRegistryProps, AgentSnippet, type AgentSnippetProps, Alert, type AlertProps, AmountInput, type AmountInputProps, AppPanel, Badge, type BadgeProps, Button, type ButtonProps, ChainBadge, type ChainBadgeProps, ChamberLoader, type ChamberLoaderProps, ChamberMeter, type ChamberMeterProps, Checkbox, type CheckboxProps, CommandPalette, type CommandPaletteProps, ConstructionSpiral, ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, Countdown, type CountdownProps, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, EmptyState, type EmptyStateProps, ErrorState, FacetIcon, type FacetIconProps, FacetIdenticon, type FacetIdenticonProps, type FacetName, type FacetProduct, type FacetUtility, FacetWipe, type FacetWipeProps, Footer, HowItWorks, HubShell, type HubShellProps, type IanthinaColor, type IanthinaTheme, type IanthinaTokens, Inspector, InspectorRow, InspectorSection, IntentBar, type IntentBarProps, type IntentEntityKind, type IntentMention, type IntentSlashCommand, type IntentSuggestion, LiveFeed, type LiveFeedItem, type LiveFeedProps, LiveShell, LiveShell3D, type LiveShell3DProps, type LiveShellProps, type LiveShellState, Logo, type LogoAppearance, type LogoProps, type LogoTone, type LogoVariant, Magnetic, type MagneticProps, MarketingSection, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuShortcut, MenuTrigger, type NavGroup, type NavItem, NotificationBanner, Panel, type PanelProps, PlanCard, type PlanCardProps, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductCard, ProductGrid, type ProductInfo, type ProductStatus, ProductsTable, Progress, type ProgressProps, ReadoutStrip, RiskMeter, type RiskMeterProps, SegmentedControl, type SegmentedControlProps, type SegmentedOption, Select, type SelectOption, type SelectProps, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Shell, type ShellProps, type ShellVariant, SideNav, type SideNavProps, Sidebar, SignatureBadge, type SignatureBadgeProps, type SignatureState, Skeleton, SkeletonRows, Slider, type SliderProps, SourceList, type SourceListItem, type SourceListProps, Sparkline, type SparklineProps, Spinner, Stagger, type StaggerProps, StatNumeral, type StatNumeralProps, type StatNumeralVariant, Stepper, type StepperProps, type StepperStep, StreamingText, type StreamingTextProps, Table, type TableColumn, type TableProps, Tabs, TabsContent, TabsList, TabsTrigger, TextField, type TextFieldProps, ThemeProvider, type ThemeProviderProps, TickNumber, type TickNumberProps, Ticker, type TickerProps, Toast, type ToastProps, ToastProvider, ToastViewport, Toggle, type ToggleProps, type ToolStep, type ToolStepStatus, ToolTrace, type ToolTraceProps, Toolbar, ToolbarGroup, ToolbarSpacer, Tooltip, type TooltipProps, TrafficLights, TxStatus, type TxStatusProps, type TxStatusValue, WalletButton, WalletButtonUI, type WalletButtonUIProps, Window, type WindowProps, blur, buttonVariants, cn, colors, darkTheme, findNavByPath, footerNav, gradients, hubFacts, lightTheme, motion, motionTokens, navigation, prefersReducedMotion, products, radius, shadows, spacing, tokens, typography, usePrefersReducedMotion, zIndex };
+export { ActionCard, type ActionCardProps, AddressPill, type AddressPillProps, AgentDock, type AgentDockProps, type AgentMessage, type AgentRecord, AgentRegistry, type AgentRegistryProps, AgentSnippet, type AgentSnippetProps, Alert, type AlertProps, AmountInput, type AmountInputProps, AppPanel, Badge, type BadgeProps, Button, type ButtonProps, ChainBadge, type ChainBadgeProps, ChamberLoader, type ChamberLoaderProps, ChamberMeter, type ChamberMeterProps, Checkbox, type CheckboxProps, CommandPalette, type CommandPaletteProps, ConstructionSpiral, ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, Countdown, type CountdownProps, DEFAULT_LANDING_METRICS, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, EmptyState, type EmptyStateProps, ErrorState, FacetIcon, type FacetIconProps, FacetIdenticon, type FacetIdenticonProps, type FacetName, type FacetProduct, type FacetUtility, FacetWipe, type FacetWipeProps, Footer, HowItWorks, HubShell, type HubShellProps, type IanthinaColor, type IanthinaTheme, type IanthinaTokens, Inspector, InspectorRow, InspectorSection, IntentBar, type IntentBarProps, type IntentEntityKind, type IntentMention, type IntentSlashCommand, type IntentSuggestion, LandingHeroQuant, type LandingHeroQuantProps, LandingHowItWorks, type LandingHowItWorksProps, type LandingHowStep, type LandingMetric, LandingNav, type LandingNavProps, LiveFeed, type LiveFeedItem, type LiveFeedProps, LiveRunSection, type LiveRunSectionProps, LiveShell, LiveShell3D, type LiveShell3DProps, type LiveShellProps, type LiveShellState, Logo, type LogoAppearance, type LogoProps, type LogoTone, type LogoVariant, Magnetic, type MagneticProps, MarketingSection, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuShortcut, MenuTrigger, MetricColumn, type MetricColumnProps, type NavGroup, type NavItem, NotificationBanner, Panel, type PanelProps, PlanCard, type PlanCardProps, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductCard, ProductGrid, ProductIndex, type ProductIndexProps, type ProductInfo, type ProductStatus, ProductsTable, Progress, type ProgressProps, ReadoutStrip, RiskMeter, type RiskMeterProps, SegmentedControl, type SegmentedControlProps, type SegmentedOption, Select, type SelectOption, type SelectProps, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Shell, ShellConstructionFigure, type ShellConstructionFigureProps, type ShellProps, type ShellVariant, SideNav, type SideNavProps, Sidebar, SignatureBadge, type SignatureBadgeProps, type SignatureState, Skeleton, SkeletonRows, Slider, type SliderProps, SourceList, type SourceListItem, type SourceListProps, Sparkline, type SparklineProps, Spinner, Stagger, type StaggerProps, StatNumeral, type StatNumeralProps, type StatNumeralVariant, Stepper, type StepperProps, type StepperStep, StreamingText, type StreamingTextProps, Table, type TableColumn, type TableProps, Tabs, TabsContent, TabsList, TabsTrigger, TextField, type TextFieldProps, ThemeProvider, type ThemeProviderProps, TickNumber, type TickNumberProps, Ticker, type TickerProps, Toast, type ToastProps, ToastProvider, ToastViewport, Toggle, type ToggleProps, type ToolStep, type ToolStepStatus, ToolTrace, type ToolTraceProps, Toolbar, ToolbarGroup, ToolbarSpacer, Tooltip, type TooltipProps, TrafficLights, TxStatus, type TxStatusProps, type TxStatusValue, WalletButton, WalletButtonUI, type WalletButtonUIProps, Window, type WindowProps, blur, buttonVariants, cn, colors, darkTheme, findNavByPath, footerNav, gradients, hubFacts, lightTheme, motion, motionTokens, navigation, prefersReducedMotion, products, radius, shadows, spacing, tokens, typography, usePrefersReducedMotion, zIndex };

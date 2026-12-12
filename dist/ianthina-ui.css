@@ -2116,3 +2116,409 @@ button.ia-agent-registry-select { cursor: pointer; }
   .ia-ld-term-pane { border-right: 0; border-bottom: 1px solid rgba(247,245,252,0.08); min-height: 220px; }
 }
 
+/* —— v0.4.3 Swiss Quant landing (package sections) —— */
+.ia-landing-page {
+  --ia-bg: #F7F5FC;
+  --ia-bg-elevated: #FFFFFF;
+  --ia-bg-sunken: #EFECF6;
+  --ia-fg: #16122A;
+  --ia-fg-secondary: #5C556B;
+  --ia-fg-tertiary: #7A738C;
+  --ia-border: rgba(22, 18, 42, 0.12);
+  --ia-accent: #7B4EFF;
+  background: #F7F5FC;
+  color: #16122A;
+  font-family: "Inter", system-ui, sans-serif;
+  min-height: 100vh;
+}
+.ia-landing-page a { color: inherit; }
+
+.ia-landing-nav {
+  display: flex; align-items: center; gap: 1.5rem;
+  width: min(1440px, 100%);
+  margin: 0 auto;
+  padding: 0.9rem 1.5rem;
+  border-bottom: 1px solid rgba(22, 18, 42, 0.12);
+  background: #F7F5FC;
+  position: sticky; top: 0; z-index: 20;
+}
+.ia-landing-nav-brand svg { height: 40px; width: auto; }
+.ia-landing-nav-brand {
+  display: inline-flex; align-items: center; line-height: 0;
+  flex-shrink: 0;
+}
+.ia-landing-nav-brand .ia-logo { display: block; }
+.ia-landing-nav-links {
+  display: flex; align-items: center; gap: 1.25rem;
+  margin-left: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.ia-landing-nav-links a {
+  color: #5C556B;
+  text-decoration: none;
+}
+.ia-landing-nav-links a:hover { color: #16122A; }
+.ia-landing-nav-actions { margin-left: auto; display: flex; gap: 0.5rem; }
+
+.ia-landing-hero-quant {
+  width: min(1440px, 100%);
+  margin: 0 auto;
+  border-bottom: 1px solid rgba(22, 18, 42, 0.12);
+}
+.ia-landing-hero-quant-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  min-height: min(78vh, 680px);
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      transparent,
+      transparent calc(100% / 12 - 1px),
+      rgba(22, 18, 42, 0.055) calc(100% / 12 - 1px),
+      rgba(22, 18, 42, 0.055) calc(100% / 12)
+    );
+}
+.ia-landing-hero-quant-copy {
+  grid-column: 1 / 5;
+  padding: 2.75rem 1.5rem 2.5rem;
+  border-right: 1px solid rgba(22, 18, 42, 0.12);
+  display: flex; flex-direction: column; justify-content: center;
+}
+.ia-landing-hero-quant-copy h1 {
+  margin: 0;
+  font-family: "Host Grotesk", "Space Grotesk", system-ui, sans-serif;
+  font-size: clamp(2.4rem, 4.8vw, 3.75rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  max-width: 11ch;
+}
+.ia-landing-hero-quant-copy p {
+  margin: 1.1rem 0 0;
+  max-width: 32ch;
+  color: #5C556B;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.ia-landing-hero-quant-ctas {
+  display: flex; flex-wrap: wrap; gap: 0.5rem;
+  margin-top: 1.75rem;
+}
+.ia-metric-column {
+  grid-column: 5 / 9;
+  padding: 2.5rem 1.25rem;
+  border-right: 1px solid rgba(22, 18, 42, 0.12);
+  display: flex; flex-direction: column; gap: 1.75rem;
+  justify-content: center;
+}
+.ia-metric-column-item {
+  border-top: 1px solid rgba(22, 18, 42, 0.12);
+  padding-top: 0.85rem;
+}
+.ia-metric-column-value {
+  font-family: "Host Grotesk", "Space Grotesk", system-ui, sans-serif;
+  font-size: clamp(3.25rem, 6.5vw, 5.5rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  color: #16122A;
+}
+.ia-metric-column-value--signal { color: #7B4EFF; }
+.ia-metric-column-tick {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  letter-spacing: inherit !important;
+}
+.ia-metric-column-label {
+  margin-top: 0.5rem;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #5C556B;
+  max-width: 28ch;
+  line-height: 1.4;
+}
+.ia-metric-column-note {
+  margin-top: 0.3rem;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.65rem;
+  color: #7A738C;
+}
+.ia-landing-hero-quant-figure,
+.ia-shell-figure {
+  grid-column: 9 / 13;
+  padding: 1.75rem 1.25rem 2rem;
+  display: flex; flex-direction: column; gap: 0.65rem;
+  justify-content: center;
+}
+.ia-shell-figure { margin: 0; }
+.ia-shell-figure-meta,
+.ia-shell-figure-caption {
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #7A738C;
+}
+.ia-shell-figure-svg { width: 100%; height: auto; max-width: 360px; }
+.ia-shell-figure-stroke { stroke-linejoin: miter; stroke-linecap: square; }
+.ia-shell-figure-stroke--draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ia-shell-figure-draw 1.8s ease forwards;
+}
+@keyframes ia-shell-figure-draw {
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ia-shell-figure-stroke--draw { animation: none; stroke-dashoffset: 0; }
+}
+
+.ia-landing-below {
+  width: min(1440px, 100%);
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 3rem;
+  display: grid;
+  gap: 3rem;
+}
+
+/* Live run — dark instrument inset */
+.ia-live-run { width: 100%; }
+.ia-live-run-panel {
+  background: #0A0812;
+  color: #F7F5FC;
+  border: 1px solid rgba(247, 245, 252, 0.1);
+  overflow: hidden;
+}
+.ia-live-run-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid rgba(247, 245, 252, 0.1);
+  background: #110E1C;
+}
+.ia-live-run-kicker {
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(247, 245, 252, 0.45);
+  margin-bottom: 0.35rem;
+}
+.ia-live-run-title {
+  margin: 0;
+  font-family: "Outfit", system-ui, sans-serif;
+  font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+  font-weight: 560;
+  letter-spacing: -0.03em;
+}
+.ia-live-run-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.75fr);
+  min-height: 420px;
+}
+.ia-live-run-trace {
+  padding: 1rem 1.15rem 1.25rem;
+  border-right: 1px solid rgba(247, 245, 252, 0.08);
+  display: flex; flex-direction: column; gap: 0.85rem;
+}
+.ia-live-run-sub {
+  margin: 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: rgba(247, 245, 252, 0.5);
+  line-height: 1.45;
+  max-width: 48ch;
+}
+.ia-live-run-seal {
+  padding: 1.15rem;
+  display: flex; flex-direction: column; align-items: center; gap: 0.75rem;
+  background: #0D0A16;
+}
+.ia-live-run-seal-head {
+  width: 100%;
+  display: flex; justify-content: space-between;
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(247, 245, 252, 0.45);
+}
+.ia-live-run-seal-meta {
+  text-align: center;
+  font-size: 0.7rem;
+  color: rgba(247, 245, 252, 0.5);
+  line-height: 1.4;
+}
+.ia-live-run-approve { width: 100%; margin-top: 0.25rem; }
+.ia-live-run .ia-tool-trace,
+.ia-live-run .ia-snippet {
+  border-color: rgba(247, 245, 252, 0.14) !important;
+  background: #110E1C !important;
+  color: #F7F5FC !important;
+}
+.ia-live-run .ia-tool-trace-row { color: #F7F5FC !important; }
+.ia-live-run .ia-tool-trace-time,
+.ia-live-run .ia-snippet-lang,
+.ia-live-run .ia-meta { color: rgba(247, 245, 252, 0.45) !important; }
+.ia-live-run .ia-snippet-bar {
+  background: #0D0A16 !important;
+  border-bottom: 1px solid rgba(247, 245, 252, 0.1) !important;
+  color: #F7F5FC !important;
+}
+.ia-live-run .ia-snippet-title { color: #F7F5FC !important; }
+.ia-live-run .ia-snippet-pre,
+.ia-live-run .ia-snippet-code {
+  background: #0A0812 !important;
+  color: #E5DBFF !important;
+}
+.ia-live-run .ia-snippet-copy,
+.ia-live-run .ia-btn {
+  color: #F7F5FC !important;
+  border-color: rgba(247, 245, 252, 0.18) !important;
+  background: #16122A !important;
+}
+.ia-live-run .ia-btn-primary,
+.ia-live-run .ia-live-run-approve.ia-btn {
+  background: #7B4EFF !important;
+  border-color: #7B4EFF !important;
+  color: #F7F5FC !important;
+}
+.ia-live-run .ia-btn-primary:disabled,
+.ia-live-run .ia-live-run-approve.ia-btn:disabled {
+  opacity: 0.55;
+}
+
+/* Product index — Swiss numbered list */
+.ia-product-index-head h2,
+.ia-landing-how-head h2 {
+  margin: 0.25rem 0 0;
+  font-family: "Host Grotesk", "Space Grotesk", system-ui, sans-serif;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+.ia-product-index-kicker,
+.ia-landing-how-kicker {
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7A738C;
+}
+.ia-product-index-list {
+  list-style: none; margin: 1.25rem 0 0; padding: 0;
+  border-top: 1px solid rgba(22, 18, 42, 0.12);
+}
+.ia-product-index-row {
+  border-bottom: 1px solid rgba(22, 18, 42, 0.12);
+}
+.ia-product-index-link {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(6.5rem, 0.85fr) 6.5rem minmax(0, 1.6fr);
+  gap: 0.85rem 1.25rem; align-items: baseline;
+  padding: 0.95rem 0.35rem;
+  text-decoration: none;
+  color: #16122A;
+}
+.ia-product-index-link:hover {
+  background: rgba(123, 78, 255, 0.04);
+}
+.ia-product-index-n {
+  font-size: 0.75rem;
+  color: #7B4EFF;
+  letter-spacing: 0.04em;
+}
+.ia-product-index-name {
+  font-family: "Host Grotesk", "Space Grotesk", system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.ia-product-index-path {
+  font-size: 0.75rem;
+  color: #5C556B;
+}
+.ia-product-index-primitive {
+  font-size: 0.75rem;
+  color: #7A738C;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.ia-landing-how-list {
+  list-style: none; margin: 1.25rem 0 0; padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid rgba(22, 18, 42, 0.12);
+}
+.ia-landing-how-step {
+  padding: 1.15rem 1rem 1.15rem 0;
+  border-right: 1px solid rgba(22, 18, 42, 0.12);
+  display: flex; flex-direction: column; gap: 0.65rem;
+}
+.ia-landing-how-step:last-child { border-right: 0; padding-right: 0; }
+.ia-landing-how-n {
+  font-size: 0.75rem;
+  color: #7B4EFF;
+  letter-spacing: 0.04em;
+}
+.ia-landing-how-title {
+  font-family: "Host Grotesk", "Space Grotesk", system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.ia-landing-how-body {
+  margin: 0.35rem 0 0;
+  font-size: 0.875rem;
+  color: #5C556B;
+  line-height: 1.45;
+  max-width: 28ch;
+}
+
+.ia-landing-page .ia-footer {
+  width: min(1440px, 100%);
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 2rem;
+  border-top: 1px solid rgba(22, 18, 42, 0.12);
+  color: #5C556B;
+}
+
+@media (max-width: 960px) {
+  .ia-landing-nav-links { display: none; }
+  .ia-landing-hero-quant-grid {
+    grid-template-columns: 1fr;
+    background-image: none;
+    min-height: 0;
+  }
+  .ia-landing-hero-quant-copy,
+  .ia-metric-column,
+  .ia-landing-hero-quant-figure,
+  .ia-shell-figure {
+    grid-column: 1;
+    border-right: 0;
+    border-bottom: 1px solid rgba(22, 18, 42, 0.12);
+  }
+  .ia-landing-hero-quant-copy h1 { max-width: 14ch; }
+  .ia-live-run-body { grid-template-columns: 1fr; }
+  .ia-live-run-trace { border-right: 0; border-bottom: 1px solid rgba(247, 245, 252, 0.08); }
+  .ia-product-index-link {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    row-gap: 0.25rem;
+  }
+  .ia-product-index-path { grid-column: 2; }
+  .ia-product-index-primitive { grid-column: 2; text-align: left; }
+  .ia-landing-how-list { grid-template-columns: 1fr 1fr; }
+  .ia-landing-how-step:nth-child(2n) { border-right: 0; padding-right: 0; }
+  .ia-landing-how-step { border-bottom: 1px solid rgba(22, 18, 42, 0.12); }
+}
+@media (max-width: 520px) {
+  .ia-landing-how-list { grid-template-columns: 1fr; }
+  .ia-landing-how-step { border-right: 0; padding-right: 0; }
+  .ia-landing-nav { padding: 0.75rem 1rem; }
+  .ia-landing-below { padding: 1.75rem 1rem 2.25rem; gap: 2.25rem; }
+  .ia-landing-hero-quant-copy { padding: 2rem 1rem; }
+  .ia-metric-column { padding: 1.5rem 1rem; gap: 1.25rem; }
+  .ia-shell-figure { padding: 1.25rem 1rem 1.5rem; }
+}
+

@@ -222,6 +222,28 @@ export {
   Footer,
 } from "./components/Marketing";
 
+export {
+  LandingNav,
+  LandingHeroQuant,
+  DEFAULT_LANDING_METRICS,
+  MetricColumn,
+  ShellConstructionFigure,
+  LiveRunSection,
+  ProductIndex,
+  LandingHowItWorks,
+} from "./components/Landing";
+export type {
+  LandingNavProps,
+  LandingHeroQuantProps,
+  MetricColumnProps,
+  LandingMetric,
+  ShellConstructionFigureProps,
+  LiveRunSectionProps,
+  ProductIndexProps,
+  LandingHowItWorksProps,
+  LandingHowStep,
+} from "./components/Landing";
+
 export { Shell } from "./components/Shell";
 export type { ShellProps, ShellVariant } from "./components/Shell";
 
