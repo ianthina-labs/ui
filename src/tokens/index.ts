@@ -75,25 +75,27 @@ export const darkTheme = {
 
 export const typography = {
   fontDisplay: '"Outfit", "Inter", system-ui, sans-serif',
-  fontUi: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif',
-  fontMono: '"JetBrains Mono", "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace',
+  fontUi: '"Inter", system-ui, sans-serif',
+  fontMono: '"Geist Mono", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace',
+  fontSchematic: '"IBM Plex Sans", "Inter", system-ui, sans-serif',
+  fontSchematicMono: '"IBM Plex Mono", ui-monospace, monospace',
+  fontEditorial: '"Host Grotesk", "Space Grotesk", system-ui, sans-serif',
   scale: {
-    11: "0.6875rem",
     12: "0.75rem",
     13: "0.8125rem",
-    15: "0.9375rem",
-    17: "1.0625rem",
+    14: "0.875rem",
+    16: "1rem",
     20: "1.25rem",
-    24: "1.5rem",
-    32: "2rem",
-    44: "2.75rem",
+    28: "1.75rem",
+    40: "2.5rem",
+    56: "3.5rem",
   },
 } as const;
 
 export const radius = {
   none: "0px",
   control: "2px",
-  panel: "2px",
+  panel: "0px",
   pill: "999px",
 } as const;
 
@@ -118,11 +120,12 @@ export const blur = {
 } as const;
 
 export const motion = {
-  easeOut: "cubic-bezier(0.16, 1, 0.3, 1)",
+  easeOut: "cubic-bezier(0.2, 0, 0, 1)",
   linear: "linear",
   duration: "120ms",
-  durationFast: "100ms",
-  durationSlow: "150ms",
+  durationFast: "120ms",
+  durationSlow: "240ms",
+  durationMd: "160ms",
 } as const;
 
 export const zIndex = {

@@ -29,24 +29,23 @@ declare const ianthinaTailwindTheme: {
     };
     readonly fontFamily: {
         readonly display: "\"Outfit\", \"Inter\", system-ui, sans-serif";
-        readonly ui: "\"Inter\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif";
-        readonly mono: "\"JetBrains Mono\", \"Geist Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, monospace";
+        readonly ui: "\"Inter\", system-ui, sans-serif";
+        readonly mono: "\"Geist Mono\", \"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, monospace";
     };
     readonly fontSize: {
-        readonly 11: "0.6875rem";
         readonly 12: "0.75rem";
         readonly 13: "0.8125rem";
-        readonly 15: "0.9375rem";
-        readonly 17: "1.0625rem";
+        readonly 14: "0.875rem";
+        readonly 16: "1rem";
         readonly 20: "1.25rem";
-        readonly 24: "1.5rem";
-        readonly 32: "2rem";
-        readonly 44: "2.75rem";
+        readonly 28: "1.75rem";
+        readonly 40: "2.5rem";
+        readonly 56: "3.5rem";
     };
     readonly borderRadius: {
         readonly none: "0px";
         readonly control: "2px";
-        readonly panel: "2px";
+        readonly panel: "0px";
         readonly pill: "999px";
     };
     readonly spacing: {
@@ -124,24 +123,23 @@ declare const ianthinaTailwindPreset: {
             };
             readonly fontFamily: {
                 readonly display: "\"Outfit\", \"Inter\", system-ui, sans-serif";
-                readonly ui: "\"Inter\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", system-ui, sans-serif";
-                readonly mono: "\"JetBrains Mono\", \"Geist Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, monospace";
+                readonly ui: "\"Inter\", system-ui, sans-serif";
+                readonly mono: "\"Geist Mono\", \"JetBrains Mono\", ui-monospace, \"SF Mono\", Menlo, Consolas, monospace";
             };
             readonly fontSize: {
-                readonly 11: "0.6875rem";
                 readonly 12: "0.75rem";
                 readonly 13: "0.8125rem";
-                readonly 15: "0.9375rem";
-                readonly 17: "1.0625rem";
+                readonly 14: "0.875rem";
+                readonly 16: "1rem";
                 readonly 20: "1.25rem";
-                readonly 24: "1.5rem";
-                readonly 32: "2rem";
-                readonly 44: "2.75rem";
+                readonly 28: "1.75rem";
+                readonly 40: "2.5rem";
+                readonly 56: "3.5rem";
             };
             readonly borderRadius: {
                 readonly none: "0px";
                 readonly control: "2px";
-                readonly panel: "2px";
+                readonly panel: "0px";
                 readonly pill: "999px";
             };
             readonly spacing: {

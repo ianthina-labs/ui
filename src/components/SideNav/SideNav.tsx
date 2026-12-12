@@ -1,9 +1,8 @@
 import * as React from "react";
-import { ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
 import { cn } from "../../utils/cn";
-import { Logo } from "../../logo/Logo";
+import { Shell } from "../Shell";
+import { FacetIcon } from "../../icons";
 import { navigation, footerNav, type NavGroup } from "../../navigation/products";
-import { Badge } from "../Badge";
 import { ChainBadge } from "../ChainBadge";
 
 export interface SideNavProps {
@@ -51,21 +50,12 @@ export function SideNav({
 
   const body = (
     <aside
-      className={cn(
-        "ia-sidenav",
-        collapsed && "ia-sidenav--collapsed",
-        className,
-      )}
+      className={cn("ia-sidenav", collapsed && "ia-sidenav--collapsed", className)}
       aria-label="Product navigation"
     >
       <div className="ia-sidenav-brand">
-        <button
-          type="button"
-          className="ia-sidenav-brand-btn"
-          onClick={() => nav("/")}
-          aria-label="Ianthina Hub"
-        >
-          <Logo size={collapsed ? 20 : 22} tone="auto" />
+        <button type="button" className="ia-sidenav-brand-btn" onClick={() => nav("/")} aria-label="Ianthina Hub">
+          <Shell size={collapsed ? 20 : 22} />
           {!collapsed ? (
             <span className="ia-sidenav-wordmark">
               <span className="ia-sidenav-word-ianthina">Ianthina</span>
@@ -79,11 +69,7 @@ export function SideNav({
           aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
           onClick={() => onCollapsedChange?.(!collapsed)}
         >
-          {collapsed ? (
-            <ChevronRight size={14} strokeWidth={1.5} aria-hidden />
-          ) : (
-            <ChevronLeft size={14} strokeWidth={1.5} aria-hidden />
-          )}
+          <FacetIcon name="chevron" size={14} className={collapsed ? undefined : "ia-rotate-180"} />
         </button>
       </div>
 
@@ -110,11 +96,18 @@ export function SideNav({
             title={item.label}
             onClick={() => nav(item.href)}
           >
-            <span className="ia-sidenav-link-label">{collapsed ? item.label.slice(0, 1) : item.label}</span>
+            {!collapsed ? item.label : item.label.slice(0, 1)}
           </button>
         ))}
-        <div className="ia-sidenav-wallet">
-          {!collapsed ? <ChainBadge /> : null}
+        <div className="ia-sidenav-env">
+          {!collapsed ? (
+            <>
+              <span className="ia-meta">environment</span>
+              <ChainBadge />
+            </>
+          ) : (
+            <span className="ia-status-dot ia-status-dot--testnet" title="testnet" />
+          )}
           {walletSlot}
         </div>
       </div>
@@ -126,12 +119,7 @@ export function SideNav({
       <div className="ia-sidenav-desktop">{body}</div>
       {mobileOpen ? (
         <div className="ia-sidenav-mobile">
-          <button
-            type="button"
-            className="ia-overlay"
-            aria-label="Close navigation"
-            onClick={() => onMobileOpenChange?.(false)}
-          />
+          <button type="button" className="ia-overlay" aria-label="Close navigation" onClick={() => onMobileOpenChange?.(false)} />
           <div className="ia-sidenav-mobile-panel">{body}</div>
         </div>
       ) : null}
@@ -140,19 +128,10 @@ export function SideNav({
 }
 
 function SideNavGroup({
-  group,
-  current,
-  collapsed,
-  open,
-  onToggle,
-  onNavigate,
+  group, current, collapsed, open, onToggle, onNavigate,
 }: {
-  group: NavGroup;
-  current: string;
-  collapsed: boolean;
-  open: boolean;
-  onToggle: () => void;
-  onNavigate: (href: string) => void;
+  group: NavGroup; current: string; collapsed: boolean; open: boolean;
+  onToggle: () => void; onNavigate: (href: string) => void;
 }) {
   const groupActive = group.items.some((i) => isActive(current, i.href)) || isActive(current, group.href);
   return (
@@ -162,18 +141,13 @@ function SideNavGroup({
         className={cn("ia-sidenav-group-btn", groupActive && "ia-sidenav-group-btn--active")}
         aria-expanded={collapsed ? undefined : open}
         title={group.label}
-        onClick={() => {
-          if (collapsed) onNavigate(group.href);
-          else onToggle();
-        }}
+        onClick={() => { if (collapsed) onNavigate(group.href); else onToggle(); }}
       >
-        <span className="ia-sidenav-group-label">{collapsed ? group.label.slice(0, 1) : group.label}</span>
+        <FacetIcon name={group.icon} size={16} className="ia-sidenav-icon" />
         {!collapsed ? (
           <>
-            <Badge tone="neutral">{group.status}</Badge>
-            <span className="ia-sidenav-chevron" aria-hidden>
-              {open ? <Minus size={12} strokeWidth={1.5} /> : <Plus size={12} strokeWidth={1.5} />}
-            </span>
+            <span className="ia-sidenav-group-label">{group.label}</span>
+            <span className="ia-sidenav-count ia-mono">{group.items.length}</span>
           </>
         ) : null}
       </button>
@@ -183,10 +157,7 @@ function SideNavGroup({
             <li key={item.id}>
               <button
                 type="button"
-                className={cn(
-                  "ia-sidenav-sub-link",
-                  isActive(current, item.href) && "ia-sidenav-sub-link--active",
-                )}
+                className={cn("ia-sidenav-sub-link", isActive(current, item.href) && "ia-sidenav-sub-link--active")}
                 onClick={() => onNavigate(item.href)}
               >
                 {item.label}
