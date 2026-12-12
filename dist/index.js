@@ -891,7 +891,10 @@ function Table({
           "data-selected": selectedKey === key || void 0,
           className: cn(onRowClick && "ia-table-row--interactive"),
           onClick: onRowClick ? () => onRowClick(row) : void 0,
-          children: columns.map((col) => /* @__PURE__ */ jsx("td", { style: { textAlign: col.align }, children: col.render ? col.render(row) : col.accessor?.(row) ?? null }, col.key))
+          children: columns.map((col) => {
+            const label = typeof col.header === "string" || typeof col.header === "number" ? String(col.header) : col.key;
+            return /* @__PURE__ */ jsx("td", { style: { textAlign: col.align }, "data-label": label, children: col.render ? col.render(row) : col.accessor?.(row) ?? null }, col.key);
+          })
         },
         key
       );
@@ -1842,18 +1845,30 @@ function IntentBar({
     }
   );
   if (!dialogMode) return bar;
-  return /* @__PURE__ */ jsxs("div", { className: "ia-intent-root", role: "dialog", "aria-modal": "true", "aria-label": "Intent bar", children: [
-    /* @__PURE__ */ jsx(
-      "button",
-      {
-        type: "button",
-        className: "ia-overlay",
-        "aria-label": "Close",
-        onClick: () => onOpenChange?.(false)
-      }
-    ),
-    /* @__PURE__ */ jsx("div", { className: "ia-intent-dialog-frame", children: bar })
-  ] });
+  return /* @__PURE__ */ jsxs(
+    "div",
+    {
+      className: cn(
+        "ia-intent-root",
+        className?.includes("ia-intent--sheet") && "ia-intent-root--sheet"
+      ),
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-label": "Intent bar",
+      children: [
+        /* @__PURE__ */ jsx(
+          "button",
+          {
+            type: "button",
+            className: "ia-overlay",
+            "aria-label": "Close",
+            onClick: () => onOpenChange?.(false)
+          }
+        ),
+        /* @__PURE__ */ jsx("div", { className: "ia-intent-dialog-frame", children: bar })
+      ]
+    }
+  );
 }
 
 // src/motion/tokens.ts
@@ -2045,6 +2060,170 @@ function LiveShell3D({
     /* @__PURE__ */ jsx(OrbitControls, { enableZoom: false, enablePan: false, autoRotate: state === "idle", autoRotateSpeed: 0.6 })
   ] }) });
 }
+function AppBar({
+  title,
+  subtitle,
+  onBack,
+  showBack = false,
+  trailing,
+  className
+}) {
+  return /* @__PURE__ */ jsxs("header", { className: cn("ia-app-bar", className), children: [
+    showBack ? /* @__PURE__ */ jsx(
+      "button",
+      {
+        type: "button",
+        className: "ia-app-bar-back",
+        "aria-label": "Back",
+        onClick: onBack,
+        children: /* @__PURE__ */ jsx("span", { className: "ia-app-bar-back-icon", "aria-hidden": true, children: /* @__PURE__ */ jsx(FacetIcon, { name: "chevron", size: 16 }) })
+      }
+    ) : /* @__PURE__ */ jsx("span", { className: "ia-app-bar-lead", "aria-hidden": true }),
+    /* @__PURE__ */ jsxs("div", { className: "ia-app-bar-titles", children: [
+      /* @__PURE__ */ jsx("h1", { className: "ia-app-bar-title", children: title }),
+      subtitle ? /* @__PURE__ */ jsx("p", { className: "ia-app-bar-subtitle", children: subtitle }) : null
+    ] }),
+    /* @__PURE__ */ jsx("div", { className: "ia-app-bar-trailing", children: trailing })
+  ] });
+}
+function BottomSheet({
+  open,
+  onOpenChange,
+  title,
+  children,
+  footer,
+  className
+}) {
+  return /* @__PURE__ */ jsx(DialogPrimitive.Root, { open, onOpenChange, children: /* @__PURE__ */ jsxs(DialogPrimitive.Portal, { children: [
+    /* @__PURE__ */ jsx(DialogPrimitive.Overlay, { className: "ia-bottom-sheet-overlay" }),
+    /* @__PURE__ */ jsxs(
+      DialogPrimitive.Content,
+      {
+        className: cn("ia-bottom-sheet", className),
+        "aria-describedby": void 0,
+        children: [
+          /* @__PURE__ */ jsx("div", { className: "ia-bottom-sheet-handle", "aria-hidden": true }),
+          title ? /* @__PURE__ */ jsx(DialogPrimitive.Title, { className: "ia-bottom-sheet-title", children: title }) : /* @__PURE__ */ jsx(DialogPrimitive.Title, { className: "ia-sr-only", children: "Sheet" }),
+          /* @__PURE__ */ jsx("div", { className: "ia-bottom-sheet-content", children }),
+          footer ? /* @__PURE__ */ jsx("div", { className: "ia-bottom-sheet-footer", children: footer }) : null
+        ]
+      }
+    )
+  ] }) });
+}
+var PRIMARY_TABS = [
+  { id: "account", label: "Account", href: "/app", icon: "account" },
+  { id: "scan", label: "Scan", href: "/scan", icon: "scan" },
+  { id: "migrate", label: "Migrate", href: "/migrate", icon: "migrate" },
+  { id: "vault", label: "Vault", href: "/vault", icon: "vault" },
+  { id: "guard", label: "Guard", href: "/guard", icon: "guard" }
+];
+var MORE_ITEMS = [
+  { id: "sunset", label: "Sunset", href: "/sunset", icon: "sunset" },
+  { id: "settings", label: "Settings", href: "/settings", icon: "settings" }
+];
+function matchTab(current, href) {
+  if (current === href) return true;
+  if (href === "/app") return current === "/app" || current.startsWith("/app/");
+  return current === href || current.startsWith(`${href}/`);
+}
+function MobileTabBar({ current, onNavigate, className }) {
+  const [moreOpen, setMoreOpen] = React19.useState(false);
+  const moreActive = MORE_ITEMS.some((t) => matchTab(current, t.href));
+  return /* @__PURE__ */ jsxs(Fragment, { children: [
+    /* @__PURE__ */ jsxs(
+      "nav",
+      {
+        className: cn("ia-mobile-tabbar", className),
+        "aria-label": "Primary",
+        children: [
+          PRIMARY_TABS.map((tab) => {
+            const active = matchTab(current, tab.href);
+            return /* @__PURE__ */ jsxs(
+              "button",
+              {
+                type: "button",
+                className: cn("ia-mobile-tabbar-item", active && "ia-mobile-tabbar-item--active"),
+                "aria-current": active ? "page" : void 0,
+                onClick: () => onNavigate?.(tab.href),
+                children: [
+                  /* @__PURE__ */ jsx("span", { className: "ia-mobile-tabbar-icon", "aria-hidden": true, children: /* @__PURE__ */ jsx(FacetIcon, { name: tab.icon, size: 18 }) }),
+                  /* @__PURE__ */ jsx("span", { className: "ia-mobile-tabbar-label", children: tab.label }),
+                  active ? /* @__PURE__ */ jsx("span", { className: "ia-mobile-tabbar-mark", "aria-hidden": true }) : null
+                ]
+              },
+              tab.id
+            );
+          }),
+          /* @__PURE__ */ jsxs(
+            "button",
+            {
+              type: "button",
+              className: cn(
+                "ia-mobile-tabbar-item",
+                (moreOpen || moreActive) && "ia-mobile-tabbar-item--active"
+              ),
+              "aria-haspopup": "dialog",
+              "aria-expanded": moreOpen,
+              onClick: () => setMoreOpen(true),
+              children: [
+                /* @__PURE__ */ jsx("span", { className: "ia-mobile-tabbar-icon", "aria-hidden": true, children: /* @__PURE__ */ jsx(FacetIcon, { name: "menu", size: 18 }) }),
+                /* @__PURE__ */ jsx("span", { className: "ia-mobile-tabbar-label", children: "More" }),
+                moreActive ? /* @__PURE__ */ jsx("span", { className: "ia-mobile-tabbar-mark", "aria-hidden": true }) : null
+              ]
+            }
+          )
+        ]
+      }
+    ),
+    /* @__PURE__ */ jsx(
+      BottomSheet,
+      {
+        open: moreOpen,
+        onOpenChange: setMoreOpen,
+        title: "More",
+        children: /* @__PURE__ */ jsx("ul", { className: "ia-mobile-more-list", children: MORE_ITEMS.map((item) => {
+          const active = matchTab(current, item.href);
+          return /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsxs(
+            "button",
+            {
+              type: "button",
+              className: cn(
+                "ia-mobile-more-item",
+                active && "ia-mobile-more-item--active"
+              ),
+              "aria-current": active ? "page" : void 0,
+              onClick: () => {
+                setMoreOpen(false);
+                onNavigate?.(item.href);
+              },
+              children: [
+                /* @__PURE__ */ jsx(FacetIcon, { name: item.icon, size: 18 }),
+                /* @__PURE__ */ jsx("span", { children: item.label })
+              ]
+            }
+          ) }, item.id);
+        }) })
+      }
+    )
+  ] });
+}
+function useIsMobile(query = "(max-width: 767px)") {
+  const [mobile, setMobile] = React19.useState(false);
+  React19.useEffect(() => {
+    const mq = window.matchMedia(query);
+    const sync = () => setMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, [query]);
+  return mobile;
+}
+function parentPath(pathname) {
+  const parts = pathname.split("/").filter(Boolean);
+  if (parts.length <= 1) return void 0;
+  return `/${parts.slice(0, -1).join("/")}`;
+}
 function HubShell({
   current,
   theme = "dark",
@@ -2063,10 +2242,13 @@ function HubShell({
   intentMentions,
   intentSlashCommands
 }) {
+  const isMobile = useIsMobile();
   const [collapsed, setCollapsed] = React19.useState(false);
   const [mobileOpen, setMobileOpen] = React19.useState(false);
   const [intentOpen, setIntentOpen] = React19.useState(false);
   const { group, item } = findNavByPath(current);
+  const backHref = parentPath(current);
+  const showBack = Boolean(backHref && backHref !== current);
   React19.useEffect(() => {
     const onKey = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -2088,92 +2270,186 @@ function HubShell({
       /* @__PURE__ */ jsx("span", { className: "ia-mono", children: item.label })
     ] }) : null
   ] });
-  const showDock = Boolean(agentDock) && agentDockOpen;
-  return /* @__PURE__ */ jsxs(ThemeProvider, { theme: theme === "system" ? "system" : theme, className: cn("ia-hub", agentDock && "ia-hub--agent", className), children: [
-    /* @__PURE__ */ jsxs("div", { className: "ia-hub-layout", children: [
-      /* @__PURE__ */ jsx(
-        SideNav,
-        {
-          current,
-          collapsed,
-          onCollapsedChange: setCollapsed,
-          onNavigate,
-          mobileOpen,
-          onMobileOpenChange: setMobileOpen
-        }
-      ),
-      /* @__PURE__ */ jsxs("div", { className: cn("ia-hub-stage", showDock && "ia-hub-with-dock"), children: [
-        /* @__PURE__ */ jsxs("div", { className: cn("ia-hub-main", showDock && "ia-hub-main-col"), children: [
-          /* @__PURE__ */ jsxs("header", { className: "ia-topbar", children: [
-            /* @__PURE__ */ jsx(
-              Button,
-              {
-                variant: "ghost",
-                size: "sm",
-                className: "ia-topbar-menu",
-                "aria-label": "Open navigation",
-                onClick: () => setMobileOpen(true),
-                children: /* @__PURE__ */ jsx(FacetIcon, { name: "menu", size: 16 })
-              }
-            ),
-            crumbs,
-            /* @__PURE__ */ jsx("div", { className: "ia-topbar-spacer" }),
-            statusLine,
-            /* @__PURE__ */ jsxs(Button, { variant: "secondary", size: "sm", onClick: () => setIntentOpen(true), "aria-keyshortcuts": "Meta+K", children: [
-              /* @__PURE__ */ jsx(LiveShell, { size: 14, progress: 0.55, state: "idle", staticFallback: true }),
-              /* @__PURE__ */ jsx("span", { className: "ia-meta", children: "intent" }),
-              /* @__PURE__ */ jsx("span", { className: "ia-mono", children: "\u2318K" })
-            ] }),
-            agentDock ? /* @__PURE__ */ jsx(
-              Button,
-              {
-                variant: "ghost",
-                size: "sm",
-                "aria-pressed": agentDockOpen,
-                "aria-label": "Toggle agent dock",
-                onClick: () => onAgentDockOpenChange?.(!agentDockOpen),
-                children: /* @__PURE__ */ jsx(FacetIcon, { name: "guard", size: 14 })
-              }
-            ) : null,
-            /* @__PURE__ */ jsx(ChainBadge, {}),
-            onThemeChange ? /* @__PURE__ */ jsx(
-              Button,
-              {
-                variant: "ghost",
-                size: "sm",
-                "aria-label": "Toggle theme",
-                onClick: () => onThemeChange(theme === "dark" ? "light" : "dark"),
-                children: theme === "dark" ? "LT" : "DK"
-              }
-            ) : null,
-            walletSlot ? /* @__PURE__ */ jsx("div", { className: "ia-topbar-wallet", children: walletSlot }) : null
-          ] }),
-          /* @__PURE__ */ jsx("main", { className: "ia-hub-content ia-hub-content--grid", children })
-        ] }),
-        showDock ? agentDock : null
-      ] })
-    ] }),
+  const showDock = Boolean(agentDock) && agentDockOpen && !isMobile;
+  const appTitle = group?.label ?? item?.label ?? "Ianthina";
+  const appSubtitle = item && group && item.label !== group.label ? item.label : void 0;
+  const intentTrailing = /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsx(
-      IntentBar,
+      Button,
       {
-        open: intentOpen,
-        onOpenChange: setIntentOpen,
-        size: "hero",
-        placeholder: "Ask Ianthina \u2014 scan, migrate, guard\u2026",
-        suggestions: intentSuggestions,
-        mentions: intentMentions,
-        slashCommands: intentSlashCommands,
-        onSubmit: (value, meta) => {
-          onIntentSubmit?.(value, meta);
-          setIntentOpen(false);
-          if (!onIntentSubmit && value.startsWith("/")) {
-            const path = value.split(/\s+/)[0]?.slice(1);
-            if (path) onNavigate?.(`/${path}`);
-          }
-        },
-        voiceEnabled: true
+        variant: "ghost",
+        size: "sm",
+        className: "ia-app-bar-intent",
+        onClick: () => setIntentOpen(true),
+        "aria-label": "Open intent",
+        "aria-keyshortcuts": "Meta+K",
+        children: /* @__PURE__ */ jsx(LiveShell, { size: 14, progress: 0.55, state: "idle", staticFallback: true })
       }
-    )
+    ),
+    walletSlot ? /* @__PURE__ */ jsx("div", { className: "ia-topbar-wallet", children: walletSlot }) : null
+  ] });
+  return /* @__PURE__ */ jsxs(
+    ThemeProvider,
+    {
+      theme: theme === "system" ? "system" : theme,
+      className: cn(
+        "ia-hub",
+        agentDock && "ia-hub--agent",
+        isMobile && "ia-hub--mobile",
+        className
+      ),
+      children: [
+        /* @__PURE__ */ jsxs("div", { className: "ia-hub-layout", children: [
+          !isMobile ? /* @__PURE__ */ jsx(
+            SideNav,
+            {
+              current,
+              collapsed,
+              onCollapsedChange: setCollapsed,
+              onNavigate,
+              mobileOpen,
+              onMobileOpenChange: setMobileOpen
+            }
+          ) : null,
+          /* @__PURE__ */ jsxs("div", { className: cn("ia-hub-stage", showDock && "ia-hub-with-dock"), children: [
+            /* @__PURE__ */ jsxs("div", { className: cn("ia-hub-main", showDock && "ia-hub-main-col"), children: [
+              isMobile ? /* @__PURE__ */ jsx(
+                AppBar,
+                {
+                  title: appTitle,
+                  subtitle: appSubtitle,
+                  showBack,
+                  onBack: () => {
+                    if (backHref) onNavigate?.(backHref);
+                  },
+                  trailing: intentTrailing
+                }
+              ) : /* @__PURE__ */ jsxs("header", { className: "ia-topbar", children: [
+                /* @__PURE__ */ jsx(
+                  Button,
+                  {
+                    variant: "ghost",
+                    size: "sm",
+                    className: "ia-topbar-menu",
+                    "aria-label": "Open navigation",
+                    onClick: () => setMobileOpen(true),
+                    children: /* @__PURE__ */ jsx(FacetIcon, { name: "menu", size: 16 })
+                  }
+                ),
+                crumbs,
+                /* @__PURE__ */ jsx("div", { className: "ia-topbar-spacer" }),
+                statusLine,
+                /* @__PURE__ */ jsxs(
+                  Button,
+                  {
+                    variant: "secondary",
+                    size: "sm",
+                    onClick: () => setIntentOpen(true),
+                    "aria-keyshortcuts": "Meta+K",
+                    children: [
+                      /* @__PURE__ */ jsx(LiveShell, { size: 14, progress: 0.55, state: "idle", staticFallback: true }),
+                      /* @__PURE__ */ jsx("span", { className: "ia-meta", children: "intent" }),
+                      /* @__PURE__ */ jsx("span", { className: "ia-mono", children: "\u2318K" })
+                    ]
+                  }
+                ),
+                agentDock ? /* @__PURE__ */ jsx(
+                  Button,
+                  {
+                    variant: "ghost",
+                    size: "sm",
+                    "aria-pressed": agentDockOpen,
+                    "aria-label": "Toggle agent dock",
+                    onClick: () => onAgentDockOpenChange?.(!agentDockOpen),
+                    children: /* @__PURE__ */ jsx(FacetIcon, { name: "guard", size: 14 })
+                  }
+                ) : null,
+                /* @__PURE__ */ jsx(ChainBadge, {}),
+                onThemeChange ? /* @__PURE__ */ jsx(
+                  Button,
+                  {
+                    variant: "ghost",
+                    size: "sm",
+                    "aria-label": "Toggle theme",
+                    onClick: () => onThemeChange(theme === "dark" ? "light" : "dark"),
+                    children: theme === "dark" ? "LT" : "DK"
+                  }
+                ) : null,
+                walletSlot ? /* @__PURE__ */ jsx("div", { className: "ia-topbar-wallet", children: walletSlot }) : null
+              ] }),
+              /* @__PURE__ */ jsx("main", { className: "ia-hub-content ia-hub-content--grid", children })
+            ] }),
+            showDock ? agentDock : null
+          ] })
+        ] }),
+        isMobile ? /* @__PURE__ */ jsx(MobileTabBar, { current, onNavigate }) : null,
+        /* @__PURE__ */ jsx(
+          IntentBar,
+          {
+            open: intentOpen,
+            onOpenChange: setIntentOpen,
+            size: "hero",
+            className: isMobile ? "ia-intent--sheet" : void 0,
+            placeholder: "Ask Ianthina \u2014 scan, migrate, guard\u2026",
+            suggestions: intentSuggestions,
+            mentions: intentMentions,
+            slashCommands: intentSlashCommands,
+            onSubmit: (value, meta) => {
+              onIntentSubmit?.(value, meta);
+              setIntentOpen(false);
+              if (!onIntentSubmit && value.startsWith("/")) {
+                const path = value.split(/\s+/)[0]?.slice(1);
+                if (path) onNavigate?.(`/${path}`);
+              }
+            },
+            voiceEnabled: true
+          }
+        )
+      ]
+    }
+  );
+}
+function ListCard({
+  title,
+  subtitle,
+  meta,
+  trailing,
+  onClick,
+  children,
+  className
+}) {
+  const interactive = Boolean(onClick);
+  if (interactive) {
+    return /* @__PURE__ */ jsxs(
+      "button",
+      {
+        type: "button",
+        className: cn("ia-list-card", "ia-list-card--interactive", className),
+        onClick,
+        children: [
+          /* @__PURE__ */ jsxs("div", { className: "ia-list-card-row", children: [
+            /* @__PURE__ */ jsxs("div", { className: "ia-list-card-main", children: [
+              /* @__PURE__ */ jsx("div", { className: "ia-list-card-title", children: title }),
+              subtitle ? /* @__PURE__ */ jsx("div", { className: "ia-list-card-subtitle", children: subtitle }) : null
+            ] }),
+            meta != null ? /* @__PURE__ */ jsx("div", { className: "ia-list-card-meta", children: meta }) : null,
+            trailing != null ? /* @__PURE__ */ jsx("div", { className: "ia-list-card-trailing", children: trailing }) : null
+          ] }),
+          children ? /* @__PURE__ */ jsx("div", { className: "ia-list-card-body", children }) : null
+        ]
+      }
+    );
+  }
+  return /* @__PURE__ */ jsxs("div", { className: cn("ia-list-card", className), children: [
+    /* @__PURE__ */ jsxs("div", { className: "ia-list-card-row", children: [
+      /* @__PURE__ */ jsxs("div", { className: "ia-list-card-main", children: [
+        /* @__PURE__ */ jsx("div", { className: "ia-list-card-title", children: title }),
+        subtitle ? /* @__PURE__ */ jsx("div", { className: "ia-list-card-subtitle", children: subtitle }) : null
+      ] }),
+      meta != null ? /* @__PURE__ */ jsx("div", { className: "ia-list-card-meta", children: meta }) : null,
+      trailing != null ? /* @__PURE__ */ jsx("div", { className: "ia-list-card-trailing", children: trailing }) : null
+    ] }),
+    children ? /* @__PURE__ */ jsx("div", { className: "ia-list-card-body", children }) : null
   ] });
 }
 function flatten() {
@@ -3283,6 +3559,29 @@ function LandingNav({
   className,
   ...props
 }) {
+  const [menuOpen, setMenuOpen] = React19.useState(false);
+  React19.useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [menuOpen]);
+  const go = (href) => {
+    setMenuOpen(false);
+    onNavigate?.(href);
+  };
+  const launch = () => {
+    setMenuOpen(false);
+    onLaunch?.();
+    onNavigate?.(products[0]?.path ?? "/app");
+  };
   return /* @__PURE__ */ jsxs("header", { className: cn("ia-landing-nav", className), ...props, children: [
     /* @__PURE__ */ jsx(
       "a",
@@ -3293,7 +3592,7 @@ function LandingNav({
         onClick: (e) => {
           if (onNavigate) {
             e.preventDefault();
-            onNavigate("/");
+            go("/");
           }
         },
         children: /* @__PURE__ */ jsx(Logo, { variant: "lockup", tone: "light", size: 72 })
@@ -3306,25 +3605,79 @@ function LandingNav({
         onClick: (e) => {
           if (onNavigate) {
             e.preventDefault();
-            onNavigate(l.href);
+            go(l.href);
           }
         },
         children: l.label
       },
       l.href
     )) }),
-    /* @__PURE__ */ jsx("div", { className: "ia-landing-nav-actions", children: /* @__PURE__ */ jsx(
-      Button,
+    /* @__PURE__ */ jsxs("div", { className: "ia-landing-nav-actions", children: [
+      /* @__PURE__ */ jsx(
+        Button,
+        {
+          variant: "primary",
+          size: "sm",
+          className: "ia-landing-nav-launch",
+          onClick: launch,
+          children: "Launch app"
+        }
+      ),
+      /* @__PURE__ */ jsx(
+        "button",
+        {
+          type: "button",
+          className: "ia-landing-nav-menu-btn",
+          "aria-label": menuOpen ? "Close menu" : "Open menu",
+          "aria-expanded": menuOpen,
+          "aria-controls": "ia-landing-nav-sheet",
+          onClick: () => setMenuOpen((v) => !v),
+          children: /* @__PURE__ */ jsx(FacetIcon, { name: "menu", size: 20 })
+        }
+      )
+    ] }),
+    menuOpen ? /* @__PURE__ */ jsxs(
+      "div",
       {
-        variant: "primary",
-        size: "sm",
-        onClick: () => {
-          onLaunch?.();
-          onNavigate?.(products[0]?.path ?? "/app");
-        },
-        children: "Launch app"
+        id: "ia-landing-nav-sheet",
+        className: "ia-landing-nav-sheet",
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-label": "Navigation",
+        children: [
+          /* @__PURE__ */ jsxs("div", { className: "ia-landing-nav-sheet-head", children: [
+            /* @__PURE__ */ jsx(Logo, { variant: "lockup", tone: "light", size: 48 }),
+            /* @__PURE__ */ jsx(
+              "button",
+              {
+                type: "button",
+                className: "ia-landing-nav-menu-btn",
+                "aria-label": "Close menu",
+                onClick: () => setMenuOpen(false),
+                children: /* @__PURE__ */ jsx("span", { className: "ia-landing-nav-close-glyph", "aria-hidden": true, children: "\xD7" })
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsx("nav", { className: "ia-landing-nav-sheet-links", "aria-label": "Products", children: links.map((l) => /* @__PURE__ */ jsxs(
+            "a",
+            {
+              href: l.href,
+              className: "ia-landing-nav-sheet-link",
+              onClick: (e) => {
+                e.preventDefault();
+                go(l.href);
+              },
+              children: [
+                /* @__PURE__ */ jsx("span", { children: l.label }),
+                /* @__PURE__ */ jsx(FacetIcon, { name: "chevron", size: 16 })
+              ]
+            },
+            l.href
+          )) }),
+          /* @__PURE__ */ jsx("div", { className: "ia-landing-nav-sheet-foot", children: /* @__PURE__ */ jsx(Button, { variant: "primary", onClick: launch, className: "ia-landing-nav-sheet-launch", children: "Launch app" }) })
+        ]
       }
-    ) })
+    ) : null
   ] });
 }
 function MetricColumn({
@@ -3681,19 +4034,20 @@ function LiveRunSection({
             "%"
           ] })
         ] }),
-        /* @__PURE__ */ jsx(
+        /* @__PURE__ */ jsx("div", { className: "ia-live-run-seal-stage", children: /* @__PURE__ */ jsx(
           LiveShell,
           {
-            size: 140,
+            size: 120,
             progress,
             state: ready ? "success" : "working"
           }
-        ),
-        /* @__PURE__ */ jsx(ChamberMeter, { value: progress, size: 56, label: "chamber fill" }),
+        ) }),
         /* @__PURE__ */ jsxs("div", { className: "ia-live-run-seal-meta ia-mono", children: [
           "chambers ",
           Math.round(progress * 11),
-          " / 11",
+          " / 11 \xB7 ",
+          Math.round(progress * 100),
+          "%",
           /* @__PURE__ */ jsx("br", {}),
           ready ? "plan ready for approve" : "filling under active tools"
         ] }),
@@ -3754,7 +4108,8 @@ function ProductIndex({
             /* @__PURE__ */ jsx("span", { className: "ia-product-index-n ia-mono", children: n }),
             /* @__PURE__ */ jsx("span", { className: "ia-product-index-name", children: p.name }),
             /* @__PURE__ */ jsx("span", { className: "ia-product-index-path ia-mono", children: p.path }),
-            /* @__PURE__ */ jsx("span", { className: "ia-product-index-primitive ia-mono", children: p.primitive })
+            /* @__PURE__ */ jsx("span", { className: "ia-product-index-primitive ia-mono", children: p.primitive }),
+            /* @__PURE__ */ jsx("span", { className: "ia-product-index-chevron", "aria-hidden": true, children: /* @__PURE__ */ jsx(FacetIcon, { name: "chevron", size: 16 }) })
           ]
         }
       ) }, p.id);
@@ -4116,6 +4471,6 @@ function AmountInput({
   ] });
 }
 
-export { ActionCard, AddressPill, AgentDock, AgentRegistry, AgentSnippet, Alert, AmountInput, AppPanel, Badge, Button, ChainBadge, ChamberLoader, ChamberMeter, Checkbox, CommandPalette, ConstructionSpiral, ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, Countdown, DEFAULT_LANDING_METRICS, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, EmptyState, ErrorState, FacetIcon, FacetIdenticon, FacetWipe, Footer, HowItWorks, HubShell, Inspector, InspectorRow, InspectorSection, IntentBar, LandingHeroQuant, LandingHowItWorks, LandingNav, LiveFeed, LiveRunSection, LiveShell, LiveShell3D, Logo, Magnetic, MarketingSection, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuShortcut, MenuTrigger, MetricColumn, NotificationBanner, Panel, PlanCard, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductCard, ProductGrid, ProductIndex, ProductsTable, Progress, ReadoutStrip, RiskMeter, SegmentedControl, Select, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Shell, ShellConstructionFigure, SideNav, Sidebar, SignatureBadge, Skeleton, SkeletonRows, Slider, SourceList, Sparkline, Spinner, Stagger, StatNumeral, Stepper, StreamingText, Table, Tabs, TabsContent, TabsList, TabsTrigger, TextField, ThemeProvider, TickNumber, Ticker, Toast, ToastProvider, ToastViewport, Toggle, ToolTrace, Toolbar, ToolbarGroup, ToolbarSpacer, Tooltip, TrafficLights, TxStatus, WalletButton, WalletButtonUI, Window, buttonVariants, cn, findNavByPath, footerNav, hubFacts, motionTokens, navigation, prefersReducedMotion, products, usePrefersReducedMotion2 as usePrefersReducedMotion };
+export { ActionCard, AddressPill, AgentDock, AgentRegistry, AgentSnippet, Alert, AmountInput, AppBar, AppPanel, Badge, BottomSheet, Button, ChainBadge, ChamberLoader, ChamberMeter, Checkbox, CommandPalette, ConstructionSpiral, ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, Countdown, DEFAULT_LANDING_METRICS, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, EmptyState, ErrorState, FacetIcon, FacetIdenticon, FacetWipe, Footer, HowItWorks, HubShell, Inspector, InspectorRow, InspectorSection, IntentBar, LandingHeroQuant, LandingHowItWorks, LandingNav, ListCard, LiveFeed, LiveRunSection, LiveShell, LiveShell3D, Logo, Magnetic, MarketingSection, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuShortcut, MenuTrigger, MetricColumn, MobileTabBar, NotificationBanner, Panel, PlanCard, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductCard, ProductGrid, ProductIndex, ProductsTable, Progress, ReadoutStrip, RiskMeter, SegmentedControl, Select, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Shell, ShellConstructionFigure, SideNav, Sidebar, SignatureBadge, Skeleton, SkeletonRows, Slider, SourceList, Sparkline, Spinner, Stagger, StatNumeral, Stepper, StreamingText, Table, Tabs, TabsContent, TabsList, TabsTrigger, TextField, ThemeProvider, TickNumber, Ticker, Toast, ToastProvider, ToastViewport, Toggle, ToolTrace, Toolbar, ToolbarGroup, ToolbarSpacer, Tooltip, TrafficLights, TxStatus, WalletButton, WalletButtonUI, Window, buttonVariants, cn, findNavByPath, footerNav, hubFacts, motionTokens, navigation, prefersReducedMotion, products, usePrefersReducedMotion2 as usePrefersReducedMotion };
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map

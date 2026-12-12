@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "../../utils/cn";
 import { products, type ProductInfo } from "../../navigation/products";
+import { FacetIcon } from "../../icons";
 
 export interface ProductIndexProps extends React.HTMLAttributes<HTMLElement> {
   items?: ProductInfo[];
@@ -26,6 +27,7 @@ function orderedProducts(items: ProductInfo[]): ProductInfo[] {
 
 /**
  * Numbered Swiss product list — 01 Account /app … with one primitive each.
+ * On mobile: full-width tappable rows with chevron.
  */
 export function ProductIndex({
   items = products,
@@ -61,6 +63,9 @@ export function ProductIndex({
                 <span className="ia-product-index-name">{p.name}</span>
                 <span className="ia-product-index-path ia-mono">{p.path}</span>
                 <span className="ia-product-index-primitive ia-mono">{p.primitive}</span>
+                <span className="ia-product-index-chevron" aria-hidden>
+                  <FacetIcon name="chevron" size={16} />
+                </span>
               </a>
             </li>
           );

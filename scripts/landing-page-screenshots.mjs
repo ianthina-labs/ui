@@ -116,10 +116,10 @@ const port = 6009;
 const server = await serveStatic(staticDir, port);
 const browser = await chromium.launch();
 
-const checkViewports = [1440, 1280, 390];
+const checkViewports = [1440, 1280, 430, 390, 360];
 for (const width of checkViewports) {
   const page = await browser.newPage({
-    viewport: { width, height: width === 390 ? 844 : 900 },
+    viewport: { width, height: width <= 430 ? 844 : 900 },
     deviceScaleFactor: 1,
   });
   await page.emulateMedia({ colorScheme: "light" });

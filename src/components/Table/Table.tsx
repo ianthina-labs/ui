@@ -90,13 +90,19 @@ export function Table<T>({
                   className={cn(onRowClick && "ia-table-row--interactive")}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                 >
-                  {columns.map((col) => (
-                    <td key={col.key} style={{ textAlign: col.align }}>
-                      {col.render
-                        ? col.render(row)
-                        : (col.accessor?.(row) as React.ReactNode) ?? null}
-                    </td>
-                  ))}
+                  {columns.map((col) => {
+                    const label =
+                      typeof col.header === "string" || typeof col.header === "number"
+                        ? String(col.header)
+                        : col.key;
+                    return (
+                      <td key={col.key} style={{ textAlign: col.align }} data-label={label}>
+                        {col.render
+                          ? col.render(row)
+                          : (col.accessor?.(row) as React.ReactNode) ?? null}
+                      </td>
+                    );
+                  })}
                 </tr>
               );
             })

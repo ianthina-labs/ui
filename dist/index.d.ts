@@ -710,13 +710,79 @@ interface HubShellProps {
     agentDock?: React.ReactNode;
     agentDockOpen?: boolean;
     onAgentDockOpenChange?: (open: boolean) => void;
-    /** IntentBar submit from ⌘K overlay. */
+    /** IntentBar submit from ⌘K overlay / mobile command sheet. */
     onIntentSubmit?: IntentBarProps["onSubmit"];
     intentSuggestions?: IntentBarProps["suggestions"];
     intentMentions?: IntentBarProps["mentions"];
     intentSlashCommands?: IntentBarProps["slashCommands"];
 }
 declare function HubShell({ current, theme, onThemeChange, onNavigate, walletSlot, children, className, breadcrumb, statusLine, agentDock, agentDockOpen, onAgentDockOpenChange, onIntentSubmit, intentSuggestions, intentMentions, intentSlashCommands, }: HubShellProps): React.JSX.Element;
+
+interface MobileTabBarProps {
+    /** Current route path (used to mark the active tab). */
+    current: string;
+    /** Navigate to a tab or More-sheet destination. */
+    onNavigate?: (href: string) => void;
+    className?: string;
+}
+/**
+ * Fixed bottom tab bar for native-mobile HubShell.
+ * Primary product tabs plus a More sheet for Sunset and Settings.
+ * Touch targets are ≥44px with safe-area bottom padding.
+ */
+declare function MobileTabBar({ current, onNavigate, className }: MobileTabBarProps): React.JSX.Element;
+
+interface AppBarProps {
+    /** Primary title (product / page name). */
+    title: string;
+    /** Optional secondary line under the title. */
+    subtitle?: string;
+    /** Called when the back control is pressed. */
+    onBack?: () => void;
+    /** Show the back control (typical on sub-routes). */
+    showBack?: boolean;
+    /** Trailing actions (buttons, badges). */
+    trailing?: React.ReactNode;
+    className?: string;
+}
+/**
+ * Compact top app bar for mobile HubShell — title, optional back, trailing actions.
+ * Touch targets are ≥44px.
+ */
+declare function AppBar({ title, subtitle, onBack, showBack, trailing, className, }: AppBarProps): React.JSX.Element;
+
+interface BottomSheetProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    /** Optional sheet title (visually hidden if omitted — still provide via children). */
+    title?: string;
+    children?: React.ReactNode;
+    footer?: React.ReactNode;
+    className?: string;
+}
+/**
+ * Full-width bottom sheet with drag handle and overlay.
+ * Built on Radix Dialog (same primitive stack as Sheet).
+ * Slide animation is disabled when `prefers-reduced-motion: reduce`.
+ */
+declare function BottomSheet({ open, onOpenChange, title, children, footer, className, }: BottomSheetProps): React.JSX.Element;
+
+interface ListCardProps {
+    title: string;
+    subtitle?: string;
+    /** Right-aligned meta (status, time, amount). */
+    meta?: React.ReactNode;
+    /** Trailing control (chevron, badge, button). */
+    trailing?: React.ReactNode;
+    onClick?: () => void;
+    children?: React.ReactNode;
+    className?: string;
+}
+/**
+ * Stacked list card for mobile table rows — title, optional subtitle/meta,
+ * trailing slot, and optional detail children.
+ */
+declare function ListCard({ title, subtitle, meta, trailing, onClick, children, className, }: ListCardProps): React.JSX.Element;
 
 interface CommandPaletteProps {
     open: boolean;
@@ -996,6 +1062,7 @@ interface LandingNavProps extends React.HTMLAttributes<HTMLElement> {
 }
 /**
  * Landing header: Outfit lockup + product links + Launch app.
+ * Below 960px collapses to logo + menu that opens a full-height sheet.
  */
 declare function LandingNav({ onNavigate, onLaunch, links, className, ...props }: LandingNavProps): React.JSX.Element;
 
@@ -1070,6 +1137,7 @@ interface ProductIndexProps extends React.HTMLAttributes<HTMLElement> {
 }
 /**
  * Numbered Swiss product list — 01 Account /app … with one primitive each.
+ * On mobile: full-width tappable rows with chevron.
  */
 declare function ProductIndex({ items, onNavigate, title, className, ...props }: ProductIndexProps): React.JSX.Element;
 
@@ -1223,4 +1291,4 @@ interface AmountInputProps extends Omit<TextFieldProps, "type" | "endAdornment">
 }
 declare function AmountInput({ tokenSymbol, balance, onMax, className, ...props }: AmountInputProps): React.JSX.Element;
 
-export { ActionCard, type ActionCardProps, AddressPill, type AddressPillProps, AgentDock, type AgentDockProps, type AgentMessage, type AgentRecord, AgentRegistry, type AgentRegistryProps, AgentSnippet, type AgentSnippetProps, Alert, type AlertProps, AmountInput, type AmountInputProps, AppPanel, Badge, type BadgeProps, Button, type ButtonProps, ChainBadge, type ChainBadgeProps, ChamberLoader, type ChamberLoaderProps, ChamberMeter, type ChamberMeterProps, Checkbox, type CheckboxProps, CommandPalette, type CommandPaletteProps, ConstructionSpiral, ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, Countdown, type CountdownProps, DEFAULT_LANDING_METRICS, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, EmptyState, type EmptyStateProps, ErrorState, FacetIcon, type FacetIconProps, FacetIdenticon, type FacetIdenticonProps, type FacetName, type FacetProduct, type FacetUtility, FacetWipe, type FacetWipeProps, Footer, HowItWorks, HubShell, type HubShellProps, type IanthinaColor, type IanthinaTheme, type IanthinaTokens, Inspector, InspectorRow, InspectorSection, IntentBar, type IntentBarProps, type IntentEntityKind, type IntentMention, type IntentSlashCommand, type IntentSuggestion, LandingHeroQuant, type LandingHeroQuantProps, LandingHowItWorks, type LandingHowItWorksProps, type LandingHowStep, type LandingMetric, LandingNav, type LandingNavProps, LiveFeed, type LiveFeedItem, type LiveFeedProps, LiveRunSection, type LiveRunSectionProps, LiveShell, LiveShell3D, type LiveShell3DProps, type LiveShellProps, type LiveShellState, Logo, type LogoAppearance, type LogoProps, type LogoTone, type LogoVariant, Magnetic, type MagneticProps, MarketingSection, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuShortcut, MenuTrigger, MetricColumn, type MetricColumnProps, type NavGroup, type NavItem, NotificationBanner, Panel, type PanelProps, PlanCard, type PlanCardProps, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductCard, ProductGrid, ProductIndex, type ProductIndexProps, type ProductInfo, type ProductStatus, ProductsTable, Progress, type ProgressProps, ReadoutStrip, RiskMeter, type RiskMeterProps, SegmentedControl, type SegmentedControlProps, type SegmentedOption, Select, type SelectOption, type SelectProps, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Shell, ShellConstructionFigure, type ShellConstructionFigureProps, type ShellProps, type ShellVariant, SideNav, type SideNavProps, Sidebar, SignatureBadge, type SignatureBadgeProps, type SignatureState, Skeleton, SkeletonRows, Slider, type SliderProps, SourceList, type SourceListItem, type SourceListProps, Sparkline, type SparklineProps, Spinner, Stagger, type StaggerProps, StatNumeral, type StatNumeralProps, type StatNumeralVariant, Stepper, type StepperProps, type StepperStep, StreamingText, type StreamingTextProps, Table, type TableColumn, type TableProps, Tabs, TabsContent, TabsList, TabsTrigger, TextField, type TextFieldProps, ThemeProvider, type ThemeProviderProps, TickNumber, type TickNumberProps, Ticker, type TickerProps, Toast, type ToastProps, ToastProvider, ToastViewport, Toggle, type ToggleProps, type ToolStep, type ToolStepStatus, ToolTrace, type ToolTraceProps, Toolbar, ToolbarGroup, ToolbarSpacer, Tooltip, type TooltipProps, TrafficLights, TxStatus, type TxStatusProps, type TxStatusValue, WalletButton, WalletButtonUI, type WalletButtonUIProps, Window, type WindowProps, blur, buttonVariants, cn, colors, darkTheme, findNavByPath, footerNav, gradients, hubFacts, lightTheme, motion, motionTokens, navigation, prefersReducedMotion, products, radius, shadows, spacing, tokens, typography, usePrefersReducedMotion, zIndex };
+export { ActionCard, type ActionCardProps, AddressPill, type AddressPillProps, AgentDock, type AgentDockProps, type AgentMessage, type AgentRecord, AgentRegistry, type AgentRegistryProps, AgentSnippet, type AgentSnippetProps, Alert, type AlertProps, AmountInput, type AmountInputProps, AppBar, type AppBarProps, AppPanel, Badge, type BadgeProps, BottomSheet, type BottomSheetProps, Button, type ButtonProps, ChainBadge, type ChainBadgeProps, ChamberLoader, type ChamberLoaderProps, ChamberMeter, type ChamberMeterProps, Checkbox, type CheckboxProps, CommandPalette, type CommandPaletteProps, ConstructionSpiral, ContextMenu, ContextMenuContent, ContextMenuGroup, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger, Countdown, type CountdownProps, DEFAULT_LANDING_METRICS, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, EmptyState, type EmptyStateProps, ErrorState, FacetIcon, type FacetIconProps, FacetIdenticon, type FacetIdenticonProps, type FacetName, type FacetProduct, type FacetUtility, FacetWipe, type FacetWipeProps, Footer, HowItWorks, HubShell, type HubShellProps, type IanthinaColor, type IanthinaTheme, type IanthinaTokens, Inspector, InspectorRow, InspectorSection, IntentBar, type IntentBarProps, type IntentEntityKind, type IntentMention, type IntentSlashCommand, type IntentSuggestion, LandingHeroQuant, type LandingHeroQuantProps, LandingHowItWorks, type LandingHowItWorksProps, type LandingHowStep, type LandingMetric, LandingNav, type LandingNavProps, ListCard, type ListCardProps, LiveFeed, type LiveFeedItem, type LiveFeedProps, LiveRunSection, type LiveRunSectionProps, LiveShell, LiveShell3D, type LiveShell3DProps, type LiveShellProps, type LiveShellState, Logo, type LogoAppearance, type LogoProps, type LogoTone, type LogoVariant, Magnetic, type MagneticProps, MarketingSection, Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuShortcut, MenuTrigger, MetricColumn, type MetricColumnProps, MobileTabBar, type MobileTabBarProps, type NavGroup, type NavItem, NotificationBanner, Panel, type PanelProps, PlanCard, type PlanCardProps, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductCard, ProductGrid, ProductIndex, type ProductIndexProps, type ProductInfo, type ProductStatus, ProductsTable, Progress, type ProgressProps, ReadoutStrip, RiskMeter, type RiskMeterProps, SegmentedControl, type SegmentedControlProps, type SegmentedOption, Select, type SelectOption, type SelectProps, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Shell, ShellConstructionFigure, type ShellConstructionFigureProps, type ShellProps, type ShellVariant, SideNav, type SideNavProps, Sidebar, SignatureBadge, type SignatureBadgeProps, type SignatureState, Skeleton, SkeletonRows, Slider, type SliderProps, SourceList, type SourceListItem, type SourceListProps, Sparkline, type SparklineProps, Spinner, Stagger, type StaggerProps, StatNumeral, type StatNumeralProps, type StatNumeralVariant, Stepper, type StepperProps, type StepperStep, StreamingText, type StreamingTextProps, Table, type TableColumn, type TableProps, Tabs, TabsContent, TabsList, TabsTrigger, TextField, type TextFieldProps, ThemeProvider, type ThemeProviderProps, TickNumber, type TickNumberProps, Ticker, type TickerProps, Toast, type ToastProps, ToastProvider, ToastViewport, Toggle, type ToggleProps, type ToolStep, type ToolStepStatus, ToolTrace, type ToolTraceProps, Toolbar, ToolbarGroup, ToolbarSpacer, Tooltip, type TooltipProps, TrafficLights, TxStatus, type TxStatusProps, type TxStatusValue, WalletButton, WalletButtonUI, type WalletButtonUIProps, Window, type WindowProps, blur, buttonVariants, cn, colors, darkTheme, findNavByPath, footerNav, gradients, hubFacts, lightTheme, motion, motionTokens, navigation, prefersReducedMotion, products, radius, shadows, spacing, tokens, typography, usePrefersReducedMotion, zIndex };

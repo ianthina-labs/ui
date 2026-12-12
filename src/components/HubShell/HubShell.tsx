@@ -8,6 +8,8 @@ import { FacetIcon } from "../../icons";
 import { findNavByPath } from "../../navigation/products";
 import { ThemeProvider, type IanthinaTheme } from "../../theme/ThemeProvider";
 import { LiveShell } from "../LiveShell";
+import { AppBar } from "../AppBar";
+import { MobileTabBar } from "../MobileTabBar";
 
 export interface HubShellProps {
   current: string;
@@ -23,11 +25,29 @@ export interface HubShellProps {
   agentDock?: React.ReactNode;
   agentDockOpen?: boolean;
   onAgentDockOpenChange?: (open: boolean) => void;
-  /** IntentBar submit from ⌘K overlay. */
+  /** IntentBar submit from ⌘K overlay / mobile command sheet. */
   onIntentSubmit?: IntentBarProps["onSubmit"];
   intentSuggestions?: IntentBarProps["suggestions"];
   intentMentions?: IntentBarProps["mentions"];
   intentSlashCommands?: IntentBarProps["slashCommands"];
+}
+
+function useIsMobile(query = "(max-width: 767px)") {
+  const [mobile, setMobile] = React.useState(false);
+  React.useEffect(() => {
+    const mq = window.matchMedia(query);
+    const sync = () => setMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, [query]);
+  return mobile;
+}
+
+function parentPath(pathname: string): string | undefined {
+  const parts = pathname.split("/").filter(Boolean);
+  if (parts.length <= 1) return undefined;
+  return `/${parts.slice(0, -1).join("/")}`;
 }
 
 export function HubShell({
@@ -48,10 +68,13 @@ export function HubShell({
   intentMentions,
   intentSlashCommands,
 }: HubShellProps) {
+  const isMobile = useIsMobile();
   const [collapsed, setCollapsed] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [intentOpen, setIntentOpen] = React.useState(false);
   const { group, item } = findNavByPath(current);
+  const backHref = parentPath(current);
+  const showBack = Boolean(backHref && backHref !== current);
 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -83,72 +106,123 @@ export function HubShell({
       </span>
     );
 
-  const showDock = Boolean(agentDock) && agentDockOpen;
+  const showDock = Boolean(agentDock) && agentDockOpen && !isMobile;
+  const appTitle = group?.label ?? item?.label ?? "Ianthina";
+  const appSubtitle = item && group && item.label !== group.label ? item.label : undefined;
+
+  const intentTrailing = (
+    <>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="ia-app-bar-intent"
+        onClick={() => setIntentOpen(true)}
+        aria-label="Open intent"
+        aria-keyshortcuts="Meta+K"
+      >
+        <LiveShell size={14} progress={0.55} state="idle" staticFallback />
+      </Button>
+      {walletSlot ? <div className="ia-topbar-wallet">{walletSlot}</div> : null}
+    </>
+  );
 
   return (
-    <ThemeProvider theme={theme === "system" ? "system" : theme} className={cn("ia-hub", agentDock && "ia-hub--agent", className)}>
+    <ThemeProvider
+      theme={theme === "system" ? "system" : theme}
+      className={cn(
+        "ia-hub",
+        agentDock && "ia-hub--agent",
+        isMobile && "ia-hub--mobile",
+        className,
+      )}
+    >
       <div className="ia-hub-layout">
-        <SideNav
-          current={current}
-          collapsed={collapsed}
-          onCollapsedChange={setCollapsed}
-          onNavigate={onNavigate}
-          mobileOpen={mobileOpen}
-          onMobileOpenChange={setMobileOpen}
-        />
+        {!isMobile ? (
+          <SideNav
+            current={current}
+            collapsed={collapsed}
+            onCollapsedChange={setCollapsed}
+            onNavigate={onNavigate}
+            mobileOpen={mobileOpen}
+            onMobileOpenChange={setMobileOpen}
+          />
+        ) : null}
         <div className={cn("ia-hub-stage", showDock && "ia-hub-with-dock")}>
           <div className={cn("ia-hub-main", showDock && "ia-hub-main-col")}>
-            <header className="ia-topbar">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="ia-topbar-menu"
-                aria-label="Open navigation"
-                onClick={() => setMobileOpen(true)}
-              >
-                <FacetIcon name="menu" size={16} />
-              </Button>
-              {crumbs}
-              <div className="ia-topbar-spacer" />
-              {statusLine}
-              <Button variant="secondary" size="sm" onClick={() => setIntentOpen(true)} aria-keyshortcuts="Meta+K">
-                <LiveShell size={14} progress={0.55} state="idle" staticFallback />
-                <span className="ia-meta">intent</span>
-                <span className="ia-mono">⌘K</span>
-              </Button>
-              {agentDock ? (
+            {isMobile ? (
+              <AppBar
+                title={appTitle}
+                subtitle={appSubtitle}
+                showBack={showBack}
+                onBack={() => {
+                  if (backHref) onNavigate?.(backHref);
+                }}
+                trailing={intentTrailing}
+              />
+            ) : (
+              <header className="ia-topbar">
                 <Button
                   variant="ghost"
                   size="sm"
-                  aria-pressed={agentDockOpen}
-                  aria-label="Toggle agent dock"
-                  onClick={() => onAgentDockOpenChange?.(!agentDockOpen)}
+                  className="ia-topbar-menu"
+                  aria-label="Open navigation"
+                  onClick={() => setMobileOpen(true)}
                 >
-                  <FacetIcon name="guard" size={14} />
+                  <FacetIcon name="menu" size={16} />
                 </Button>
-              ) : null}
-              <ChainBadge />
-              {onThemeChange ? (
+                {crumbs}
+                <div className="ia-topbar-spacer" />
+                {statusLine}
                 <Button
-                  variant="ghost"
+                  variant="secondary"
                   size="sm"
-                  aria-label="Toggle theme"
-                  onClick={() => onThemeChange(theme === "dark" ? "light" : "dark")}
+                  onClick={() => setIntentOpen(true)}
+                  aria-keyshortcuts="Meta+K"
                 >
-                  {theme === "dark" ? "LT" : "DK"}
+                  <LiveShell size={14} progress={0.55} state="idle" staticFallback />
+                  <span className="ia-meta">intent</span>
+                  <span className="ia-mono">⌘K</span>
                 </Button>
-              ) : null}
-              {walletSlot ? <div className="ia-topbar-wallet">{walletSlot}</div> : null}
-            </header>
+                {agentDock ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-pressed={agentDockOpen}
+                    aria-label="Toggle agent dock"
+                    onClick={() => onAgentDockOpenChange?.(!agentDockOpen)}
+                  >
+                    <FacetIcon name="guard" size={14} />
+                  </Button>
+                ) : null}
+                <ChainBadge />
+                {onThemeChange ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label="Toggle theme"
+                    onClick={() => onThemeChange(theme === "dark" ? "light" : "dark")}
+                  >
+                    {theme === "dark" ? "LT" : "DK"}
+                  </Button>
+                ) : null}
+                {walletSlot ? <div className="ia-topbar-wallet">{walletSlot}</div> : null}
+              </header>
+            )}
             <main className="ia-hub-content ia-hub-content--grid">{children}</main>
           </div>
           {showDock ? agentDock : null}
         </div>
       </div>
+
+      {isMobile ? (
+        <MobileTabBar current={current} onNavigate={onNavigate} />
+      ) : null}
+
       <IntentBar
         open={intentOpen}
         onOpenChange={setIntentOpen}
         size="hero"
+        className={isMobile ? "ia-intent--sheet" : undefined}
         placeholder="Ask Ianthina — scan, migrate, guard…"
         suggestions={intentSuggestions}
         mentions={intentMentions}

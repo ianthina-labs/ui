@@ -273,11 +273,6 @@ function AgentRunScreen() {
       intentSuggestions={SUGGESTIONS}
       statusLine={
         <span className="ia-meta" style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
-          <LiveShell
-            size={16}
-            progress={progress}
-            state={phase === "sealed" ? "success" : phase === "simulate" ? "working" : "thinking"}
-          />
           {phase}
         </span>
       }
@@ -291,32 +286,33 @@ function AgentRunScreen() {
         </div>
         <div className="ia-agent-run-canvas">
           <div style={{ display: "grid", gap: "1rem", minWidth: 0 }}>
-            <div>
-              <div className="ia-meta">intent</div>
-              <h2 style={{ margin: "0.25rem 0", fontFamily: "var(--ia-font-display)", fontSize: "var(--ia-text-28)" }}>
-                migrate my 3 wallets to hybrid
-              </h2>
-              <p style={{ color: "var(--ia-fg-secondary)", margin: 0 }}>
-                <StreamingText
-                  text="Agent drafted a plan. Simulate freely — Approve & sign is the seal."
-                  streaming={phase === "plan"}
+            <div className="ia-agent-run-seal-row">
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="ia-meta">intent</div>
+                <h2 style={{ margin: "0.25rem 0", fontFamily: "var(--ia-font-display)", fontSize: "var(--ia-text-28)" }}>
+                  migrate my 3 wallets to hybrid
+                </h2>
+                <p style={{ color: "var(--ia-fg-secondary)", margin: 0 }}>
+                  <StreamingText
+                    text="Agent drafted a plan. Simulate freely — Approve & sign is the seal."
+                    streaming={phase === "plan"}
+                  />
+                </p>
+              </div>
+              <div className="ia-agent-run-shell">
+                <LiveShell
+                  size={88}
+                  progress={progress}
+                  state={phase === "sealed" ? "success" : phase === "simulate" ? "working" : "thinking"}
                 />
-              </p>
+                <div className="ia-meta">seal · {Math.round(progress * 100)}%</div>
+              </div>
             </div>
             <ToolTrace steps={steps} />
             <AgentSnippet
               language="json"
               code={JSON.stringify({ intent: "migrate", wallets: 3, target: "hybrid", phase }, null, 2)}
             />
-          </div>
-          <div className="ia-agent-run-shell">
-            <LiveShell
-              size={160}
-              progress={progress}
-              state={phase === "sealed" ? "success" : phase === "simulate" ? "working" : "thinking"}
-            />
-            <div className="ia-meta">seal · {Math.round(progress * 100)}%</div>
-            <ChamberMeter value={progress} size={48} label="progress" />
           </div>
         </div>
       </div>
