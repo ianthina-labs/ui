@@ -2078,7 +2078,7 @@ function AppBar({
         onClick: onBack,
         children: /* @__PURE__ */ jsx("span", { className: "ia-app-bar-back-icon", "aria-hidden": true, children: /* @__PURE__ */ jsx(FacetIcon, { name: "chevron", size: 16 }) })
       }
-    ) : /* @__PURE__ */ jsx("span", { className: "ia-app-bar-lead", "aria-hidden": true }),
+    ) : /* @__PURE__ */ jsx("span", { className: "ia-app-bar-mark", "aria-hidden": true, children: /* @__PURE__ */ jsx(FacetIcon, { name: "account", size: 26 }) }),
     /* @__PURE__ */ jsxs("div", { className: "ia-app-bar-titles", children: [
       /* @__PURE__ */ jsx("h1", { className: "ia-app-bar-title", children: title }),
       subtitle ? /* @__PURE__ */ jsx("p", { className: "ia-app-bar-subtitle", children: subtitle }) : null
@@ -2092,14 +2092,30 @@ function BottomSheet({
   title,
   children,
   footer,
-  className
+  className,
+  theme
 }) {
+  const [resolvedTheme, setResolvedTheme] = React19.useState(theme ?? "dark");
+  React19.useEffect(() => {
+    if (theme) {
+      setResolvedTheme(theme);
+      return;
+    }
+    const root = document.querySelector(".ia-root[data-ianthina-theme]");
+    const attr = root?.getAttribute("data-ianthina-theme");
+    if (attr === "light" || attr === "dark") setResolvedTheme(attr);
+  }, [theme, open]);
   return /* @__PURE__ */ jsx(DialogPrimitive.Root, { open, onOpenChange, children: /* @__PURE__ */ jsxs(DialogPrimitive.Portal, { children: [
     /* @__PURE__ */ jsx(DialogPrimitive.Overlay, { className: "ia-bottom-sheet-overlay" }),
     /* @__PURE__ */ jsxs(
       DialogPrimitive.Content,
       {
-        className: cn("ia-bottom-sheet", className),
+        className: cn(
+          "ia-root",
+          "ia-bottom-sheet",
+          className
+        ),
+        "data-ianthina-theme": resolvedTheme,
         "aria-describedby": void 0,
         children: [
           /* @__PURE__ */ jsx("div", { className: "ia-bottom-sheet-handle", "aria-hidden": true }),
@@ -2283,7 +2299,7 @@ function HubShell({
         onClick: () => setIntentOpen(true),
         "aria-label": "Open intent",
         "aria-keyshortcuts": "Meta+K",
-        children: /* @__PURE__ */ jsx(LiveShell, { size: 14, progress: 0.55, state: "idle", staticFallback: true })
+        children: /* @__PURE__ */ jsx(FacetIcon, { name: "search", size: 18 })
       }
     ),
     walletSlot ? /* @__PURE__ */ jsx("div", { className: "ia-topbar-wallet", children: walletSlot }) : null
@@ -2642,7 +2658,12 @@ function PlanCard({
   footer
 }) {
   const showPosture = beforeScore != null || afterScore != null;
-  const showMeta = Boolean(costLabel || riskLabel || gasLabel);
+  const metaItems = [
+    costLabel ? { key: "cost", label: "Cost", value: costLabel } : null,
+    riskLabel ? { key: "risk", label: "Risk", value: riskLabel } : null,
+    gasLabel ? { key: "gas", label: "Gas", value: gasLabel } : null
+  ].filter(Boolean);
+  const showMeta = metaItems.length > 0;
   const showActions = Boolean(onSimulate || onApprove || onEdit);
   return /* @__PURE__ */ jsxs("article", { className: cn("ia-plan", className), children: [
     /* @__PURE__ */ jsxs("header", { className: "ia-plan-header", children: [
@@ -2668,20 +2689,17 @@ function PlanCard({
         ] })
       ] }) : null
     ] }),
-    showMeta ? /* @__PURE__ */ jsxs("dl", { className: "ia-plan-meta", children: [
-      costLabel ? /* @__PURE__ */ jsxs("div", { className: "ia-plan-meta-item", children: [
-        /* @__PURE__ */ jsx("dt", { children: "Cost" }),
-        /* @__PURE__ */ jsx("dd", { className: "ia-mono", children: costLabel })
-      ] }) : null,
-      riskLabel ? /* @__PURE__ */ jsxs("div", { className: "ia-plan-meta-item", children: [
-        /* @__PURE__ */ jsx("dt", { children: "Risk" }),
-        /* @__PURE__ */ jsx("dd", { className: "ia-mono", children: riskLabel })
-      ] }) : null,
-      gasLabel ? /* @__PURE__ */ jsxs("div", { className: "ia-plan-meta-item", children: [
-        /* @__PURE__ */ jsx("dt", { children: "Gas" }),
-        /* @__PURE__ */ jsx("dd", { className: "ia-mono", children: gasLabel })
-      ] }) : null
-    ] }) : null,
+    showMeta ? /* @__PURE__ */ jsx(
+      "dl",
+      {
+        className: "ia-plan-meta",
+        style: { ["--ia-plan-meta-cols"]: String(metaItems.length) },
+        children: metaItems.map((item) => /* @__PURE__ */ jsxs("div", { className: "ia-plan-meta-item", children: [
+          /* @__PURE__ */ jsx("dt", { children: item.label }),
+          /* @__PURE__ */ jsx("dd", { className: "ia-mono", children: item.value })
+        ] }, item.key))
+      }
+    ) : null,
     children ? /* @__PURE__ */ jsx("div", { className: "ia-plan-steps", children }) : null,
     showActions || footer ? /* @__PURE__ */ jsxs("footer", { className: "ia-plan-footer", children: [
       footer,

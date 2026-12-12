@@ -2,10 +2,10 @@
 
 Agent-native Instrument + Schematic design system for [Ianthina Labs](https://github.com/ianthina-labs) — quantum-safe smart accounts on Monad. IntentBar, AgentDock, LiveShell, human-in-the-loop approval, and machine-readable agent snippets — plus Hub shell and RainbowKit theme.
 
-**License:** Apache-2.0 · **No secrets required to install.** · **v0.4.5**
+**License:** Apache-2.0 · **No secrets required to install.** · **v0.4.6**
 
 
-## Mobile (v0.4.5)
+## Mobile (v0.4.6)
 
 `HubShell` switches below 768px to `AppBar` + `MobileTabBar`. Use `BottomSheet` for approvals and `ListCard` for stacked table rows. Landing nav collapses to a full-height menu sheet; product index rows are full-width with chevrons.
 
@@ -14,14 +14,14 @@ Agent-native Instrument + Schematic design system for [Ianthina Labs](https://gi
 Pin the release tag (recommended for apps):
 
 ```bash
-pnpm add github:ianthina-labs/ui#v0.4.5
+pnpm add github:ianthina-labs/ui#v0.4.6
 ```
 
 Equivalents:
 
 ```bash
-npm install github:ianthina-labs/ui#v0.4.5
-yarn add github:ianthina-labs/ui#v0.4.5
+npm install github:ianthina-labs/ui#v0.4.6
+yarn add github:ianthina-labs/ui#v0.4.6
 ```
 
 From npm (when published):
