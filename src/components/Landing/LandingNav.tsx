@@ -41,7 +41,7 @@ export function LandingNav({
           }
         }}
       >
-        <Logo variant="lockup" tone="light" size={40} />
+        <Logo variant="lockup" tone="light" size={72} />
       </a>
       <nav className="ia-landing-nav-links" aria-label="Products">
         {links.map((l) => (

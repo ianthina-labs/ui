@@ -3296,7 +3296,7 @@ function LandingNav({
             onNavigate("/");
           }
         },
-        children: /* @__PURE__ */ jsx(Logo, { variant: "lockup", tone: "light", size: 40 })
+        children: /* @__PURE__ */ jsx(Logo, { variant: "lockup", tone: "light", size: 72 })
       }
     ),
     /* @__PURE__ */ jsx("nav", { className: "ia-landing-nav-links", "aria-label": "Products", children: links.map((l) => /* @__PURE__ */ jsx(
@@ -3397,8 +3397,6 @@ function ShellConstructionFigure({
       "svg",
       {
         viewBox: `0 0 ${size} ${size}`,
-        width: size,
-        height: size,
         role: "img",
         "aria-label": "Faceted shell construction from a golden spiral sampled every 40 degrees",
         className: "ia-shell-figure-svg",
@@ -3537,8 +3535,10 @@ function LandingHeroQuant({
 }) {
   return /* @__PURE__ */ jsx("section", { className: cn("ia-landing-hero-quant", className), ...props, children: /* @__PURE__ */ jsxs("div", { className: "ia-landing-hero-quant-grid", children: [
     /* @__PURE__ */ jsxs("div", { className: "ia-landing-hero-quant-copy", children: [
-      /* @__PURE__ */ jsx("h1", { children: headline }),
-      /* @__PURE__ */ jsx("p", { children: subline }),
+      /* @__PURE__ */ jsxs("div", { className: "ia-landing-hero-quant-lead", children: [
+        /* @__PURE__ */ jsx("h1", { children: headline }),
+        /* @__PURE__ */ jsx("p", { children: subline })
+      ] }),
       /* @__PURE__ */ jsxs("div", { className: "ia-landing-hero-quant-ctas", children: [
         /* @__PURE__ */ jsx(Button, { variant: "primary", onClick: onScan, children: primaryLabel }),
         /* @__PURE__ */ jsx(Button, { variant: "secondary", onClick: onLaunch, children: secondaryLabel })
