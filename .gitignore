@@ -1,0 +1,13 @@
+node_modules
+dist
+storybook-static
+coverage
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+.turbo
+.vite
+*.tsbuildinfo
+.pnpm-store

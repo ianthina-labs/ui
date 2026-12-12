@@ -1,0 +1,30 @@
+import { defineConfig } from "tsup";
+
+export default defineConfig({
+  entry: {
+    index: "src/index.ts",
+    tailwind: "src/tailwind.ts",
+    "theme/rainbowkit": "src/theme/rainbowkit.ts",
+  },
+  format: ["esm"],
+  dts: true,
+  sourcemap: true,
+  clean: true,
+  treeshake: true,
+  splitting: true,
+  external: [
+    "react",
+    "react-dom",
+    "react/jsx-runtime",
+    "@rainbow-me/rainbowkit",
+  ],
+  esbuildOptions(options) {
+    // Only React entry needs the client directive for RSC consumers.
+    if (options.entryPoints && !JSON.stringify(options.entryPoints).includes("index")) {
+      return;
+    }
+  },
+  banner: {
+    js: '"use client";',
+  },
+});
