@@ -98,9 +98,9 @@ export function HubShell({
                 )}
               </Button>
             ) : null}
-            <div className="ia-topbar-wallet">{walletSlot}</div>
+            {walletSlot ? <div className="ia-topbar-wallet">{walletSlot}</div> : null}
           </header>
-          <main className="ia-hub-content">{children}</main>
+          <main className="ia-hub-content ia-hub-content--grid">{children}</main>
         </div>
       </div>
       <CommandPalette open={cmdOpen} onOpenChange={setCmdOpen} onNavigate={onNavigate} />

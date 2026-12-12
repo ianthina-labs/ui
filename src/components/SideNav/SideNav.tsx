@@ -1,10 +1,30 @@
 import * as React from "react";
-import { ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
+import {
+  ArrowRightLeft,
+  Bot,
+  ChevronLeft,
+  ChevronRight,
+  Minus,
+  Plus,
+  Radar,
+  Shield,
+  Sunset,
+  Vault,
+  type LucideIcon,
+} from "lucide-react";
 import { cn } from "../../utils/cn";
 import { Logo } from "../../logo/Logo";
 import { navigation, footerNav, type NavGroup } from "../../navigation/products";
-import { Badge } from "../Badge";
 import { ChainBadge } from "../ChainBadge";
+
+const ICONS: Record<NavGroup["icon"], LucideIcon> = {
+  shield: Shield,
+  radar: Radar,
+  vault: Vault,
+  bot: Bot,
+  "arrow-right-left": ArrowRightLeft,
+  sunset: Sunset,
+};
 
 export interface SideNavProps {
   current?: string;
@@ -51,11 +71,7 @@ export function SideNav({
 
   const body = (
     <aside
-      className={cn(
-        "ia-sidenav",
-        collapsed && "ia-sidenav--collapsed",
-        className,
-      )}
+      className={cn("ia-sidenav", collapsed && "ia-sidenav--collapsed", className)}
       aria-label="Product navigation"
     >
       <div className="ia-sidenav-brand">
@@ -110,7 +126,9 @@ export function SideNav({
             title={item.label}
             onClick={() => nav(item.href)}
           >
-            <span className="ia-sidenav-link-label">{collapsed ? item.label.slice(0, 1) : item.label}</span>
+            <span className="ia-sidenav-link-label">
+              {collapsed ? item.label.slice(0, 1) : item.label}
+            </span>
           </button>
         ))}
         <div className="ia-sidenav-wallet">
@@ -154,7 +172,13 @@ function SideNavGroup({
   onToggle: () => void;
   onNavigate: (href: string) => void;
 }) {
-  const groupActive = group.items.some((i) => isActive(current, i.href)) || isActive(current, group.href);
+  const groupActive =
+    group.items.some((i) => isActive(current, i.href)) || isActive(current, group.href);
+  const Icon = ICONS[group.icon];
+  const count = group.items.length;
+  const statusDot =
+    group.status === "live" ? "ia-status-dot--live" : group.status === "soon" ? "ia-status-dot--soon" : "ia-status-dot--testnet";
+
   return (
     <div className={cn("ia-sidenav-group", groupActive && "ia-sidenav-group--active")}>
       <button
@@ -167,10 +191,12 @@ function SideNavGroup({
           else onToggle();
         }}
       >
-        <span className="ia-sidenav-group-label">{collapsed ? group.label.slice(0, 1) : group.label}</span>
+        <Icon size={16} strokeWidth={1.5} className="ia-sidenav-icon" aria-hidden />
         {!collapsed ? (
           <>
-            <Badge tone="neutral">{group.status}</Badge>
+            <span className="ia-sidenav-group-label">{group.label}</span>
+            <span className={cn("ia-status-dot", statusDot)} title={group.status} aria-label={group.status} />
+            <span className="ia-sidenav-count ia-mono">{count}</span>
             <span className="ia-sidenav-chevron" aria-hidden>
               {open ? <Minus size={12} strokeWidth={1.5} /> : <Plus size={12} strokeWidth={1.5} />}
             </span>

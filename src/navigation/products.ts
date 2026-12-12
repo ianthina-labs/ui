@@ -13,7 +13,8 @@ export interface NavGroup {
   href: string;
   description: string;
   status: ProductStatus;
-  icon?: string;
+  /** Lucide icon name key — resolved in SideNav */
+  icon: "shield" | "radar" | "vault" | "bot" | "arrow-right-left" | "sunset";
   items: NavItem[];
 }
 
@@ -23,25 +24,92 @@ export interface ProductInfo {
   path: string;
   description: string;
   status: ProductStatus;
+  /** Cryptographic / protocol primitive this product centers on */
+  primitive: string;
 }
 
+/** Published / standards facts used on the hub landing (no invented metrics). */
+export const hubFacts = {
+  chainId: 10143,
+  chainName: "Monad Testnet",
+  mldsa: "ML-DSA-44",
+  fips: "FIPS 204",
+  /** ML-DSA-44 (Dilithium2) sizes from FIPS 204 */
+  mldsaPkBytes: 1312,
+  mldsaSigBytes: 2420,
+  ecdsaCurve: "secp256k1",
+  hybrid: "ECDSA + ML-DSA-44",
+  productsLive: 1,
+  productsTestnet: 6,
+} as const;
+
 export const products: ProductInfo[] = [
-  { id: "hub", name: "Hub", path: "/", description: "Product directory and docs entry.", status: "live" },
-  { id: "core", name: "Account", path: "/app", description: "Quantum-safe smart accounts.", status: "testnet" },
-  { id: "sunset", name: "Sunset", path: "/sunset", description: "Wind-down recovery flows.", status: "testnet" },
-  { id: "scan", name: "Scan", path: "/scan", description: "Quantum exposure dashboard.", status: "testnet" },
-  { id: "migrate", name: "Migrate", path: "/migrate", description: "ECDSA → hybrid migration.", status: "testnet" },
-  { id: "vault", name: "Vault", path: "/vault", description: "Treasury multisig queue.", status: "testnet" },
-  { id: "guard", name: "Guard", path: "/guard", description: "AI agent wallet guardrails.", status: "testnet" },
+  {
+    id: "hub",
+    name: "Hub",
+    path: "/",
+    description: "Product directory and shared shell.",
+    status: "live",
+    primitive: "—",
+  },
+  {
+    id: "core",
+    name: "Account",
+    path: "/app",
+    description: "Quantum-safe smart accounts on Monad.",
+    status: "testnet",
+    primitive: "ECDSA + ML-DSA-44",
+  },
+  {
+    id: "sunset",
+    name: "Sunset",
+    path: "/sunset",
+    description: "Timed recovery and wind-down flows.",
+    status: "testnet",
+    primitive: "Recovery window",
+  },
+  {
+    id: "scan",
+    name: "Scan",
+    path: "/scan",
+    description: "Quantum exposure and scheme audit.",
+    status: "testnet",
+    primitive: "Scheme inventory",
+  },
+  {
+    id: "migrate",
+    name: "Migrate",
+    path: "/migrate",
+    description: "ECDSA → hybrid account migration.",
+    status: "testnet",
+    primitive: "Hybrid attestation",
+  },
+  {
+    id: "vault",
+    name: "Vault",
+    path: "/vault",
+    description: "Treasury multisig proposal queue.",
+    status: "testnet",
+    primitive: "m-of-n + hybrid",
+  },
+  {
+    id: "guard",
+    name: "Guard",
+    path: "/guard",
+    description: "AI agent wallet policy and approvals.",
+    status: "testnet",
+    primitive: "Policy risk",
+  },
 ];
 
 export const navigation: NavGroup[] = [
   {
     id: "core",
-    label: "Core",
+    label: "Account",
     href: "/app",
     description: "Accounts and keys",
     status: "testnet",
+    icon: "shield",
     items: [
       { id: "accounts", label: "Accounts", href: "/app" },
       { id: "keys", label: "Keys", href: "/app/keys" },
@@ -53,6 +121,7 @@ export const navigation: NavGroup[] = [
     href: "/scan",
     description: "Exposure and audit",
     status: "testnet",
+    icon: "radar",
     items: [
       { id: "overview", label: "Overview", href: "/scan" },
       { id: "watchlist", label: "Watchlist", href: "/scan/watchlist" },
@@ -66,6 +135,7 @@ export const navigation: NavGroup[] = [
     href: "/vault",
     description: "Multisig treasury",
     status: "testnet",
+    icon: "vault",
     items: [
       { id: "vaults", label: "Vaults", href: "/vault" },
       { id: "queue", label: "Queue", href: "/vault/queue" },
@@ -79,6 +149,7 @@ export const navigation: NavGroup[] = [
     href: "/guard",
     description: "Agent guardrails",
     status: "testnet",
+    icon: "bot",
     items: [
       { id: "accounts", label: "Accounts", href: "/guard" },
       { id: "sessions", label: "Sessions", href: "/guard/sessions" },
@@ -93,6 +164,7 @@ export const navigation: NavGroup[] = [
     href: "/migrate",
     description: "Account migration",
     status: "testnet",
+    icon: "arrow-right-left",
     items: [
       { id: "wizard", label: "Wizard", href: "/migrate" },
       { id: "history", label: "History", href: "/migrate/history" },
@@ -104,6 +176,7 @@ export const navigation: NavGroup[] = [
     href: "/sunset",
     description: "Recovery window",
     status: "testnet",
+    icon: "sunset",
     items: [
       { id: "recovery", label: "Recovery", href: "/sunset" },
       { id: "claims", label: "Claims", href: "/sunset/claims" },
@@ -116,6 +189,29 @@ export const footerNav: NavItem[] = [
   { id: "github", label: "GitHub", href: "https://github.com/ianthina-labs" },
   { id: "settings", label: "Settings", href: "/settings" },
 ];
+
+export const howItWorks = [
+  {
+    n: "01",
+    title: "Inventory",
+    body: "Scan maps EOAs and contracts by signature scheme (ECDSA, hybrid, ML-DSA).",
+  },
+  {
+    n: "02",
+    title: "Migrate",
+    body: "Migrate wraps secp256k1 with ML-DSA-44 (FIPS 204) into a hybrid smart account.",
+  },
+  {
+    n: "03",
+    title: "Operate",
+    body: "Vault and Guard sign and approve under hybrid attestation on Monad.",
+  },
+  {
+    n: "04",
+    title: "Recover",
+    body: "Sunset opens a timed recovery window if primary keys are lost or compromised.",
+  },
+] as const;
 
 export function findNavByPath(pathname: string): { group?: NavGroup; item?: NavItem } {
   for (const group of navigation) {

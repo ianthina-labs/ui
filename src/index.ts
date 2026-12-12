@@ -23,6 +23,8 @@ export {
   products,
   navigation,
   footerNav,
+  hubFacts,
+  howItWorks,
   findNavByPath,
 } from "./navigation/products";
 export type {
@@ -160,8 +162,15 @@ export {
   MarketingSection,
   ProductCard,
   ProductGrid,
+  ProductsTable,
+  ConstructionSpiral,
+  ReadoutStrip,
+  HowItWorks,
   Footer,
 } from "./components/Marketing";
+
+export { Sparkline } from "./components/Sparkline";
+export type { SparklineProps } from "./components/Sparkline";
 
 export { AddressPill } from "./components/AddressPill";
 export type { AddressPillProps } from "./components/AddressPill";
