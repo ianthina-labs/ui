@@ -532,3 +532,98 @@
 .ia-popover, .ia-menu, .ia-select-content, .ia-badge {
   border-radius: var(--ia-radius-control);
 }
+
+/* —— v0.4 agent-native —— */
+.ia-live-shell { display: inline-block; vertical-align: middle; overflow: visible; }
+.ia-live-shell-body { transform-origin: 256px 256px; }
+.ia-live-shell--idle .ia-live-shell-body { animation: ia-shell-breath 3.6s var(--ia-ease) infinite; }
+.ia-live-shell--thinking .ia-live-shell-facet--on { animation: ia-shell-shimmer 1.2s var(--ia-ease) infinite alternate; }
+.ia-live-shell--working .ia-live-shell-facet--on { animation: ia-shell-chase 0.9s var(--ia-ease) infinite alternate; }
+.ia-live-shell--success .ia-live-shell-seal { animation: ia-shell-seal 0.42s var(--ia-ease) both; }
+.ia-live-shell--danger .ia-live-shell-facet--on { animation: ia-shell-danger 0.7s ease-in-out infinite; }
+.ia-live-shell-sheen { animation: ia-shell-sheen 1.6s linear infinite; transform-origin: 256px 256px; }
+.ia-live-shell-3d { position: relative; border: 1px solid var(--ia-border); background: var(--ia-bg-sunken); }
+.ia-live-shell-3d canvas { display: block; width: 100% !important; height: 100% !important; }
+
+@keyframes ia-shell-breath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.028); }
+}
+@keyframes ia-shell-shimmer {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.35); }
+}
+@keyframes ia-shell-chase {
+  from { opacity: 0.7; }
+  to { opacity: 1; }
+}
+@keyframes ia-shell-seal {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 0.9; }
+}
+@keyframes ia-shell-danger {
+  0%, 100% { fill: #7B4EFF; }
+  50% { fill: #f07171; }
+}
+@keyframes ia-shell-sheen {
+  from { transform: rotate(0deg); opacity: 0.2; }
+  to { transform: rotate(360deg); opacity: 0.45; }
+}
+
+.ia-streaming-text { position: relative; }
+.ia-streaming-cursor {
+  display: inline-block; width: 0.45ch; height: 1em; margin-left: 1px;
+  background: var(--ia-accent); vertical-align: text-bottom;
+  animation: ia-pulse 0.9s steps(1) infinite;
+}
+.ia-tick-number { font-variant-numeric: tabular-nums; }
+.ia-magnetic { display: inline-flex; }
+.ia-facet-wipe { position: relative; overflow: hidden; min-width: 0; }
+
+.ia-hub--agent .ia-hub-layout { }
+.ia-hub-with-dock {
+  display: grid;
+  grid-template-columns: 1fr var(--ia-agent-dock-w);
+  min-height: 0; flex: 1;
+}
+.ia-hub-with-dock > .ia-hub-main-col { min-width: 0; display: flex; flex-direction: column; }
+@media (max-width: 1100px) {
+  .ia-hub-with-dock { grid-template-columns: 1fr; }
+  .ia-hub-with-dock .ia-agent-dock { position: fixed; right: 0; top: 0; bottom: 0; z-index: var(--ia-z-sheet); width: min(var(--ia-agent-dock-w), 92vw); }
+}
+
+.ia-landing--v4 .ia-landing-hero {
+  min-height: min(78vh, 640px);
+  grid-template-columns: 1.05fr 0.95fr;
+  background:
+    radial-gradient(ellipse 70% 60% at 80% 40%, rgba(123,78,255,0.14), transparent 60%),
+    var(--ia-bg-elevated);
+}
+.ia-landing--v4 .ia-landing-copy h1 {
+  font-family: var(--ia-font-display);
+  font-size: clamp(2.5rem, 5vw, var(--ia-text-72));
+  letter-spacing: -0.04em;
+  font-weight: 560;
+  max-width: 14ch;
+  line-height: 0.98;
+}
+.ia-landing--v4 .ia-landing-art {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(123,78,255,0.12), transparent 55%),
+    var(--ia-dot-grid, var(--ia-bg));
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(123,78,255,0.16), transparent 50%),
+    radial-gradient(rgba(123,78,255,0.16) 1px, transparent 1px);
+  background-size: auto, 16px 16px;
+}
+.ia-landing-intent { margin-top: 0.75rem; max-width: 36rem; }
+.ia-landing-ticker { border-bottom: 1px solid var(--ia-separator); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ia-live-shell--idle .ia-live-shell-body,
+  .ia-live-shell--thinking .ia-live-shell-facet--on,
+  .ia-live-shell--working .ia-live-shell-facet--on,
+  .ia-live-shell--danger .ia-live-shell-facet--on,
+  .ia-live-shell-sheen,
+  .ia-live-shell--success .ia-live-shell-seal { animation: none !important; }
+}
