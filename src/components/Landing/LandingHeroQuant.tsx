@@ -56,8 +56,10 @@ export function LandingHeroQuant({
     <section className={cn("ia-landing-hero-quant", className)} {...props}>
       <div className="ia-landing-hero-quant-grid">
         <div className="ia-landing-hero-quant-copy">
-          <h1>{headline}</h1>
-          <p>{subline}</p>
+          <div className="ia-landing-hero-quant-lead">
+            <h1>{headline}</h1>
+            <p>{subline}</p>
+          </div>
           <div className="ia-landing-hero-quant-ctas">
             <Button variant="primary" onClick={onScan}>
               {primaryLabel}

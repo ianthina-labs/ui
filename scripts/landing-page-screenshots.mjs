@@ -50,11 +50,87 @@ function serveStatic(dir, port) {
   });
 }
 
+async function assertNoHorizontalScroll(page, label) {
+  // Temporarily reveal clipped overflow so rect/scroll checks are honest.
+  await page.addStyleTag({
+    content: `.ia-landing-page { overflow-x: visible !important; }`,
+  });
+  const report = await page.evaluate(() => {
+    const doc = document.documentElement;
+    const body = document.body;
+    const root = document.querySelector(".ia-landing-page");
+    const inner = window.innerWidth;
+    const scrollW = Math.max(doc.scrollWidth, body.scrollWidth, root?.scrollWidth ?? 0);
+    const offenders = [];
+    const walk = (el) => {
+      if (!(el instanceof Element)) return;
+      const r = el.getBoundingClientRect();
+      if (r.right > inner + 1) {
+        offenders.push({
+          cls: (el.className?.toString?.() || el.tagName).slice(0, 100),
+          right: Math.round(r.right * 10) / 10,
+          width: Math.round(r.width * 10) / 10,
+        });
+      }
+      for (const c of el.children) walk(c);
+    };
+    if (root) walk(root);
+    offenders.sort((a, b) => b.right - a.right);
+    const edgePad = (() => {
+      const btn = document.querySelector(".ia-landing-nav-actions .ia-btn");
+      const prim = document.querySelector(".ia-product-index-primitive");
+      const badge = document.querySelector(".ia-live-run-head .ia-badge");
+      const measure = (el) => {
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return Math.round((inner - r.right) * 10) / 10;
+      };
+      return { launchBtn: measure(btn), primitive: measure(prim), planBadge: measure(badge) };
+    })();
+    return {
+      inner,
+      scrollW,
+      overflow: scrollW > inner + 1 || offenders.length > 0,
+      edgePad,
+      top: offenders.slice(0, 8),
+    };
+  });
+  if (report.overflow) {
+    console.error(`HORIZONTAL OVERFLOW at ${label}:`, JSON.stringify(report, null, 2));
+    throw new Error(`Horizontal overflow at ${label}: scrollWidth ${report.scrollW} > ${report.inner}`);
+  }
+  for (const [k, v] of Object.entries(report.edgePad)) {
+    if (v != null && v < 12) {
+      console.error(`EDGE TOO TIGHT at ${label}: ${k}=${v}px`, report.edgePad);
+      throw new Error(`Insufficient right inset at ${label}: ${k}=${v}px (need ≥12)`);
+    }
+  }
+  console.log(
+    `no-horizontal-scroll ok @ ${label} (scrollWidth=${report.scrollW}, edgePad=${JSON.stringify(report.edgePad)})`,
+  );
+}
+
 const storyId = "playground-landing--composed";
 const { chromium } = await import("playwright");
 const port = 6009;
 const server = await serveStatic(staticDir, port);
 const browser = await chromium.launch();
+
+const checkViewports = [1440, 1280, 390];
+for (const width of checkViewports) {
+  const page = await browser.newPage({
+    viewport: { width, height: width === 390 ? 844 : 900 },
+    deviceScaleFactor: 1,
+  });
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto(`http://127.0.0.1:${port}/iframe.html?id=${storyId}&viewMode=story`, {
+    waitUntil: "networkidle",
+  });
+  await page.waitForSelector(".ia-landing-page");
+  await page.waitForTimeout(1200);
+  await assertNoHorizontalScroll(page, `${width}px`);
+  await page.close();
+}
 
 for (const vp of [
   { name: "desktop", width: 1440, height: 900 },
@@ -70,14 +146,10 @@ for (const vp of [
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto(url, { waitUntil: "networkidle" });
   await page.addStyleTag({
-    content: `
-      html, body { overflow-x: hidden !important; }
-      ::-webkit-scrollbar { width: 0 !important; height: 0 !important; }
-      body { width: ${vp.width}px !important; }
-    `,
+    content: `::-webkit-scrollbar { width: 0 !important; height: 0 !important; }`,
   });
-  // Construction draw-in + count-up + live-run near approve
   await page.waitForTimeout(vp.name === "desktop" ? 4500 : 3200);
+  await assertNoHorizontalScroll(page, `shot:${vp.name}`);
   const root = page.locator(".ia-landing-page");
   await root.waitFor({ state: "visible" });
   await root.screenshot({ path: join(outDir, out) });

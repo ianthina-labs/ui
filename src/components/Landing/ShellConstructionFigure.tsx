@@ -50,8 +50,6 @@ export function ShellConstructionFigure({
       <div className="ia-shell-figure-meta ia-mono">Fig. 01 · shell construction</div>
       <svg
         viewBox={`0 0 ${size} ${size}`}
-        width={size}
-        height={size}
         role="img"
         aria-label="Faceted shell construction from a golden spiral sampled every 40 degrees"
         className="ia-shell-figure-svg"
