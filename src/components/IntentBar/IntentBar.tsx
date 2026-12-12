@@ -433,7 +433,15 @@ export function IntentBar({
   if (!dialogMode) return bar;
 
   return (
-    <div className="ia-intent-root" role="dialog" aria-modal="true" aria-label="Intent bar">
+    <div
+      className={cn(
+        "ia-intent-root",
+        className?.includes("ia-intent--sheet") && "ia-intent-root--sheet",
+      )}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Intent bar"
+    >
       <button
         type="button"
         className="ia-overlay"

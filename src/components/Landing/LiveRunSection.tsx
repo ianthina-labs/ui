@@ -1,7 +1,6 @@
 import * as React from "react";
 import { cn } from "../../utils/cn";
 import { ToolTrace, type ToolStep } from "../ToolTrace";
-import { ChamberMeter } from "../ChamberMeter";
 import { LiveShell } from "../LiveShell";
 import { AgentSnippet } from "../AgentSnippet";
 import { Badge } from "../Badge";
@@ -172,14 +171,15 @@ export function LiveRunSection({
               <span>Seal</span>
               <span>{Math.round(progress * 100)}%</span>
             </div>
-            <LiveShell
-              size={140}
-              progress={progress}
-              state={ready ? "success" : "working"}
-            />
-            <ChamberMeter value={progress} size={56} label="chamber fill" />
+            <div className="ia-live-run-seal-stage">
+              <LiveShell
+                size={120}
+                progress={progress}
+                state={ready ? "success" : "working"}
+              />
+            </div>
             <div className="ia-live-run-seal-meta ia-mono">
-              chambers {Math.round(progress * 11)} / 11
+              chambers {Math.round(progress * 11)} / 11 · {Math.round(progress * 100)}%
               <br />
               {ready ? "plan ready for approve" : "filling under active tools"}
             </div>
