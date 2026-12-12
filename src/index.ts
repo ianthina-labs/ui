@@ -157,6 +157,60 @@ export type { HubShellProps } from "./components/HubShell";
 export { CommandPalette } from "./components/CommandPalette";
 export type { CommandPaletteProps } from "./components/CommandPalette";
 
+export { IntentBar } from "./components/IntentBar";
+export type {
+  IntentBarProps,
+  IntentSuggestion,
+  IntentMention,
+  IntentEntityKind,
+  IntentSlashCommand,
+} from "./components/IntentBar";
+
+export { PlanCard } from "./components/PlanCard";
+export type { PlanCardProps } from "./components/PlanCard";
+
+export { ActionCard } from "./components/ActionCard";
+export type { ActionCardProps } from "./components/ActionCard";
+
+export { AgentSnippet } from "./components/AgentSnippet";
+export type { AgentSnippetProps } from "./components/AgentSnippet";
+
+export { AgentDock } from "./components/AgentDock";
+export type { AgentDockProps, AgentMessage } from "./components/AgentDock";
+
+export { ToolTrace } from "./components/ToolTrace";
+export type { ToolTraceProps, ToolStep, ToolStepStatus } from "./components/ToolTrace";
+
+export { LiveFeed, Ticker } from "./components/LiveFeed";
+export type { LiveFeedProps, LiveFeedItem, TickerProps } from "./components/LiveFeed";
+
+export { AgentRegistry } from "./components/AgentRegistry";
+export type { AgentRegistryProps, AgentRecord } from "./components/AgentRegistry";
+
+export { FacetIdenticon } from "./components/FacetIdenticon";
+export type { FacetIdenticonProps } from "./components/FacetIdenticon";
+
+export { LiveShell, LiveShell3D } from "./components/LiveShell";
+export type { LiveShellProps, LiveShellState, LiveShell3DProps } from "./components/LiveShell";
+
+export {
+  motionTokens,
+  prefersReducedMotion,
+  usePrefersReducedMotion,
+  StreamingText,
+  TickNumber,
+  Magnetic,
+  Stagger,
+  FacetWipe,
+} from "./motion";
+export type {
+  StreamingTextProps,
+  TickNumberProps,
+  MagneticProps,
+  StaggerProps,
+  FacetWipeProps,
+} from "./motion";
+
 export {
   MarketingSection,
   ProductCard,
