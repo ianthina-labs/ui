@@ -17,6 +17,7 @@ export default defineConfig({
     "react-dom",
     "react/jsx-runtime",
     "@rainbow-me/rainbowkit",
+    "lucide-react",
   ],
   esbuildOptions(options) {
     // Only React entry needs the client directive for RSC consumers.

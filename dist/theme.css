@@ -1,0 +1,76 @@
+/* Tailwind v4 @theme map — import after tokens.css in consuming apps */
+@theme {
+  --color-ia-bg: var(--ia-bg);
+  --color-ia-bg-elevated: var(--ia-bg-elevated);
+  --color-ia-bg-sunken: var(--ia-bg-sunken);
+  --color-ia-fg: var(--ia-fg);
+  --color-ia-fg-secondary: var(--ia-fg-secondary);
+  --color-ia-fg-tertiary: var(--ia-fg-tertiary);
+  --color-ia-border: var(--ia-border);
+  --color-ia-accent: var(--ia-accent);
+  --color-ia-primary: var(--ia-violet-500);
+  --color-ia-success: var(--ia-success);
+  --color-ia-warning: var(--ia-warning);
+  --color-ia-danger: var(--ia-danger);
+  --color-ia-info: var(--ia-info);
+
+  --color-ia-neutral-0: var(--ia-neutral-0);
+  --color-ia-neutral-50: var(--ia-neutral-50);
+  --color-ia-neutral-100: var(--ia-neutral-100);
+  --color-ia-neutral-200: var(--ia-neutral-200);
+  --color-ia-neutral-300: var(--ia-neutral-300);
+  --color-ia-neutral-400: var(--ia-neutral-400);
+  --color-ia-neutral-500: var(--ia-neutral-500);
+  --color-ia-neutral-600: var(--ia-neutral-600);
+  --color-ia-neutral-700: var(--ia-neutral-700);
+  --color-ia-neutral-800: var(--ia-neutral-800);
+  --color-ia-neutral-900: var(--ia-neutral-900);
+  --color-ia-neutral-950: var(--ia-neutral-950);
+
+  --color-ia-violet-50: var(--ia-violet-50);
+  --color-ia-violet-100: var(--ia-violet-100);
+  --color-ia-violet-200: var(--ia-violet-200);
+  --color-ia-violet-300: var(--ia-violet-300);
+  --color-ia-violet-400: var(--ia-violet-400);
+  --color-ia-violet-500: var(--ia-violet-500);
+  --color-ia-violet-600: var(--ia-violet-600);
+  --color-ia-violet-700: var(--ia-violet-700);
+  --color-ia-violet-800: var(--ia-violet-800);
+  --color-ia-violet-900: var(--ia-violet-900);
+  --color-ia-violet-950: var(--ia-violet-950);
+
+  --font-ia-ui: var(--ia-font-ui);
+  --font-ia-display: var(--ia-font-display);
+  --font-ia-mono: var(--ia-font-mono);
+
+  --text-ia-11: var(--ia-text-11);
+  --text-ia-12: var(--ia-text-12);
+  --text-ia-13: var(--ia-text-13);
+  --text-ia-15: var(--ia-text-15);
+  --text-ia-17: var(--ia-text-17);
+  --text-ia-20: var(--ia-text-20);
+  --text-ia-24: var(--ia-text-24);
+  --text-ia-32: var(--ia-text-32);
+  --text-ia-44: var(--ia-text-44);
+  --text-ia-56: var(--ia-text-56);
+
+  --radius-ia-control: var(--ia-radius-control);
+  --radius-ia-panel: var(--ia-radius-panel);
+  --radius-ia-pill: var(--ia-radius-pill);
+
+  --shadow-ia-float: var(--ia-shadow-float);
+
+  --spacing-ia-1: var(--ia-space-1);
+  --spacing-ia-2: var(--ia-space-2);
+  --spacing-ia-3: var(--ia-space-3);
+  --spacing-ia-4: var(--ia-space-4);
+  --spacing-ia-5: var(--ia-space-5);
+  --spacing-ia-6: var(--ia-space-6);
+  --spacing-ia-8: var(--ia-space-8);
+  --spacing-ia-10: var(--ia-space-10);
+  --spacing-ia-12: var(--ia-space-12);
+
+  --blur-ia: var(--ia-blur);
+  --ease-ia: var(--ia-ease);
+  --duration-ia: var(--ia-duration);
+}

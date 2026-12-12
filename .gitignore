@@ -1,5 +1,4 @@
 node_modules
-dist
 storybook-static
 coverage
 .DS_Store
@@ -11,3 +10,9 @@ coverage
 .vite
 *.tsbuildinfo
 .pnpm-store
+# dist/ is committed so github:ianthina-labs/ui#tag installs without building
+playwright-report
+test-results
+.tmp-consumer
+*.tgz
+ianthina-ui-*.tgz

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import {
   AddressPill,
-  WalletButton,
+  WalletButtonUI,
   ChainBadge,
   TxStatus,
   SignatureBadge,
@@ -16,11 +16,11 @@ export const Pieces: StoryObj = {
   render: () => (
     <div style={{ display: "grid", gap: 16, maxWidth: 720 }}>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-        <WalletButton />
-        <WalletButton
+        <WalletButtonUI />
+        <WalletButtonUI
           connected
           address="0x1234567890abcdef1234567890abcdef12345678"
-          ensName="vault.eth"
+          displayName="vault.eth"
           balanceLabel="12.4 MON"
         />
         <ChainBadge />

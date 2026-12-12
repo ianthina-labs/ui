@@ -16,11 +16,11 @@ const preview: Preview = {
         light: "light",
         dark: "dark",
       },
-      defaultTheme: "light",
+      defaultTheme: "dark",
       attributeName: "data-ianthina-theme",
     }),
     (Story) => (
-      <div className="ia-root" style={{ minHeight: "100vh", padding: 16 }}>
+      <div className="ia-root" style={{ minHeight: "100vh", background: "var(--ia-bg)", color: "var(--ia-fg)" }}>
         <Story />
       </div>
     ),

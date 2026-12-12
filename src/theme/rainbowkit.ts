@@ -44,19 +44,19 @@ export const ianthinaRainbowKitTheme = {
     body: '"Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif',
   },
   radii: {
-    actionButton: "8px",
-    connectButton: "8px",
-    menuButton: "8px",
-    modal: "16px",
-    modalMobile: "16px",
+    actionButton: "2px",
+    connectButton: "2px",
+    menuButton: "2px",
+    modal: "2px",
+    modalMobile: "2px",
   },
   shadows: {
-    connectButton: "0 1px 2px rgba(17, 14, 28, 0.12)",
-    dialog: "0 24px 48px rgba(17, 14, 28, 0.18)",
-    profileDetailsAction: "0 1px 2px rgba(17, 14, 28, 0.06)",
+    connectButton: "none",
+    dialog: "0 1px 0 rgba(17, 14, 28, 0.12)",
+    profileDetailsAction: "none",
     selectedOption: "0 0 0 1px " + colors.primary,
     selectedWallet: "0 0 0 1px " + colors.primary,
-    walletLogo: "0 2px 6px rgba(17, 14, 28, 0.12)",
+    walletLogo: "none",
   },
 } as const;
 
@@ -91,12 +91,12 @@ export const ianthinaRainbowKitThemeDark = {
     standby: darkTheme.warning,
   },
   shadows: {
-    connectButton: "0 1px 2px rgba(0, 0, 0, 0.35)",
-    dialog: "0 28px 56px rgba(0, 0, 0, 0.55)",
-    profileDetailsAction: "0 1px 2px rgba(0, 0, 0, 0.35)",
+    connectButton: "none",
+    dialog: "0 1px 0 rgba(0, 0, 0, 0.45)",
+    profileDetailsAction: "none",
     selectedOption: "0 0 0 1px " + colors.lilac,
     selectedWallet: "0 0 0 1px " + colors.lilac,
-    walletLogo: "0 2px 6px rgba(0, 0, 0, 0.4)",
+    walletLogo: "none",
   },
 } as const;
 
