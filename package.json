@@ -1,7 +1,7 @@
 {
   "name": "@ianthina/ui",
   "version": "0.3.0",
-  "description": "Ianthina Labs design system \u2014 hybrid Instrument UI + Schematic brand graphics for quantum-safe Monad apps.",
+  "description": "Ianthina Labs design system — hybrid Instrument UI + Schematic brand graphics for quantum-safe Monad apps.",
   "license": "Apache-2.0",
   "author": "Ianthina Labs",
   "repository": {
@@ -88,6 +88,7 @@
     "@radix-ui/react-tooltip": "^1.1.8",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "framer-motion": "^11.18.2",
     "lucide-react": "0.484.0",
     "tailwind-merge": "^3.0.2"
   },
