@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "../../utils/cn";
+import { Button } from "../Button";
 
 export interface AgentSnippetProps {
   title?: string;
@@ -33,14 +34,9 @@ export function AgentSnippet({
           <span className="ia-snippet-title">{title}</span>
           <span className="ia-snippet-lang ia-mono">{language}</span>
         </div>
-        <button
-          type="button"
-          className="ia-snippet-copy"
-          onClick={copy}
-          aria-label={copied ? "Copied" : "Copy snippet"}
-        >
+        <Button type="button" variant="secondary" size="sm" className="ia-snippet-copy" onClick={copy}>
           {copied ? "Copied" : "Copy"}
-        </button>
+        </Button>
       </div>
       <pre className="ia-snippet-pre">
         <code className={cn("ia-snippet-code", "ia-mono", `language-${language}`)}>{code}</code>

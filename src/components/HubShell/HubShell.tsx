@@ -96,7 +96,7 @@ export function HubShell({
           mobileOpen={mobileOpen}
           onMobileOpenChange={setMobileOpen}
         />
-        <div className={cn(showDock ? "ia-hub-with-dock" : undefined)} style={showDock ? undefined : { display: "flex", flex: 1, minWidth: 0 }}>
+        <div className={cn("ia-hub-stage", showDock && "ia-hub-with-dock")}>
           <div className={cn("ia-hub-main", showDock && "ia-hub-main-col")}>
             <header className="ia-topbar">
               <Button

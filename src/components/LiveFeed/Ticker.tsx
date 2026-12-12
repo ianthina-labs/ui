@@ -6,14 +6,20 @@ export interface TickerProps {
   speed?: "slow" | "normal" | "fast";
 }
 
-export function Ticker({ items, className, speed = "normal" }: TickerProps) {
-  const track = items.map((item) => (
-    <span key={item.id} className="ia-ticker-item">
-      <span className="ia-ticker-label">{item.label}</span>
-      <span className="ia-ticker-value">{item.value}</span>
-    </span>
-  ));
+function TickerItems({ items, prefix }: { items: TickerProps["items"]; prefix: string }) {
+  return (
+    <>
+      {items.map((item) => (
+        <span key={`${prefix}-${item.id}`} className="ia-ticker-item">
+          <span className="ia-ticker-label">{item.label}</span>
+          <span className="ia-ticker-value">{item.value}</span>
+        </span>
+      ))}
+    </>
+  );
+}
 
+export function Ticker({ items, className, speed = "normal" }: TickerProps) {
   return (
     <div
       className={cn("ia-ticker", `ia-ticker--${speed}`, className)}
@@ -22,9 +28,9 @@ export function Ticker({ items, className, speed = "normal" }: TickerProps) {
     >
       <div className="ia-ticker-viewport">
         <div className="ia-ticker-track">
-          {track}
+          <TickerItems items={items} prefix="a" />
           <span className="ia-ticker-dup" aria-hidden>
-            {track}
+            <TickerItems items={items} prefix="b" />
           </span>
         </div>
       </div>

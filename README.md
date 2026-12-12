@@ -2,21 +2,21 @@
 
 Agent-native Instrument + Schematic design system for [Ianthina Labs](https://github.com/ianthina-labs) — quantum-safe smart accounts on Monad. IntentBar, AgentDock, LiveShell, human-in-the-loop approval, and machine-readable agent snippets — plus Hub shell and RainbowKit theme.
 
-**License:** Apache-2.0 · **No secrets required to install.** · **v0.4.0**
+**License:** Apache-2.0 · **No secrets required to install.** · **v0.4.1**
 
 ## Install
 
 Pin the release tag (recommended for apps):
 
 ```bash
-pnpm add github:ianthina-labs/ui#v0.4.0
+pnpm add github:ianthina-labs/ui#v0.4.1
 ```
 
 Equivalents:
 
 ```bash
-npm install github:ianthina-labs/ui#v0.4.0
-yarn add github:ianthina-labs/ui#v0.4.0
+npm install github:ianthina-labs/ui#v0.4.1
+yarn add github:ianthina-labs/ui#v0.4.1
 ```
 
 From npm (when published):
